@@ -8,20 +8,18 @@ Gerbang 6E: spec yang lulus di sini harus lulus juga terhadap fms-be.
 | Run | Lulus | Gagal | Dilewati | Catatan |
 | --- | --- | --- | --- | --- |
 | 1 | 89 | 3 | 8 | gagal: `assignment.spec.ts` (2 kasus), `operators.spec.ts` |
-| 2 | belum lengkap | belum lengkap | belum lengkap | log `output/baseline-run2.log` baru sampai tes 37 dari 101 saat ditulis |
+| 2 | 88 | 5 | 8 | 16,3 menit, log `output/baseline-run2.log`; gagal: `assignment.spec.ts` (2), `operators.spec.ts`, `i18n.spec.ts:86`, `smoke.spec.ts:48` |
 
-## Run 2 sampai tes 37
-
-- Gagal: `assignment.spec.ts:52` DT-103 kartu fleet (1280 dan 393), `i18n.spec.ts:86` semua layar control room berbahasa Inggris (2,4 menit).
-- Dilewati: 7 kasus `access.spec.ts` dan `activity.spec.ts` grup developer (butuh akun developer).
-- Sisanya (tes 38 sampai 101) belum ada hasilnya. Tabel di atas diisi lagi kalau run 2 selesai.
+Run 2 punya satu tes lebih banyak dari run 1: `smoke.spec.ts:48` "sesi dicabut" (Task 8). Tes ini menguji perilaku
+baru fms-fe (`loginRedirect`) yang memang tidak ada di app lama, jadi gagal di sini wajar dan wajib lulus di fms-be.
+Dilewati di kedua run: kasus grup developer `access.spec.ts` dan `activity.spec.ts` (butuh akun developer).
 
 ## Gagal yang dicurigai flaky
 
 | Spec | Run 1 | Run 2 | Dugaan |
 | --- | --- | --- | --- |
 | `assignment.spec.ts:52` DT-103 (1280, 393) | gagal | gagal | gagal dua kali, jadi kemungkinan bukan flake. Tergantung posisi DT-103 di simulator live, perlu dicek |
-| `operators.spec.ts` | gagal | belum ada | belum bisa dinilai |
+| `operators.spec.ts:22` | gagal | gagal | gagal dua kali, kemungkinan bukan flake; perlu dicek |
 | `i18n.spec.ts:86` layar control room EN | lulus | gagal | kemungkinan flake: lewat semua layar dan habis waktu (2,4 menit) saat simulator jalan |
 
 ## Catatan fms-be
