@@ -72,7 +72,7 @@
 
 - [ ] Run the existing suite against the old demo, twice: `E2E_DATABASE_URL=postgres://fms:fms_dev_pw@127.0.0.1:5433/fms?sslmode=disable BASE_URL=http://localhost:3200 pnpm e2e` (cleanup in `e2e/db.ts` defaults to the fms-be database, so the old one must be named). Record per spec: pass, fail, flaky (differs between runs).
 - [ ] Run `SCREENS_DIR=baseline/screens BASE_URL=http://localhost:3200 pnpm exec playwright test e2e/visual`.
-- [ ] Write `docs/e2e-baseline.md`: table spec, run 1, run 2, verdict. **Gate 6B:** table complete; flaky specs named.
+- [ ] Write [`docs/e2e-baseline.md`](../../e2e-baseline.md) (run 1 done, run 2 partial): table spec, run 1, run 2, verdict. **Gate 6B:** table complete; flaky specs named.
 - [ ] Commit `test: e2e and screenshot baseline from perspective-fms`.
 
 ## Phase 6C: Cut the server side
