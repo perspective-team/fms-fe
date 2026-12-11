@@ -15,7 +15,12 @@ Aturan UI (token warna, `tr()`, format angka, state memuat/kosong/error, peta 20
   `src/features/<domain>/api.ts` (query key + fungsi API), `hooks/use-*.ts` (ambil data, hitungan, handler),
   `components/*.tsx` (cuma render). File `.tsx` tidak memanggil `fetch`, `useQuery`, atau `api` langsung.
 - Fase 6A sampai 6E: tampilan dan perilaku sama persis dengan app lama. Refactor baru di 6F.
-- Tipe API dari `docs/api/openapi.json` fms-be (`pnpm gen:api`, mulai Task 4). Jangan tulis tipe respons manual.
+- Tipe API dari `docs/api/openapi.json` fms-be: `pnpm gen:api` menulis `apps/web/src/lib/api-schema.d.ts`, tipe
+  respons yang dipakai UI ada di `apps/web/src/lib/api-types.ts` (sebagian masih salinan backend lama, pindah ke
+  tipe generate di 6F). Tipe respons baru jangan ditulis manual.
+- Komponen server memanggil fms-be lewat `serverGet` (`src/lib/server/fms-api.ts`); sesi, hak akses, profil site,
+  zona waktu, dan jadwal shift dari `uiContext()` (`src/lib/server/ui-context.ts`, `GET /api/ui/context`). Browser
+  memanggil `/api/*` same-origin; `src/proxy.ts` meneruskannya ke `FMS_API_URL` (dibaca saat jalan, bukan saat build).
 - Jangan pakai em dash atau en dash di UI, komentar, atau docs.
 - Commit: conventional commits bahasa Inggris, tanpa baris atribusi Claude. PR ke `main`, assignee `marcoabelz`.
 - Perintah shell (juga untuk subagent): baca pakai Read/Grep/Glob, ubah pakai Edit/Write, satu perintah sederhana
@@ -33,7 +38,8 @@ Aturan UI (token warna, `tr()`, format angka, state memuat/kosong/error, peta 20
 
 ```
 pnpm install
-pnpm dev        # localhost:3300
+pnpm dev        # localhost:3300, butuh FMS_API_URL di .env (fms-be jalan)
+pnpm gen:api    # tipe API dari ../fms-be/docs/api/openapi.json (FMS_BE_OPENAPI untuk path lain)
 pnpm check      # typecheck + lint + test, wajib hijau sebelum commit
 pnpm build
 pnpm e2e        # Playwright, app harus jalan (BASE_URL bawaan localhost:3300)

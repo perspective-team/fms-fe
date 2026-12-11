@@ -3,7 +3,7 @@
 Front end Perspective FMS: Control Room (web, laptop/TV) dan Tablet Operator (`/tablet`), Next.js.
 Semua data datang dari backend Go [`fms-be`](https://github.com/perspective-team/fms-be).
 
-Status: Fase 6A (fondasi). Rencana lengkap: [`docs/superpowers/plans/2026-12-11-phase-6-fms-fe.md`](docs/superpowers/plans/2026-12-11-phase-6-fms-fe.md).
+Status: 6A (fondasi) dan 6C (lepas dari server: tanpa route API, tanpa akses DB) selesai; 6B (baseline e2e) dan 6D (login + data live terhadap fms-be) sedang jalan. Rencana lengkap: [`docs/superpowers/plans/2026-12-11-phase-6-fms-fe.md`](docs/superpowers/plans/2026-12-11-phase-6-fms-fe.md).
 
 ## Jalankan di laptop
 
@@ -17,6 +17,10 @@ pnpm dev
 
 Buka `http://localhost:3300`.
 
+Isi `.env`: `WEB_PORT` (bawaan 3300), `FMS_API_URL` (alamat fms-be; dibaca saat server jalan, jadi satu image bisa
+diarahkan ke server mana pun), `DEMO_PANEL_ENABLED`. Browser memanggil `/api/*` di alamat fms-fe sendiri, lalu
+`apps/web/src/proxy.ts` meneruskannya ke fms-be, supaya cookie login tetap jalan.
+
 ## Perintah
 
 | Perintah                                | Isi                                                     |
@@ -25,12 +29,15 @@ Buka `http://localhost:3300`.
 | `pnpm check`                            | Typecheck, lint, unit test (wajib hijau sebelum commit) |
 | `pnpm build`                            | Build produksi (Next.js standalone)                     |
 | `pnpm e2e`                              | Tes Playwright, app harus sudah jalan                   |
+| `pnpm gen:api`                          | Buat ulang tipe API dari `docs/api/openapi.json` fms-be |
 | `docker build -f apps/web/Dockerfile .` | Image produksi                                          |
 
 ## Struktur
 
 ```
 apps/web         Next.js: halaman control room dan tablet
+  src/proxy.ts   teruskan /api/* ke fms-be, cek sesi sebelum halaman dibuka
+  src/lib/server panggilan fms-be dari komponen server (serverGet, uiContext)
 packages/domain  rumus dan format angka (tanpa IO)
 packages/shared  tipe pesan, skema, config site
 e2e/             tes Playwright
