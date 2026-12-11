@@ -10,7 +10,7 @@ if (existsSync(ENV_PATH)) {
   for (const [k, v] of Object.entries(before)) process.env[k] = v
 }
 
-export const BASE_URL = process.env.BASE_URL ?? 'http://localhost:3200'
+export const BASE_URL = process.env.BASE_URL ?? 'http://localhost:3300'
 
 export const { password_demo: PASSWORD } = JSON.parse(
   readFileSync(resolve(import.meta.dirname, '../data/master/users.json'), 'utf8'),

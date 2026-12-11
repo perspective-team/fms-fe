@@ -36,8 +36,25 @@ Jalur lewat `proxy.ts` dipakai di laptop dan sebagai cadangan.
 | `pnpm check`                            | Typecheck, lint, unit test (wajib hijau sebelum commit) |
 | `pnpm build`                            | Build produksi (Next.js standalone)                     |
 | `pnpm e2e`                              | Tes Playwright, app harus sudah jalan                   |
+| `make e2e-stack`                        | Simulator lama ke fms-be lalu `pnpm dev` (untuk e2e)    |
+| `make e2e-stack-down`                   | Hapus container simulator e2e (`fms-fe-e2e-sim`)        |
 | `pnpm gen:api`                          | Buat ulang tipe API dari `docs/api/openapi.json` fms-be |
 | `docker build -f apps/web/Dockerfile .` | Image produksi                                          |
+
+### Tes e2e terhadap fms-be
+
+Jalankan `make dev` di `../fms-be` dulu, lalu `make e2e-stack` di sini, lalu `pnpm e2e` di terminal lain.
+`make e2e-stack` menjalankan simulator lama (image `SIM_IMAGE`, bawaan
+`ghcr.io/perspective-team/perspective-fms-simulator:latest`) ke Postgres 5442 dan Redis 6390 milik fms-be.
+Pembersihan data tes (`e2e/db.ts`) memakai `E2E_DATABASE_URL` dan cuma mau ke `127.0.0.1`/`localhost`.
+
+Tanpa image: jalankan simulator langsung dari repo lama, di `perspective-fms/apps/simulator`:
+
+```bash
+DATABASE_URL=postgres://fms:fms_dev_pw@127.0.0.1:5442/fms?sslmode=disable REDIS_URL=redis://127.0.0.1:6390/0 pnpm exec tsx src/main.ts
+```
+
+lalu `FMS_API_URL=http://127.0.0.1:4000 DEMO_PANEL_ENABLED=true pnpm dev` di sini.
 
 ## Struktur
 

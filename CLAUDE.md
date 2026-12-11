@@ -43,5 +43,7 @@ pnpm gen:api    # tipe API dari ../fms-be/docs/api/openapi.json (FMS_BE_OPENAPI 
 pnpm check      # typecheck + lint + test, wajib hijau sebelum commit
 pnpm build
 pnpm e2e        # Playwright, app harus jalan (BASE_URL bawaan localhost:3300)
+make e2e-stack  # simulator lama (SIM_IMAGE) ke Postgres/Redis fms-be + pnpm dev; butuh make dev di ../fms-be
+make e2e-stack-down  # hapus container simulator e2e saja
 docker build -f apps/web/Dockerfile .
 ```

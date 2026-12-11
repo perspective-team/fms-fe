@@ -1,5 +1,28 @@
-import { createDb } from '../packages/db/src/client'
+import postgres from 'postgres'
 import './helpers'
+
+/** Database fms-be dari `make dev` di ../fms-be. Baseline app lama: isi E2E_DATABASE_URL dengan Postgres 5433. */
+const DEFAULT_URL = 'postgres://fms:fms_dev_pw@127.0.0.1:5442/fms?sslmode=disable'
+
+/**
+ * Client khusus pembersihan e2e, cuma dari `E2E_DATABASE_URL` (bukan `DATABASE_URL`). Menolak host selain
+ * 127.0.0.1/localhost supaya tes tidak pernah menghapus data di server.
+ */
+function e2eDb() {
+  const url = process.env.E2E_DATABASE_URL || DEFAULT_URL
+  const host = new URL(url).hostname
+  if (host !== '127.0.0.1' && host !== 'localhost') {
+    throw new Error(`E2E_DATABASE_URL harus ke 127.0.0.1 atau localhost, bukan ${host}`)
+  }
+  return postgres(url, {
+    max: 1,
+    connect_timeout: 10,
+    onnotice: () => {},
+    // RETURNING from_node dibaca sebagai fromNode, sama dengan client lama
+    transform: { column: { from: postgres.toCamel } },
+    connection: { application_name: 'e2e-cleanup' },
+  })
+}
 
 /** Nama fleet buatan tes e2e. Semua fleet dengan awalan ini dihapus oleh `purgeE2eFleets`. */
 export const E2E_FLEET_PREFIX = 'Fleet E2E '
@@ -9,9 +32,7 @@ export const E2E_FLEET_PREFIX = 'Fleet E2E '
  * menonaktifkan fleet, dan API hapus menolak fleet yang punya riwayat, jadi tes membersihkan langsung di DB.
  */
 export async function purgeE2eFleets(): Promise<void> {
-  const url = process.env.DATABASE_URL
-  if (!url) return
-  const sql = createDb(url, { max: 1, applicationName: 'e2e-cleanup' })
+  const sql = e2eDb()
   try {
     await sql.begin(async (tx) => {
       const ids = (
@@ -40,9 +61,8 @@ export const E2E_ROAD_PREFIX = 'E2E'
 
 /** Hapus titik di jalan (rambu/STA) per ID, mis. hasil import DXF tes. */
 export async function purgeRoadPoints(ids: string[]): Promise<void> {
-  const url = process.env.DATABASE_URL
-  if (!url || ids.length === 0) return
-  const sql = createDb(url, { max: 1, applicationName: 'e2e-cleanup' })
+  if (ids.length === 0) return
+  const sql = e2eDb()
   try {
     await sql`DELETE FROM road_point WHERE id = ANY(${ids})`
   } finally {
@@ -52,9 +72,7 @@ export async function purgeRoadPoints(ids: string[]): Promise<void> {
 
 /** Hapus jalan editor buatan e2e (ruas, titik di jalan, simpul editor yatim) dan STA manual uji. */
 export async function purgeE2eRoads(): Promise<void> {
-  const url = process.env.DATABASE_URL
-  if (!url) return
-  const sql = createDb(url, { max: 1, applicationName: 'e2e-cleanup' })
+  const sql = e2eDb()
   try {
     await sql.begin(async (tx) => {
       await tx`DELETE FROM road_point WHERE label LIKE 'STA Uji%' OR label LIKE 'E2E%'

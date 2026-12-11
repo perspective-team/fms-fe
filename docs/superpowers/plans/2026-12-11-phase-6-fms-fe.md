@@ -70,7 +70,7 @@
 **Interfaces:**
 - Produces: `e2e/visual/pages.spec.ts` that, for each route in `lib/nav.ts` plus `/tablet` and `/units/<first unit id>`, waits for network idle, masks the map canvas and clocks, and saves `<route>.png` to `SCREENS_DIR`.
 
-- [ ] Run the existing suite against the old demo, twice: `BASE_URL=http://localhost:3200 pnpm e2e`. Record per spec: pass, fail, flaky (differs between runs).
+- [ ] Run the existing suite against the old demo, twice: `E2E_DATABASE_URL=postgres://fms:fms_dev_pw@127.0.0.1:5433/fms?sslmode=disable BASE_URL=http://localhost:3200 pnpm e2e` (cleanup in `e2e/db.ts` defaults to the fms-be database, so the old one must be named). Record per spec: pass, fail, flaky (differs between runs).
 - [ ] Run `SCREENS_DIR=baseline/screens BASE_URL=http://localhost:3200 pnpm exec playwright test e2e/visual`.
 - [ ] Write `docs/e2e-baseline.md`: table spec, run 1, run 2, verdict. **Gate 6B:** table complete; flaky specs named.
 - [ ] Commit `test: e2e and screenshot baseline from perspective-fms`.
@@ -151,9 +151,9 @@
 **Files:**
 - Modify: `Makefile`, `e2e/db.ts`, `playwright.config.ts`, root `package.json` (devDependency `postgres` for e2e cleanup only)
 
-- [ ] `make e2e-stack`: needs `make dev` running in `../fms-be`; starts the old simulator image (`ghcr.io/perspective-team/perspective-fms-simulator`) with `DATABASE_URL` and `REDIS_URL` pointing at fms-be Postgres 5442 and Redis 6390, Demo Panel on; starts `pnpm dev` with `FMS_API_URL=http://127.0.0.1:4000`.
-- [ ] `e2e/db.ts`: same cleanup SQL, own `postgres` client from `E2E_DATABASE_URL` (fms-be database). Refuses hosts other than `127.0.0.1`/`localhost`.
-- [ ] Run `pnpm e2e e2e/smoke.spec.ts`. Expected: pass.
+- [x] `make e2e-stack`: needs `make dev` running in `../fms-be`; starts the old simulator image (`ghcr.io/perspective-team/perspective-fms-simulator`) with `DATABASE_URL` and `REDIS_URL` pointing at fms-be Postgres 5442 and Redis 6390, Demo Panel on; starts `pnpm dev` with `FMS_API_URL=http://127.0.0.1:4000`.
+- [x] `e2e/db.ts`: same cleanup SQL, own `postgres` client from `E2E_DATABASE_URL` (fms-be database). Refuses hosts other than `127.0.0.1`/`localhost`.
+- [x] Run `pnpm e2e e2e/smoke.spec.ts`. Expected: pass. (12 Dec: 9/9, simulator from source because the GHCR simulator image is not on the laptop. `fleet-setting.spec.ts` fails: fms-be parity is pinned to old `09a6923`, 10 backend commits behind `1b7ae31`, e.g. `/api/fleets/setting` still sends `loaders` instead of `fronts`.)
 - [ ] Commit `test(e2e): run suite against fms-be`.
 
 ## Phase 6E: Compare with the baseline
