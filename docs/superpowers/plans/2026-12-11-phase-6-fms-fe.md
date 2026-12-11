@@ -139,11 +139,11 @@
 **Files:**
 - Modify: `apps/web/src/proxy.ts`, `apps/web/src/lib/live/connector.tsx` (or wherever `EventSource` is opened), the tablet stream hook
 
-- [ ] `proxy.ts`: without `fms_session` cookie on control room routes → `/login`; without `fms_tablet` on tablet routes → tablet login. Cookie presence only; validity is checked with `GET /api/ui/context` (in `proxy.ts` for pages, and in the layout).
-- [ ] Every `EventSource` error after a 401 response triggers `onUnauthorized()` (Review Focus 1).
-- [ ] Verify SSE: `curl -N -b fms_session=<token> localhost:3000/api/stream` shows the snapshot event at once and `: ping` within 20 s. If the Next rewrite buffers, replace it for `/api/stream` and `/api/tablet/stream` with a streaming pass-through in `proxy.ts` and document why.
-- [ ] Production note in `README.md`: in deploy, a reverse proxy (Caddy) sends `/api/*` straight to `fms-be` and `/` to `fms-fe`, same origin; the Next rewrite is the dev and fallback path.
-- [ ] **Gate 6D:** login works, live map moves, tablet receives its stream, session expiry sends to login.
+- [x] `proxy.ts`: without `fms_session` cookie on control room routes → `/login`; without `fms_tablet` on tablet routes → tablet login. Cookie presence only; validity is checked with `GET /api/ui/context` (in `proxy.ts` for pages, and in the layout). As built: `/tablet` is one page that shows its own login screen on 401 (unchanged from the old app), so `proxy.ts` leaves it public.
+- [x] Every `EventSource` error after a 401 response triggers `onUnauthorized()` (Review Focus 1). As built: `lib/live/connector.tsx` and the tablet stream already did this. fms-be checks the control room session only when the stream opens (12 Dec: an open stream stayed up 100 s after logout), so `api()` now sends any control room 401 to `/login?next=` (`loginRedirect`, unit test + e2e `smoke.spec.ts` "sesi dicabut").
+- [x] Verify SSE: `curl -N` through `:3300/api/stream` gets `retry: 3000` and the snapshot after 0.02 s, `: ping` and `kpi` within 25 s. The rewrite does not buffer; no pass-through needed.
+- [x] Production note in `README.md`: in deploy, a reverse proxy (Caddy) sends `/api/*` straight to `fms-be` and `/` to `fms-fe`, same origin; the Next rewrite is the dev and fallback path.
+- [x] **Gate 6D (12 Dec):** `smoke.spec.ts` 9/9 against fms-be + old simulator from source (live map moves), `tablet-guidance` + `shift-end` 5/5 (tablet stream), revoked session goes to login.
 - [ ] Commit `feat(web): auth gate and live stream via fms-be`.
 
 ### Task 9: e2e stack against fms-be

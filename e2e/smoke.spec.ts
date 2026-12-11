@@ -45,6 +45,21 @@ test('peta live tampil dan unit bergerak', async ({ page }) => {
   await expect.poll(speeds, { timeout: 30_000 }).not.toBe(first)
 })
 
+test('sesi dicabut saat halaman terbuka: panggilan API berikutnya ke login', async ({ page, playwright }) => {
+  await login(page)
+  const fleet = page.getByRole('region', { name: 'Armada' })
+  await expect(fleet.getByRole('button', { name: /DT-101/ })).toBeVisible()
+  // cabut sesi dari luar browser: cookie di browser tetap ada, fms-be sudah menolaknya
+  const other = await playwright.request.newContext({
+    baseURL: test.info().project.use.baseURL,
+    storageState: await page.context().storageState(),
+  })
+  await other.post('/api/auth/logout')
+  await other.dispose()
+  await fleet.getByRole('button', { name: /DT-101/ }).click()
+  await expect(page).toHaveURL(/\/login\?next=%2Flive/, { timeout: 15_000 })
+})
+
 type LabelMap = {
   getLayer: (id: string) => unknown
   getLayoutProperty: (id: string, p: string) => unknown

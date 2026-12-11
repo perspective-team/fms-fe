@@ -21,6 +21,17 @@ export function shouldRetry(count: number, err: unknown): boolean {
   return !clientError && count < 2
 }
 
+/**
+ * Halaman login untuk 401 dari `path` saat halaman `here` terbuka, atau null. fms-be bisa mencabut sesi saat
+ * halaman control room masih terbuka; tanpa ini layar cuma menampilkan error. Tablet dan form login menangani
+ * 401 sendiri.
+ */
+export function loginRedirect(status: number, path: string, here: { pathname: string; search: string }) {
+  if (status !== 401 || path.startsWith('/api/auth/') || path.startsWith('/api/tablet')) return null
+  if (here.pathname === '/login' || here.pathname.startsWith('/tablet')) return null
+  return `/login?next=${encodeURIComponent(here.pathname + here.search)}`
+}
+
 export async function api<T>(path: string, init: RequestInit & { json?: unknown } = {}): Promise<T> {
   const { json, headers, ...rest } = init
   let res: Response
@@ -38,6 +49,8 @@ export async function api<T>(path: string, init: RequestInit & { json?: unknown 
     data?: T
     error?: { code: string; message: string } & Record<string, unknown>
   } | null
+  const login = typeof window === 'undefined' ? null : loginRedirect(res.status, path, window.location)
+  if (login) window.location.assign(login)
   if (!res.ok || !body || body.error) {
     const { code, message, ...extra } = body?.error ?? {}
     throw new ApiError(
