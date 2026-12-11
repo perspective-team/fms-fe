@@ -19,13 +19,13 @@ Buka `http://localhost:3300`.
 
 ## Perintah
 
-| Perintah | Isi |
-| --- | --- |
-| `pnpm dev` | Dev server dengan hot reload di port 3300 |
-| `pnpm check` | Typecheck, lint, unit test (wajib hijau sebelum commit) |
-| `pnpm build` | Build produksi (Next.js standalone) |
-| `pnpm e2e` | Tes Playwright, app harus sudah jalan |
-| `docker build -f apps/web/Dockerfile .` | Image produksi |
+| Perintah                                | Isi                                                     |
+| --------------------------------------- | ------------------------------------------------------- |
+| `pnpm dev`                              | Dev server dengan hot reload di port 3300               |
+| `pnpm check`                            | Typecheck, lint, unit test (wajib hijau sebelum commit) |
+| `pnpm build`                            | Build produksi (Next.js standalone)                     |
+| `pnpm e2e`                              | Tes Playwright, app harus sudah jalan                   |
+| `docker build -f apps/web/Dockerfile .` | Image produksi                                          |
 
 ## Struktur
 

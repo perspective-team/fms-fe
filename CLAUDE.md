@@ -23,10 +23,10 @@ Aturan UI (token warna, `tr()`, format angka, state memuat/kosong/error, peta 20
 
 ## Port lokal
 
-| Apa | Alamat |
-| --- | --- |
-| fms-fe dev | `localhost:3300` |
-| fms-be api | `127.0.0.1:4000` (Postgres 5442, Redis 6390) |
+| Apa                       | Alamat                                              |
+| ------------------------- | --------------------------------------------------- |
+| fms-fe dev                | `localhost:3300`                                    |
+| fms-be api                | `127.0.0.1:4000` (Postgres 5442, Redis 6390)        |
 | demo lama perspective-fms | `localhost:3200` (jangan dimatikan atau di-restart) |
 
 ## Perintah
