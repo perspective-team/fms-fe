@@ -1,5 +1,5 @@
 import { MasterView } from '@/components/master/master-view'
-import { pageTitle } from '@/server/i18n'
+import { pageTitle } from '@/lib/server/i18n'
 
 export const generateMetadata = pageTitle('Master Data')
 

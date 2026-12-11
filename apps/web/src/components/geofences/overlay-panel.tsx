@@ -10,9 +10,9 @@ import { confirm } from '@/components/ui/confirm-dialog'
 import { LabelText } from '@/components/ui/label'
 import { Switch } from '@/components/ui/switch'
 import { ApiError, api } from '@/lib/api'
+import type { OverlayPreview } from '@/lib/api-types'
 import { localized, tr } from '@/lib/i18n'
 import { useOverlays } from '@/lib/queries'
-import type { OverlayPreview } from '@/server/modules/site-map/overlay.service'
 import { notify } from './notify'
 
 type Bounds = [number, number, number, number]

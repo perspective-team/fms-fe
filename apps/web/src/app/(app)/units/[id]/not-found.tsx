@@ -4,7 +4,7 @@ import { PageBody } from '@/components/shell/page-header'
 import { EmptyState } from '@/components/states/states'
 import { Button } from '@/components/ui/button'
 import { tr } from '@/lib/i18n'
-import { applyRequestLocale } from '@/server/i18n'
+import { applyRequestLocale } from '@/lib/server/i18n'
 
 export default async function UnitNotFound() {
   await applyRequestLocale()

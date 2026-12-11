@@ -1,8 +1,8 @@
 import { UNIT_ID_RE as UNIT_ID } from '@fms/shared'
 import { LiveView } from '@/components/live/live-view'
 import { localized } from '@/lib/i18n'
-import { currentKeys } from '@/server/auth/access'
-import { pageTitle } from '@/server/i18n'
+import { pageTitle } from '@/lib/server/i18n'
+import { currentKeys } from '@/lib/server/ui-context'
 
 export const generateMetadata = localized(localized(pageTitle('Peta Live')))
 

@@ -14,11 +14,11 @@ import { useCallback } from 'react'
 import { Chart } from '@/components/charts/chart'
 import { StatusBadge } from '@/components/live/status-badge'
 import { EmptyState, ErrorState, LoadingRows } from '@/components/states/states'
+import type { UnitPerformance } from '@/lib/api-types'
 import { tr } from '@/lib/i18n'
 import type { ThemeColors } from '@/lib/theme-colors'
 import type { UnitPeriod } from '@/lib/units'
 import { useUnitTab } from '@/lib/units-queries'
-import type { UnitPerformance } from '@/server/modules/units/unit-tabs.service'
 import { Panel, Stat } from './tab-parts'
 
 const hours = (s: number) => fmtQty(s / 3600, tr('jam'), 1)

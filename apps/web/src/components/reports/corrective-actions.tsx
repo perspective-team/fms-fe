@@ -31,9 +31,9 @@ import {
 import { Input } from '@/components/ui/input'
 import { RequiredMark } from '@/components/ui/label'
 import { ApiError, api } from '@/lib/api'
+import type { CorrectiveActionDto } from '@/lib/api-types'
 import { localized, tr } from '@/lib/i18n'
 import { cn } from '@/lib/utils'
-import type { CorrectiveActionDto } from '@/server/modules/corrective-actions/corrective-actions.service'
 
 type Status = CorrectiveActionDto['status']
 export type ParetoRow = { label: string; key: string | null; hours: number }

@@ -1,6 +1,6 @@
 import { OperatorsView } from '@/components/operators/operators-view'
-import { currentKeys } from '@/server/auth/access'
-import { pageTitle } from '@/server/i18n'
+import { pageTitle } from '@/lib/server/i18n'
+import { currentKeys } from '@/lib/server/ui-context'
 
 export const generateMetadata = pageTitle('Operator')
 

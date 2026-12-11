@@ -2,7 +2,7 @@ import { Suspense } from 'react'
 import { AttendanceView } from '@/components/attendance/attendance-view'
 import { PageBody } from '@/components/shell/page-header'
 import { LoadingRows } from '@/components/states/states'
-import { pageTitle } from '@/server/i18n'
+import { pageTitle } from '@/lib/server/i18n'
 
 export const generateMetadata = pageTitle('Kehadiran')
 

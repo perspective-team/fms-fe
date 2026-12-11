@@ -2,7 +2,7 @@ import Link from 'next/link'
 import { Wordmark } from '@/components/brand/logo'
 import { Button } from '@/components/ui/button'
 import { tr } from '@/lib/i18n'
-import { applyRequestLocale } from '@/server/i18n'
+import { applyRequestLocale } from '@/lib/server/i18n'
 
 export default async function NotFound() {
   await applyRequestLocale()

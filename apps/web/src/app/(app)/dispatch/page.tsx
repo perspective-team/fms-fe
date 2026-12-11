@@ -1,6 +1,6 @@
 import { Suspense } from 'react'
 import { DispatchView } from '@/components/dispatch/dispatch-view'
-import { pageTitle } from '@/server/i18n'
+import { pageTitle } from '@/lib/server/i18n'
 
 export const generateMetadata = pageTitle('Dispatch')
 

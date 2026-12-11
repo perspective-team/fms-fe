@@ -1,7 +1,32 @@
-import type { P2hTemplate } from '@fms/db'
-import type { RouteStep } from '@fms/domain'
-import type { TabletAssignment, UnitLive } from '@fms/shared'
+import type { P2hDangerCodes, RouteStep } from '@fms/domain'
+import type { TabletAssignment, UnitClass, UnitLive } from '@fms/shared'
 import type { OrderLite } from '@/lib/orders'
+
+export type P2hDangerCode = 'AA' | 'A' | 'B' | 'C'
+
+/** Satu poin form P2H (`GET /api/tablet/p2h`). */
+export type P2hItem = {
+  key: string
+  sectionCode: string | null
+  sectionTitle: string | null
+  sort: number
+  label: string
+  pic: string | null
+  dangerCode: P2hDangerCode
+}
+
+/** Template P2H per kelas unit (`GET /api/tablet/p2h`). */
+export type P2hTemplate = {
+  id: string
+  docNo: string | null
+  revision: string | null
+  title: string
+  unitClasses: UnitClass[]
+  notes: string[]
+  /** arti kode bahaya form ini: {"AA": {"action": "stop", "label": "..."}} */
+  dangerCodes: P2hDangerCodes
+  items: P2hItem[]
+}
 
 export type TabletMessage = {
   id: number

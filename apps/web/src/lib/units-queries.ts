@@ -1,8 +1,8 @@
 'use client'
 
 import { useQuery } from '@tanstack/react-query'
-import type { UnitSummaryRow } from '@/server/modules/units/units.service'
 import { api } from './api'
+import type { UnitSummaryRow } from './api-types'
 import type { UnitPeriod } from './units'
 
 export type UnitsSummary = { period: { label: string; from: string; to: string }; rows: UnitSummaryRow[] }

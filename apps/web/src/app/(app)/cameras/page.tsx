@@ -4,7 +4,7 @@ import { siteFiles } from '@fms/shared/master'
 import { CameraGrid, type CameraTile } from '@/components/cameras/camera-grid'
 import { PageBody, PageHeader } from '@/components/shell/page-header'
 import { localized, tr } from '@/lib/i18n'
-import { applyRequestLocale, pageTitle } from '@/server/i18n'
+import { applyRequestLocale, pageTitle } from '@/lib/server/i18n'
 
 export const generateMetadata = localized(localized(pageTitle('Kamera')))
 export const dynamic = 'force-dynamic'

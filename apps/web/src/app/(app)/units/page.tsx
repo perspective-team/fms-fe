@@ -2,8 +2,8 @@ import { Suspense } from 'react'
 import { PageBody } from '@/components/shell/page-header'
 import { LoadingRows } from '@/components/states/states'
 import { UnitsView } from '@/components/units/units-view'
-import { currentKeys } from '@/server/auth/access'
-import { pageTitle } from '@/server/i18n'
+import { pageTitle } from '@/lib/server/i18n'
+import { currentKeys } from '@/lib/server/ui-context'
 
 export const generateMetadata = pageTitle('Unit')
 

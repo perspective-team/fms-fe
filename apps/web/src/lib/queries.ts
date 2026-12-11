@@ -5,11 +5,8 @@ import { useQuery } from '@tanstack/react-query'
 import type { FeatureCollection, Point } from 'geojson'
 import { useMemo } from 'react'
 import type { SiteMetaLite } from '@/components/map/style'
-import type { unitAssign } from '@/server/modules/dispatch/dispatch.service'
-import type { BasemapRow } from '@/server/modules/site-map/basemap.service'
-import type { OverlayRow } from '@/server/modules/site-map/overlay.service'
-import type { UnitHistory } from '@/server/modules/units/history.service'
 import { api } from './api'
+import type { BasemapRow, OverlayRow, UnitAssign, UnitHistory } from './api-types'
 import { useEventRefetch } from './live/event-refetch'
 
 export type UnitMaster = {
@@ -223,7 +220,7 @@ export function useUnitStats(id: string | null) {
   })
 }
 
-export type UnitAssign = Awaited<ReturnType<typeof unitAssign>>
+export type { UnitAssign }
 
 /**
  * Penugasan dump truck (front loading, titik buang yang berlaku, Assign yang menunggu) + pilihan dialog Assign.

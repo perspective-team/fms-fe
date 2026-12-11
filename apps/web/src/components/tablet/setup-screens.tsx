@@ -1,6 +1,5 @@
 'use client'
 
-import type { P2hItem, P2hTemplate } from '@fms/db'
 import { fmtHmInput, p2hAction, p2hFindings, parseHm } from '@fms/domain'
 import { useQuery } from '@tanstack/react-query'
 import { Check, Delete, LogOut, Search, X } from 'lucide-react'
@@ -21,6 +20,7 @@ import { searchOperators } from '@/lib/operator-search'
 import { unlock } from '@/lib/sound'
 import { cn } from '@/lib/utils'
 import { HmField } from './hm-field'
+import type { P2hItem, P2hTemplate } from './types'
 
 /** Tanda wajib diisi: bintang merah, dibacakan "wajib" oleh pembaca layar. */
 function Required() {

@@ -11,11 +11,12 @@ const repoRoot = resolve(dirname(fileURLToPath(import.meta.url)), '../..')
 const nextConfig: NextConfig = {
   output: 'standalone',
   outputFileTracingRoot: repoRoot,
-  transpilePackages: ['@fms/domain', '@fms/shared', '@fms/db'],
-  serverExternalPackages: ['pino', 'ioredis', 'postgres', 'bcryptjs', 'exceljs'],
+  transpilePackages: ['@fms/domain', '@fms/shared'],
   typedRoutes: true,
   poweredByHeader: false,
   reactStrictMode: true,
+  // gzip Next menahan event SSE (/api/stream) sampai buffer penuh; kompresi urusan reverse proxy di depan
+  compress: false,
   allowedDevOrigins: ['*.local', '192.168.*.*', '10.*.*.*', '172.*.*.*'],
   async headers() {
     return [

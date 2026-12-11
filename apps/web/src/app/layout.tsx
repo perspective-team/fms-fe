@@ -3,8 +3,8 @@ import localFont from 'next/font/local'
 import { Providers } from '@/components/providers'
 import './globals.css'
 import { localized } from '@/lib/i18n'
+import { applyRequestLocale } from '@/lib/server/i18n'
 import { THEME_BOOT_SCRIPT } from '@/lib/theme'
-import { applyRequestLocale } from '@/server/i18n'
 
 // Archivo variable: sumbu berat + lebar (wdth 62 sampai 125) untuk hierarki tipografi.
 // Metrik asli (ascent 878, descent 210) menaruh tengah kotak teks 334 unit di atas baseline, padahal tengah

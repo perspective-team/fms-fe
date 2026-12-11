@@ -1,6 +1,6 @@
 import { Suspense } from 'react'
 import { PlaybackView } from '@/components/playback/playback-view'
-import { pageTitle } from '@/server/i18n'
+import { pageTitle } from '@/lib/server/i18n'
 
 export const generateMetadata = pageTitle('Playback')
 
