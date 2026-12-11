@@ -1,0 +1,119 @@
+import { ACCESS_CATALOG, type AccessMap, accessMapFromSeed } from '@fms/shared'
+import { masterFiles } from '@fms/shared/master'
+import { describe, expect, it } from 'vitest'
+import { homeFor, MENU, menuFor, menuForPath, PAGE_KEYS, safeNextPath } from './nav'
+
+const MAP: AccessMap = accessMapFromSeed(masterFiles.users().role_access)
+
+function withSafety(entry: AccessMap['safety']): AccessMap {
+  return { ...MAP, safety: entry }
+}
+
+describe('safeNextPath', () => {
+  it('terima path menu internal', () => {
+    expect(safeNextPath('/live')).toBe('/live')
+    expect(safeNextPath('/alerts?id=3')).toBe('/alerts?id=3')
+  })
+  it('tolak open redirect', () => {
+    for (const bad of [
+      '//evil.com',
+      '/\\evil.com',
+      'https://evil.com',
+      '/%2F%2Fevil',
+      '/unknown',
+      ' /live',
+      5,
+    ]) {
+      expect(safeNextPath(bad)).toBeNull()
+    }
+  })
+})
+
+describe('menuForPath', () => {
+  it('path site memakai menu paling spesifik', () => {
+    expect(menuForPath('/site')?.key).toBe('geofences')
+    expect(menuForPath('/site/editor')?.key).toBe('site_editor')
+    expect(menuForPath('/site/editor/x')?.key).toBe('site_editor')
+    expect(menuForPath('/sitex')).toBeUndefined()
+    expect(menuForPath('/geofences')).toBeUndefined()
+  })
+  it('dispatcher punya Site Editor, safety tidak', () => {
+    expect(menuFor(MAP, 'dispatcher').map((m) => m.key)).toContain('site_editor')
+    expect(menuFor(MAP, 'safety').map((m) => m.key)).not.toContain('site_editor')
+  })
+})
+
+describe('homeFor', () => {
+  it('halaman awal sesuai role', () => {
+    expect(homeFor(MAP, 'manager')).toBe('/overview')
+    expect(homeFor(MAP, 'maintenance')).toBe('/maintenance')
+    expect(homeFor(MAP, 'developer')).toBe('/live')
+  })
+
+  it('halaman awal tidak dicentang: menu pertama yang boleh', () => {
+    const map = withSafety({ fullAccess: false, homeKey: 'cameras', keys: ['live', 'alerts'] })
+    expect(homeFor(map, 'safety')).toBe('/live')
+  })
+
+  it('halaman awal Jam shift', () => {
+    const map = withSafety({ fullAccess: false, homeKey: 'shifts', keys: ['shifts', 'alerts'] })
+    expect(homeFor(map, 'safety')).toBe('/shifts')
+  })
+
+  it('tanpa menu sama sekali: null', () => {
+    const map = withSafety({ fullAccess: false, homeKey: 'live', keys: [] })
+    expect(homeFor(map, 'safety')).toBeNull()
+  })
+})
+
+describe('menuFor', () => {
+  it('urut katalog per role', () => {
+    expect(menuFor(MAP, 'safety').map((m) => m.key)).toEqual([
+      'live',
+      'units',
+      'alerts',
+      'attendance',
+      'operators',
+      'cameras',
+      'chat',
+      'safety',
+      'playback',
+      'reports',
+    ])
+    const admin = menuFor(MAP, 'admin').map((m) => m.key)
+    expect(admin).toContain('access')
+    expect(admin).toContain('settings')
+    expect(menuFor(MAP, 'dispatcher').map((m) => m.key)).toContain('geofences')
+  })
+})
+
+describe('menuForPath', () => {
+  it('halaman detail unit ikut menu Unit', () => {
+    expect(menuForPath('/units/DT-103')?.key).toBe('units')
+  })
+})
+
+describe('MENU', () => {
+  it('label dan grup sama dengan katalog', () => {
+    for (const m of MENU) {
+      const c = ACCESS_CATALOG.find((x) => x.key === m.key)
+      expect(c?.label, m.key).toBe(m.label)
+      expect(c?.group, m.key).toBe(m.group)
+    }
+  })
+
+  it('semua kunci katalog punya halaman, termasuk Jam shift', () => {
+    expect([...PAGE_KEYS].sort()).toEqual(ACCESS_CATALOG.map((c) => c.key).sort())
+    expect(MENU.find((m) => m.key === 'shifts')?.href).toBe('/shifts')
+  })
+
+  it('menu Jam shift default cuma developer', () => {
+    expect(menuFor(MAP, 'developer').map((m) => m.key)).toContain('shifts')
+    expect(menuFor(MAP, 'admin').map((m) => m.key)).toContain('shifts')
+  })
+
+  it('menu Hak akses cuma untuk developer', () => {
+    expect(menuFor(MAP, 'developer').map((m) => m.key)).toContain('access')
+    expect(menuFor(MAP, 'admin').map((m) => m.key)).toContain('access')
+  })
+})

@@ -1,0 +1,1956 @@
+{
+  "units": [
+    {
+      "id": "ADT 16",
+      "class": "adt",
+      "model_id": "ADT",
+      "type_unit": "ADT",
+      "type_guessed": false,
+      "department": "MINING",
+      "area": "TOFU",
+      "source": "LIST UNIT",
+      "year": null,
+      "hm_start": 38548.6,
+      "fleet_id": "F12",
+      "role": null,
+      "status_hint": null,
+      "hm_remarks": null,
+      "initial": {
+        "node": "LP_EXC3012",
+        "status": "operating",
+        "reason_code": null
+      },
+      "devices": {
+        "gps_imei": "865166973562726",
+        "fuel_flow_meter": "FFM-ADT16",
+        "dashcam": "DCM-ADT16",
+        "tablet": "TAB-ADT16",
+        "payload_source": "nominal"
+      },
+      "operators": {
+        "A": "OPR-W0368",
+        "B": "OPR-W0009"
+      }
+    },
+    {
+      "id": "ADT 26",
+      "class": "adt",
+      "model_id": "ADT",
+      "type_unit": "ADT",
+      "type_guessed": false,
+      "department": "MINING",
+      "area": "TOFU",
+      "source": "LIST UNIT",
+      "year": null,
+      "hm_start": 34064.5,
+      "fleet_id": "F4",
+      "role": null,
+      "status_hint": null,
+      "hm_remarks": null,
+      "initial": {
+        "node": "LP05",
+        "status": "operating",
+        "reason_code": null
+      },
+      "devices": {
+        "gps_imei": "869027534832880",
+        "fuel_flow_meter": "FFM-ADT26",
+        "dashcam": "DCM-ADT26",
+        "tablet": "TAB-ADT26",
+        "payload_source": "nominal"
+      },
+      "operators": {
+        "A": "OPR-W0074",
+        "B": "OPR-W0143"
+      }
+    },
+    {
+      "id": "ADT 27",
+      "class": "adt",
+      "model_id": "ADT",
+      "type_unit": "ADT",
+      "type_guessed": false,
+      "department": "MINING",
+      "area": "TOFU",
+      "source": "LIST UNIT",
+      "year": null,
+      "hm_start": 32245.5,
+      "fleet_id": null,
+      "role": null,
+      "status_hint": null,
+      "hm_remarks": null,
+      "initial": {
+        "node": "WS",
+        "status": "breakdown",
+        "reason_code": null
+      },
+      "devices": {
+        "gps_imei": "861830213364372",
+        "fuel_flow_meter": "FFM-ADT27",
+        "dashcam": "DCM-ADT27",
+        "tablet": "TAB-ADT27",
+        "payload_source": "nominal"
+      },
+      "operators": {
+        "A": "OPR-W0180",
+        "B": "OPR-W0208"
+      }
+    },
+    {
+      "id": "ADT 29",
+      "class": "adt",
+      "model_id": "ADT",
+      "type_unit": "ADT",
+      "type_guessed": false,
+      "department": "MINING",
+      "area": "TOFU",
+      "source": "LIST UNIT",
+      "year": null,
+      "hm_start": 34699.3,
+      "fleet_id": null,
+      "role": null,
+      "status_hint": null,
+      "hm_remarks": null,
+      "initial": {
+        "node": "WS",
+        "status": "breakdown",
+        "reason_code": null
+      },
+      "devices": {
+        "gps_imei": "863674396100555",
+        "fuel_flow_meter": "FFM-ADT29",
+        "dashcam": "DCM-ADT29",
+        "tablet": "TAB-ADT29",
+        "payload_source": "nominal"
+      },
+      "operators": {
+        "A": "OPR-W0330",
+        "B": "OPR-W0088"
+      }
+    },
+    {
+      "id": "ADT 31",
+      "class": "adt",
+      "model_id": "ADT",
+      "type_unit": "ADT",
+      "type_guessed": false,
+      "department": "MINING",
+      "area": "TOFU",
+      "source": "LIST UNIT",
+      "year": null,
+      "hm_start": 0.0,
+      "fleet_id": null,
+      "role": null,
+      "status_hint": null,
+      "hm_remarks": null,
+      "initial": {
+        "node": "PARK",
+        "status": "standby",
+        "reason_code": "S06"
+      },
+      "devices": {
+        "gps_imei": "862785378417778",
+        "fuel_flow_meter": "FFM-ADT31",
+        "dashcam": "DCM-ADT31",
+        "tablet": "TAB-ADT31",
+        "payload_source": "nominal"
+      },
+      "operators": {
+        "A": "OPR-W0331",
+        "B": "OPR-W0259"
+      }
+    },
+    {
+      "id": "ADT 32",
+      "class": "adt",
+      "model_id": "ADT",
+      "type_unit": "ADT",
+      "type_guessed": false,
+      "department": "MINING",
+      "area": "TOFU",
+      "source": "LIST UNIT",
+      "year": null,
+      "hm_start": 33253.0,
+      "fleet_id": "F12",
+      "role": null,
+      "status_hint": null,
+      "hm_remarks": null,
+      "initial": {
+        "node": "LP_EXC3012",
+        "status": "operating",
+        "reason_code": null
+      },
+      "devices": {
+        "gps_imei": "861783539551968",
+        "fuel_flow_meter": "FFM-ADT32",
+        "dashcam": "DCM-ADT32",
+        "tablet": "TAB-ADT32",
+        "payload_source": "nominal"
+      },
+      "operators": {
+        "A": "OPR-W0003",
+        "B": "OPR-W0370"
+      }
+    },
+    {
+      "id": "ADT 37",
+      "class": "adt",
+      "model_id": "ADT",
+      "type_unit": "ADT",
+      "type_guessed": false,
+      "department": "MINING",
+      "area": "TOFU",
+      "source": "LIST UNIT",
+      "year": null,
+      "hm_start": 0.0,
+      "fleet_id": null,
+      "role": null,
+      "status_hint": null,
+      "hm_remarks": null,
+      "initial": {
+        "node": "PARK",
+        "status": "standby",
+        "reason_code": "S06"
+      },
+      "devices": {
+        "gps_imei": "864915211529648",
+        "fuel_flow_meter": "FFM-ADT37",
+        "dashcam": "DCM-ADT37",
+        "tablet": "TAB-ADT37",
+        "payload_source": "nominal"
+      },
+      "operators": {
+        "A": "OPR-W0298",
+        "B": "OPR-W0326"
+      }
+    },
+    {
+      "id": "ADT 38",
+      "class": "adt",
+      "model_id": "ADT",
+      "type_unit": "ADT",
+      "type_guessed": false,
+      "department": "MINING",
+      "area": "TOFU",
+      "source": "LIST UNIT",
+      "year": null,
+      "hm_start": 0.0,
+      "fleet_id": null,
+      "role": null,
+      "status_hint": null,
+      "hm_remarks": null,
+      "initial": {
+        "node": "PARK",
+        "status": "standby",
+        "reason_code": "S06"
+      },
+      "devices": {
+        "gps_imei": "865733868806705",
+        "fuel_flow_meter": "FFM-ADT38",
+        "dashcam": "DCM-ADT38",
+        "tablet": "TAB-ADT38",
+        "payload_source": "nominal"
+      },
+      "operators": {
+        "A": "OPR-W0201",
+        "B": "OPR-W0117"
+      }
+    },
+    {
+      "id": "ADT 39",
+      "class": "adt",
+      "model_id": "ADT",
+      "type_unit": "ADT",
+      "type_guessed": false,
+      "department": "MINING",
+      "area": "TOFU",
+      "source": "LIST UNIT",
+      "year": null,
+      "hm_start": 32356.4,
+      "fleet_id": "F4",
+      "role": null,
+      "status_hint": null,
+      "hm_remarks": null,
+      "initial": {
+        "node": "LP05",
+        "status": "operating",
+        "reason_code": null
+      },
+      "devices": {
+        "gps_imei": "861415548423766",
+        "fuel_flow_meter": "FFM-ADT39",
+        "dashcam": "DCM-ADT39",
+        "tablet": "TAB-ADT39",
+        "payload_source": "nominal"
+      },
+      "operators": {
+        "A": "OPR-W0389",
+        "B": "OPR-W0116"
+      }
+    },
+    {
+      "id": "ADT 58",
+      "class": "adt",
+      "model_id": "ADT",
+      "type_unit": "ADT",
+      "type_guessed": false,
+      "department": "MINING",
+      "area": "TOFU",
+      "source": "LIST UNIT",
+      "year": null,
+      "hm_start": 16972.8,
+      "fleet_id": null,
+      "role": null,
+      "status_hint": null,
+      "hm_remarks": null,
+      "initial": {
+        "node": "WS",
+        "status": "breakdown",
+        "reason_code": null
+      },
+      "devices": {
+        "gps_imei": "869926248937224",
+        "fuel_flow_meter": "FFM-ADT58",
+        "dashcam": "DCM-ADT58",
+        "tablet": "TAB-ADT58",
+        "payload_source": "nominal"
+      },
+      "operators": {
+        "A": "OPR-W0182",
+        "B": "OPR-W0360"
+      }
+    },
+    {
+      "id": "ADT 59",
+      "class": "adt",
+      "model_id": "ADT",
+      "type_unit": "ADT",
+      "type_guessed": false,
+      "department": "MINING",
+      "area": "TOFU",
+      "source": "LIST UNIT",
+      "year": null,
+      "hm_start": 20524.4,
+      "fleet_id": "F10",
+      "role": null,
+      "status_hint": null,
+      "hm_remarks": null,
+      "initial": {
+        "node": "LP_EXC187",
+        "status": "operating",
+        "reason_code": null
+      },
+      "devices": {
+        "gps_imei": "863626689961032",
+        "fuel_flow_meter": "FFM-ADT59",
+        "dashcam": "DCM-ADT59",
+        "tablet": "TAB-ADT59",
+        "payload_source": "nominal"
+      },
+      "operators": {
+        "A": "OPR-W0080",
+        "B": "OPR-W0159"
+      }
+    },
+    {
+      "id": "ADT 60",
+      "class": "adt",
+      "model_id": "ADT",
+      "type_unit": "ADT",
+      "type_guessed": false,
+      "department": "MINING",
+      "area": "TOFU",
+      "source": "LIST UNIT",
+      "year": null,
+      "hm_start": 19658.2,
+      "fleet_id": "F8",
+      "role": null,
+      "status_hint": null,
+      "hm_remarks": null,
+      "initial": {
+        "node": "LP_EXC217",
+        "status": "operating",
+        "reason_code": null
+      },
+      "devices": {
+        "gps_imei": "864203319110120",
+        "fuel_flow_meter": "FFM-ADT60",
+        "dashcam": "DCM-ADT60",
+        "tablet": "TAB-ADT60",
+        "payload_source": "nominal"
+      },
+      "operators": {
+        "A": "OPR-W0051",
+        "B": "OPR-W0310"
+      }
+    },
+    {
+      "id": "ADT 61",
+      "class": "adt",
+      "model_id": "ADT",
+      "type_unit": "ADT",
+      "type_guessed": false,
+      "department": "MINING",
+      "area": "TOFU",
+      "source": "LIST UNIT",
+      "year": null,
+      "hm_start": 18938.8,
+      "fleet_id": "F11",
+      "role": null,
+      "status_hint": null,
+      "hm_remarks": null,
+      "initial": {
+        "node": "LP_EXC245",
+        "status": "operating",
+        "reason_code": null
+      },
+      "devices": {
+        "gps_imei": "862363776291037",
+        "fuel_flow_meter": "FFM-ADT61",
+        "dashcam": "DCM-ADT61",
+        "tablet": "TAB-ADT61",
+        "payload_source": "nominal"
+      },
+      "operators": {
+        "A": "OPR-W0238",
+        "B": "OPR-W0056"
+      }
+    },
+    {
+      "id": "ADT 62",
+      "class": "adt",
+      "model_id": "ADT",
+      "type_unit": "ADT",
+      "type_guessed": false,
+      "department": "MINING",
+      "area": "TOFU",
+      "source": "LIST UNIT",
+      "year": null,
+      "hm_start": 18857.1,
+      "fleet_id": "F9",
+      "role": null,
+      "status_hint": null,
+      "hm_remarks": null,
+      "initial": {
+        "node": "LP_EXC179",
+        "status": "operating",
+        "reason_code": null
+      },
+      "devices": {
+        "gps_imei": "869924697098206",
+        "fuel_flow_meter": "FFM-ADT62",
+        "dashcam": "DCM-ADT62",
+        "tablet": "TAB-ADT62",
+        "payload_source": "nominal"
+      },
+      "operators": {
+        "A": "OPR-W0248",
+        "B": "OPR-W0126"
+      }
+    },
+    {
+      "id": "ADT 63",
+      "class": "adt",
+      "model_id": "ADT",
+      "type_unit": "ADT",
+      "type_guessed": false,
+      "department": "MINING",
+      "area": "TOFU",
+      "source": "LIST UNIT",
+      "year": null,
+      "hm_start": 15015.8,
+      "fleet_id": "F7",
+      "role": null,
+      "status_hint": null,
+      "hm_remarks": null,
+      "initial": {
+        "node": "LP_EXC282",
+        "status": "operating",
+        "reason_code": null
+      },
+      "devices": {
+        "gps_imei": "864997274960496",
+        "fuel_flow_meter": "FFM-ADT63",
+        "dashcam": "DCM-ADT63",
+        "tablet": "TAB-ADT63",
+        "payload_source": "nominal"
+      },
+      "operators": {
+        "A": "OPR-W0273",
+        "B": "OPR-W0335"
+      }
+    },
+    {
+      "id": "ADT 65",
+      "class": "adt",
+      "model_id": "ADT",
+      "type_unit": "ADT",
+      "type_guessed": false,
+      "department": "MINING",
+      "area": "TOFU",
+      "source": "LIST UNIT",
+      "year": null,
+      "hm_start": 17480.5,
+      "fleet_id": "F1",
+      "role": null,
+      "status_hint": null,
+      "hm_remarks": null,
+      "initial": {
+        "node": "LP02",
+        "status": "operating",
+        "reason_code": null
+      },
+      "devices": {
+        "gps_imei": "865716479700603",
+        "fuel_flow_meter": "FFM-ADT65",
+        "dashcam": "DCM-ADT65",
+        "tablet": "TAB-ADT65",
+        "payload_source": "nominal"
+      },
+      "operators": {
+        "A": "OPR-W0206",
+        "B": "OPR-W0228"
+      }
+    },
+    {
+      "id": "ADT 66",
+      "class": "adt",
+      "model_id": "ADT",
+      "type_unit": "ADT",
+      "type_guessed": false,
+      "department": "MINING",
+      "area": "TOFU",
+      "source": "LIST UNIT",
+      "year": null,
+      "hm_start": 18023.3,
+      "fleet_id": "F1",
+      "role": null,
+      "status_hint": null,
+      "hm_remarks": null,
+      "initial": {
+        "node": "LP02",
+        "status": "operating",
+        "reason_code": null
+      },
+      "devices": {
+        "gps_imei": "867467674672311",
+        "fuel_flow_meter": "FFM-ADT66",
+        "dashcam": "DCM-ADT66",
+        "tablet": "TAB-ADT66",
+        "payload_source": "nominal"
+      },
+      "operators": {
+        "A": "OPR-W0065",
+        "B": "OPR-W0023"
+      }
+    },
+    {
+      "id": "ADT 72",
+      "class": "adt",
+      "model_id": "ADT",
+      "type_unit": "ADT",
+      "type_guessed": false,
+      "department": "MINING",
+      "area": "TOFU",
+      "source": "LIST UNIT",
+      "year": null,
+      "hm_start": 16688.4,
+      "fleet_id": "F11",
+      "role": null,
+      "status_hint": null,
+      "hm_remarks": null,
+      "initial": {
+        "node": "LP_EXC245",
+        "status": "operating",
+        "reason_code": null
+      },
+      "devices": {
+        "gps_imei": "864635823862283",
+        "fuel_flow_meter": "FFM-ADT72",
+        "dashcam": "DCM-ADT72",
+        "tablet": "TAB-ADT72",
+        "payload_source": "nominal"
+      },
+      "operators": {
+        "A": "OPR-W0282",
+        "B": "OPR-W0133"
+      }
+    },
+    {
+      "id": "ADT 73",
+      "class": "adt",
+      "model_id": "ADT",
+      "type_unit": "ADT",
+      "type_guessed": false,
+      "department": "MINING",
+      "area": "TOFU",
+      "source": "LIST UNIT",
+      "year": null,
+      "hm_start": 15801.1,
+      "fleet_id": null,
+      "role": null,
+      "status_hint": null,
+      "hm_remarks": null,
+      "initial": {
+        "node": "WS",
+        "status": "breakdown",
+        "reason_code": null
+      },
+      "devices": {
+        "gps_imei": "860186286734573",
+        "fuel_flow_meter": "FFM-ADT73",
+        "dashcam": "DCM-ADT73",
+        "tablet": "TAB-ADT73",
+        "payload_source": "nominal"
+      },
+      "operators": {
+        "A": "OPR-W0167",
+        "B": "OPR-W0017"
+      }
+    },
+    {
+      "id": "ADT 78",
+      "class": "adt",
+      "model_id": "ADT",
+      "type_unit": "ADT",
+      "type_guessed": false,
+      "department": "MINING",
+      "area": "TOFU",
+      "source": "LIST UNIT",
+      "year": null,
+      "hm_start": 0.0,
+      "fleet_id": null,
+      "role": null,
+      "status_hint": null,
+      "hm_remarks": null,
+      "initial": {
+        "node": "PARK",
+        "status": "standby",
+        "reason_code": "S06"
+      },
+      "devices": {
+        "gps_imei": "869105092203980",
+        "fuel_flow_meter": "FFM-ADT78",
+        "dashcam": "DCM-ADT78",
+        "tablet": "TAB-ADT78",
+        "payload_source": "nominal"
+      },
+      "operators": {
+        "A": "OPR-W0274",
+        "B": "OPR-W0153"
+      }
+    },
+    {
+      "id": "ADT 79",
+      "class": "adt",
+      "model_id": "ADT",
+      "type_unit": "ADT",
+      "type_guessed": false,
+      "department": "MINING",
+      "area": "TOFU",
+      "source": "LIST UNIT",
+      "year": null,
+      "hm_start": 13416.6,
+      "fleet_id": null,
+      "role": null,
+      "status_hint": null,
+      "hm_remarks": null,
+      "initial": {
+        "node": "WS",
+        "status": "breakdown",
+        "reason_code": null
+      },
+      "devices": {
+        "gps_imei": "862364004978487",
+        "fuel_flow_meter": "FFM-ADT79",
+        "dashcam": "DCM-ADT79",
+        "tablet": "TAB-ADT79",
+        "payload_source": "nominal"
+      },
+      "operators": {
+        "A": "OPR-W0202",
+        "B": "OPR-W0112"
+      }
+    },
+    {
+      "id": "ADT 80",
+      "class": "adt",
+      "model_id": "ADT",
+      "type_unit": "ADT",
+      "type_guessed": false,
+      "department": "MINING",
+      "area": "TOFU",
+      "source": "LIST UNIT",
+      "year": null,
+      "hm_start": 12985.8,
+      "fleet_id": "F14",
+      "role": null,
+      "status_hint": null,
+      "hm_remarks": null,
+      "initial": {
+        "node": "LP_EXC175",
+        "status": "operating",
+        "reason_code": null
+      },
+      "devices": {
+        "gps_imei": "864292162163133",
+        "fuel_flow_meter": "FFM-ADT80",
+        "dashcam": "DCM-ADT80",
+        "tablet": "TAB-ADT80",
+        "payload_source": "nominal"
+      },
+      "operators": {
+        "A": "OPR-W0280",
+        "B": "OPR-W0137"
+      }
+    },
+    {
+      "id": "ADT 81",
+      "class": "adt",
+      "model_id": "ADT",
+      "type_unit": "ADT",
+      "type_guessed": false,
+      "department": "MINING",
+      "area": "TOFU",
+      "source": "LIST UNIT",
+      "year": null,
+      "hm_start": 15688.3,
+      "fleet_id": "F1",
+      "role": null,
+      "status_hint": null,
+      "hm_remarks": null,
+      "initial": {
+        "node": "LP02",
+        "status": "operating",
+        "reason_code": null
+      },
+      "devices": {
+        "gps_imei": "869228114912163",
+        "fuel_flow_meter": "FFM-ADT81",
+        "dashcam": "DCM-ADT81",
+        "tablet": "TAB-ADT81",
+        "payload_source": "nominal"
+      },
+      "operators": {
+        "A": "OPR-W0005",
+        "B": "OPR-W0332"
+      }
+    },
+    {
+      "id": "ADT 82",
+      "class": "adt",
+      "model_id": "ADT",
+      "type_unit": "ADT",
+      "type_guessed": false,
+      "department": "MINING",
+      "area": "LIMBER",
+      "source": "LIST UNIT",
+      "year": null,
+      "hm_start": 15500.8,
+      "fleet_id": "F2",
+      "role": null,
+      "status_hint": null,
+      "hm_remarks": null,
+      "initial": {
+        "node": "LP_EXC248",
+        "status": "operating",
+        "reason_code": null
+      },
+      "devices": {
+        "gps_imei": "867827818167325",
+        "fuel_flow_meter": "FFM-ADT82",
+        "dashcam": "DCM-ADT82",
+        "tablet": "TAB-ADT82",
+        "payload_source": "nominal"
+      },
+      "operators": {
+        "A": "OPR-W0283",
+        "B": "OPR-W0215"
+      }
+    },
+    {
+      "id": "ADT 83",
+      "class": "adt",
+      "model_id": "ADT",
+      "type_unit": "ADT",
+      "type_guessed": false,
+      "department": "MINING",
+      "area": "LIMBER",
+      "source": "LIST UNIT",
+      "year": null,
+      "hm_start": 14482.5,
+      "fleet_id": "F10",
+      "role": null,
+      "status_hint": null,
+      "hm_remarks": null,
+      "initial": {
+        "node": "LP_EXC187",
+        "status": "operating",
+        "reason_code": null
+      },
+      "devices": {
+        "gps_imei": "865103836978856",
+        "fuel_flow_meter": "FFM-ADT83",
+        "dashcam": "DCM-ADT83",
+        "tablet": "TAB-ADT83",
+        "payload_source": "nominal"
+      },
+      "operators": {
+        "A": "OPR-W0223",
+        "B": "OPR-W0102"
+      }
+    },
+    {
+      "id": "ADT 85",
+      "class": "adt",
+      "model_id": "ADT",
+      "type_unit": "ADT",
+      "type_guessed": false,
+      "department": "MINING",
+      "area": "LIMBER",
+      "source": "LIST UNIT",
+      "year": null,
+      "hm_start": 14200.8,
+      "fleet_id": "F14",
+      "role": null,
+      "status_hint": null,
+      "hm_remarks": null,
+      "initial": {
+        "node": "LP_EXC175",
+        "status": "operating",
+        "reason_code": null
+      },
+      "devices": {
+        "gps_imei": "865248692050820",
+        "fuel_flow_meter": "FFM-ADT85",
+        "dashcam": "DCM-ADT85",
+        "tablet": "TAB-ADT85",
+        "payload_source": "nominal"
+      },
+      "operators": {
+        "A": "OPR-W0337",
+        "B": "OPR-W0154"
+      }
+    },
+    {
+      "id": "ADT 86",
+      "class": "adt",
+      "model_id": "ADT",
+      "type_unit": "ADT",
+      "type_guessed": false,
+      "department": "MINING",
+      "area": "LIMBER",
+      "source": "LIST UNIT",
+      "year": null,
+      "hm_start": 15408.5,
+      "fleet_id": "F1",
+      "role": null,
+      "status_hint": null,
+      "hm_remarks": null,
+      "initial": {
+        "node": "LP02",
+        "status": "operating",
+        "reason_code": null
+      },
+      "devices": {
+        "gps_imei": "867639305552605",
+        "fuel_flow_meter": "FFM-ADT86",
+        "dashcam": "DCM-ADT86",
+        "tablet": "TAB-ADT86",
+        "payload_source": "nominal"
+      },
+      "operators": {
+        "A": "OPR-W0096",
+        "B": "OPR-W0135"
+      }
+    },
+    {
+      "id": "ADT 90",
+      "class": "adt",
+      "model_id": "ADT",
+      "type_unit": "ADT",
+      "type_guessed": false,
+      "department": "MINING",
+      "area": "LIMBER",
+      "source": "LIST UNIT",
+      "year": null,
+      "hm_start": 10496.8,
+      "fleet_id": "F14",
+      "role": null,
+      "status_hint": null,
+      "hm_remarks": null,
+      "initial": {
+        "node": "LP_EXC175",
+        "status": "operating",
+        "reason_code": null
+      },
+      "devices": {
+        "gps_imei": "864978512705139",
+        "fuel_flow_meter": "FFM-ADT90",
+        "dashcam": "DCM-ADT90",
+        "tablet": "TAB-ADT90",
+        "payload_source": "nominal"
+      },
+      "operators": {
+        "A": "OPR-W0402",
+        "B": "OPR-W0171"
+      }
+    },
+    {
+      "id": "ADT 91",
+      "class": "adt",
+      "model_id": "ADT",
+      "type_unit": "ADT",
+      "type_guessed": false,
+      "department": "MINING",
+      "area": "LIMBER",
+      "source": "LIST UNIT",
+      "year": null,
+      "hm_start": 10436.2,
+      "fleet_id": "F7",
+      "role": null,
+      "status_hint": null,
+      "hm_remarks": null,
+      "initial": {
+        "node": "LP_EXC282",
+        "status": "operating",
+        "reason_code": null
+      },
+      "devices": {
+        "gps_imei": "867452170986391",
+        "fuel_flow_meter": "FFM-ADT91",
+        "dashcam": "DCM-ADT91",
+        "tablet": "TAB-ADT91",
+        "payload_source": "nominal"
+      },
+      "operators": {
+        "A": "OPR-W0420",
+        "B": "OPR-W0205"
+      }
+    },
+    {
+      "id": "ADT 92",
+      "class": "adt",
+      "model_id": "ADT",
+      "type_unit": "ADT",
+      "type_guessed": false,
+      "department": "MINING",
+      "area": "LIMBER",
+      "source": "LIST UNIT",
+      "year": null,
+      "hm_start": 10748.0,
+      "fleet_id": "F11",
+      "role": null,
+      "status_hint": null,
+      "hm_remarks": null,
+      "initial": {
+        "node": "LP_EXC245",
+        "status": "operating",
+        "reason_code": null
+      },
+      "devices": {
+        "gps_imei": "869839073823349",
+        "fuel_flow_meter": "FFM-ADT92",
+        "dashcam": "DCM-ADT92",
+        "tablet": "TAB-ADT92",
+        "payload_source": "nominal"
+      },
+      "operators": {
+        "A": "OPR-W0181",
+        "B": "OPR-W0311"
+      }
+    },
+    {
+      "id": "ADT 101",
+      "class": "adt",
+      "model_id": "ADT",
+      "type_unit": "ADT",
+      "type_guessed": false,
+      "department": "MINING",
+      "area": "LIMBER",
+      "source": "LIST UNIT",
+      "year": null,
+      "hm_start": 0.0,
+      "fleet_id": null,
+      "role": null,
+      "status_hint": null,
+      "hm_remarks": null,
+      "initial": {
+        "node": "PARK",
+        "status": "standby",
+        "reason_code": "S06"
+      },
+      "devices": {
+        "gps_imei": "861652919366546",
+        "fuel_flow_meter": "FFM-ADT101",
+        "dashcam": "DCM-ADT101",
+        "tablet": "TAB-ADT101",
+        "payload_source": "nominal"
+      },
+      "operators": {
+        "A": "OPR-W0183",
+        "B": "OPR-W0131"
+      }
+    },
+    {
+      "id": "ADT 108",
+      "class": "adt",
+      "model_id": "ADT",
+      "type_unit": "ADT",
+      "type_guessed": false,
+      "department": "MINING",
+      "area": "TOFU",
+      "source": "LIST UNIT",
+      "year": null,
+      "hm_start": 8997.0,
+      "fleet_id": "F9",
+      "role": null,
+      "status_hint": null,
+      "hm_remarks": null,
+      "initial": {
+        "node": "LP_EXC179",
+        "status": "operating",
+        "reason_code": null
+      },
+      "devices": {
+        "gps_imei": "860797902472741",
+        "fuel_flow_meter": "FFM-ADT108",
+        "dashcam": "DCM-ADT108",
+        "tablet": "TAB-ADT108",
+        "payload_source": "nominal"
+      },
+      "operators": {
+        "A": "OPR-W0008",
+        "B": "OPR-W0124"
+      }
+    },
+    {
+      "id": "ADT 109",
+      "class": "adt",
+      "model_id": "ADT",
+      "type_unit": "ADT",
+      "type_guessed": false,
+      "department": "MINING",
+      "area": "TOFU",
+      "source": "LIST UNIT",
+      "year": null,
+      "hm_start": 9114.0,
+      "fleet_id": "F5",
+      "role": null,
+      "status_hint": null,
+      "hm_remarks": null,
+      "initial": {
+        "node": "LP_EXC288",
+        "status": "operating",
+        "reason_code": null
+      },
+      "devices": {
+        "gps_imei": "860313026959956",
+        "fuel_flow_meter": "FFM-ADT109",
+        "dashcam": "DCM-ADT109",
+        "tablet": "TAB-ADT109",
+        "payload_source": "nominal"
+      },
+      "operators": {
+        "A": "OPR-W0258",
+        "B": "OPR-W0343"
+      }
+    },
+    {
+      "id": "ADT 110",
+      "class": "adt",
+      "model_id": "ADT",
+      "type_unit": "ADT",
+      "type_guessed": false,
+      "department": "MINING",
+      "area": "TOFU",
+      "source": "LIST UNIT",
+      "year": null,
+      "hm_start": 8768.0,
+      "fleet_id": null,
+      "role": null,
+      "status_hint": null,
+      "hm_remarks": null,
+      "initial": {
+        "node": "WS",
+        "status": "breakdown",
+        "reason_code": null
+      },
+      "devices": {
+        "gps_imei": "868534739193991",
+        "fuel_flow_meter": "FFM-ADT110",
+        "dashcam": "DCM-ADT110",
+        "tablet": "TAB-ADT110",
+        "payload_source": "nominal"
+      },
+      "operators": {
+        "A": "OPR-W0422",
+        "B": "OPR-W0156"
+      }
+    },
+    {
+      "id": "ADT 111",
+      "class": "adt",
+      "model_id": "ADT",
+      "type_unit": "ADT",
+      "type_guessed": false,
+      "department": "MINING",
+      "area": "TOFU",
+      "source": "LIST UNIT",
+      "year": null,
+      "hm_start": 8471.0,
+      "fleet_id": "F5",
+      "role": null,
+      "status_hint": null,
+      "hm_remarks": null,
+      "initial": {
+        "node": "LP_EXC288",
+        "status": "operating",
+        "reason_code": null
+      },
+      "devices": {
+        "gps_imei": "868910177244242",
+        "fuel_flow_meter": "FFM-ADT111",
+        "dashcam": "DCM-ADT111",
+        "tablet": "TAB-ADT111",
+        "payload_source": "nominal"
+      },
+      "operators": {
+        "A": "OPR-W0070",
+        "B": "OPR-W0053"
+      }
+    },
+    {
+      "id": "ADT 113",
+      "class": "adt",
+      "model_id": "ADT",
+      "type_unit": "ADT",
+      "type_guessed": false,
+      "department": "MINING",
+      "area": "LIMBER",
+      "source": "LIST UNIT",
+      "year": null,
+      "hm_start": 9477.7,
+      "fleet_id": "F6",
+      "role": null,
+      "status_hint": null,
+      "hm_remarks": null,
+      "initial": {
+        "node": "LP_EXC287",
+        "status": "operating",
+        "reason_code": null
+      },
+      "devices": {
+        "gps_imei": "869985306537820",
+        "fuel_flow_meter": "FFM-ADT113",
+        "dashcam": "DCM-ADT113",
+        "tablet": "TAB-ADT113",
+        "payload_source": "nominal"
+      },
+      "operators": {
+        "A": "OPR-W0395",
+        "B": "OPR-W0355"
+      }
+    },
+    {
+      "id": "ADT 115",
+      "class": "adt",
+      "model_id": "ADT",
+      "type_unit": "ADT",
+      "type_guessed": false,
+      "department": "MINING",
+      "area": "LIMBER",
+      "source": "LIST UNIT",
+      "year": null,
+      "hm_start": 9339.1,
+      "fleet_id": "F6",
+      "role": null,
+      "status_hint": null,
+      "hm_remarks": null,
+      "initial": {
+        "node": "LP_EXC287",
+        "status": "operating",
+        "reason_code": null
+      },
+      "devices": {
+        "gps_imei": "868237191309297",
+        "fuel_flow_meter": "FFM-ADT115",
+        "dashcam": "DCM-ADT115",
+        "tablet": "TAB-ADT115",
+        "payload_source": "nominal"
+      },
+      "operators": {
+        "A": "OPR-W0034",
+        "B": "OPR-W0115"
+      }
+    },
+    {
+      "id": "ADT 116",
+      "class": "adt",
+      "model_id": "ADT",
+      "type_unit": "ADT",
+      "type_guessed": false,
+      "department": "MINING",
+      "area": "LIMBER",
+      "source": "LIST UNIT",
+      "year": null,
+      "hm_start": 9759.4,
+      "fleet_id": "F5",
+      "role": null,
+      "status_hint": null,
+      "hm_remarks": null,
+      "initial": {
+        "node": "LP_EXC288",
+        "status": "operating",
+        "reason_code": null
+      },
+      "devices": {
+        "gps_imei": "865664413304435",
+        "fuel_flow_meter": "FFM-ADT116",
+        "dashcam": "DCM-ADT116",
+        "tablet": "TAB-ADT116",
+        "payload_source": "nominal"
+      },
+      "operators": {
+        "A": "OPR-W0305",
+        "B": "OPR-W0196"
+      }
+    },
+    {
+      "id": "ADT 117",
+      "class": "adt",
+      "model_id": "ADT",
+      "type_unit": "ADT",
+      "type_guessed": false,
+      "department": "MINING",
+      "area": "LIMBER",
+      "source": "LIST UNIT",
+      "year": null,
+      "hm_start": 9643.7,
+      "fleet_id": "F11",
+      "role": null,
+      "status_hint": null,
+      "hm_remarks": null,
+      "initial": {
+        "node": "LP_EXC245",
+        "status": "operating",
+        "reason_code": null
+      },
+      "devices": {
+        "gps_imei": "869195438292560",
+        "fuel_flow_meter": "FFM-ADT117",
+        "dashcam": "DCM-ADT117",
+        "tablet": "TAB-ADT117",
+        "payload_source": "nominal"
+      },
+      "operators": {
+        "A": "OPR-W0099",
+        "B": "OPR-W0398"
+      }
+    },
+    {
+      "id": "ADT 118",
+      "class": "adt",
+      "model_id": "ADT",
+      "type_unit": "ADT",
+      "type_guessed": false,
+      "department": "MINING",
+      "area": "LIMBER",
+      "source": "LIST UNIT",
+      "year": null,
+      "hm_start": 9835.7,
+      "fleet_id": "F7",
+      "role": null,
+      "status_hint": null,
+      "hm_remarks": null,
+      "initial": {
+        "node": "LP_EXC282",
+        "status": "operating",
+        "reason_code": null
+      },
+      "devices": {
+        "gps_imei": "869233718638147",
+        "fuel_flow_meter": "FFM-ADT118",
+        "dashcam": "DCM-ADT118",
+        "tablet": "TAB-ADT118",
+        "payload_source": "nominal"
+      },
+      "operators": {
+        "A": "OPR-W0049",
+        "B": "OPR-W0218"
+      }
+    },
+    {
+      "id": "ADT 126",
+      "class": "adt",
+      "model_id": "ADT",
+      "type_unit": "ADT",
+      "type_guessed": false,
+      "department": "MINING",
+      "area": "LIMBER",
+      "source": "LIST UNIT",
+      "year": null,
+      "hm_start": 9896.7,
+      "fleet_id": "F8",
+      "role": null,
+      "status_hint": null,
+      "hm_remarks": null,
+      "initial": {
+        "node": "LP_EXC217",
+        "status": "operating",
+        "reason_code": null
+      },
+      "devices": {
+        "gps_imei": "860860702257148",
+        "fuel_flow_meter": "FFM-ADT126",
+        "dashcam": "DCM-ADT126",
+        "tablet": "TAB-ADT126",
+        "payload_source": "nominal"
+      },
+      "operators": {
+        "A": "OPR-W0111",
+        "B": "OPR-W0121"
+      }
+    },
+    {
+      "id": "ADT 137",
+      "class": "adt",
+      "model_id": "ADT",
+      "type_unit": "ADT",
+      "type_guessed": false,
+      "department": "MINING",
+      "area": "LIMBER",
+      "source": "LIST UNIT",
+      "year": null,
+      "hm_start": 470.0,
+      "fleet_id": "F13",
+      "role": null,
+      "status_hint": null,
+      "hm_remarks": null,
+      "initial": {
+        "node": "LP_EXC289",
+        "status": "operating",
+        "reason_code": null
+      },
+      "devices": {
+        "gps_imei": "862146176080024",
+        "fuel_flow_meter": "FFM-ADT137",
+        "dashcam": "DCM-ADT137",
+        "tablet": "TAB-ADT137",
+        "payload_source": "nominal"
+      },
+      "operators": {
+        "A": "OPR-W0046",
+        "B": "OPR-W0042"
+      }
+    },
+    {
+      "id": "ADT 138",
+      "class": "adt",
+      "model_id": "ADT",
+      "type_unit": "ADT",
+      "type_guessed": false,
+      "department": "MINING",
+      "area": "LIMBER",
+      "source": "LIST UNIT",
+      "year": null,
+      "hm_start": 231.0,
+      "fleet_id": "F3",
+      "role": null,
+      "status_hint": null,
+      "hm_remarks": null,
+      "initial": {
+        "node": "LP_EXC290",
+        "status": "operating",
+        "reason_code": null
+      },
+      "devices": {
+        "gps_imei": "861327566486055",
+        "fuel_flow_meter": "FFM-ADT138",
+        "dashcam": "DCM-ADT138",
+        "tablet": "TAB-ADT138",
+        "payload_source": "nominal"
+      },
+      "operators": {
+        "A": "OPR-W0069",
+        "B": "OPR-W0176"
+      }
+    },
+    {
+      "id": "ADT 139",
+      "class": "adt",
+      "model_id": "ADT",
+      "type_unit": "ADT",
+      "type_guessed": false,
+      "department": "MINING",
+      "area": "LIMBER",
+      "source": "LIST UNIT",
+      "year": null,
+      "hm_start": 222.0,
+      "fleet_id": "F3",
+      "role": null,
+      "status_hint": null,
+      "hm_remarks": null,
+      "initial": {
+        "node": "LP_EXC290",
+        "status": "operating",
+        "reason_code": null
+      },
+      "devices": {
+        "gps_imei": "865281718610747",
+        "fuel_flow_meter": "FFM-ADT139",
+        "dashcam": "DCM-ADT139",
+        "tablet": "TAB-ADT139",
+        "payload_source": "nominal"
+      },
+      "operators": {
+        "A": "OPR-W0097",
+        "B": "OPR-W0296"
+      }
+    },
+    {
+      "id": "ADT 140",
+      "class": "adt",
+      "model_id": "ADT",
+      "type_unit": "ADT",
+      "type_guessed": false,
+      "department": "MINING",
+      "area": "LIMBER",
+      "source": "LIST UNIT",
+      "year": null,
+      "hm_start": 218.0,
+      "fleet_id": "F13",
+      "role": null,
+      "status_hint": null,
+      "hm_remarks": null,
+      "initial": {
+        "node": "LP_EXC289",
+        "status": "operating",
+        "reason_code": null
+      },
+      "devices": {
+        "gps_imei": "863304920699137",
+        "fuel_flow_meter": "FFM-ADT140",
+        "dashcam": "DCM-ADT140",
+        "tablet": "TAB-ADT140",
+        "payload_source": "nominal"
+      },
+      "operators": {
+        "A": "OPR-W0220",
+        "B": "OPR-W0066"
+      }
+    },
+    {
+      "id": "ADT 147",
+      "class": "adt",
+      "model_id": "ADT",
+      "type_unit": "ADT",
+      "type_guessed": false,
+      "department": "MINING",
+      "area": "LIMBER",
+      "source": "LIST UNIT",
+      "year": null,
+      "hm_start": 543.1,
+      "fleet_id": "F9",
+      "role": null,
+      "status_hint": null,
+      "hm_remarks": null,
+      "initial": {
+        "node": "LP_EXC179",
+        "status": "operating",
+        "reason_code": null
+      },
+      "devices": {
+        "gps_imei": "860483231556600",
+        "fuel_flow_meter": "FFM-ADT147",
+        "dashcam": "DCM-ADT147",
+        "tablet": "TAB-ADT147",
+        "payload_source": "nominal"
+      },
+      "operators": {
+        "A": "OPR-W0272",
+        "B": "OPR-W0300"
+      }
+    },
+    {
+      "id": "ADT 148",
+      "class": "adt",
+      "model_id": "ADT",
+      "type_unit": "ADT",
+      "type_guessed": false,
+      "department": "MINING",
+      "area": "LIMBER",
+      "source": "LIST UNIT",
+      "year": null,
+      "hm_start": 537.8,
+      "fleet_id": "F9",
+      "role": null,
+      "status_hint": null,
+      "hm_remarks": null,
+      "initial": {
+        "node": "LP_EXC179",
+        "status": "operating",
+        "reason_code": null
+      },
+      "devices": {
+        "gps_imei": "860827295499102",
+        "fuel_flow_meter": "FFM-ADT148",
+        "dashcam": "DCM-ADT148",
+        "tablet": "TAB-ADT148",
+        "payload_source": "nominal"
+      },
+      "operators": {
+        "A": "OPR-W0400",
+        "B": "OPR-W0165"
+      }
+    },
+    {
+      "id": "ADT 149",
+      "class": "adt",
+      "model_id": "ADT",
+      "type_unit": "ADT",
+      "type_guessed": false,
+      "department": "MINING",
+      "area": "LIMBER",
+      "source": "LIST UNIT",
+      "year": null,
+      "hm_start": 551.7,
+      "fleet_id": "F10",
+      "role": null,
+      "status_hint": null,
+      "hm_remarks": null,
+      "initial": {
+        "node": "LP_EXC187",
+        "status": "operating",
+        "reason_code": null
+      },
+      "devices": {
+        "gps_imei": "863626866874486",
+        "fuel_flow_meter": "FFM-ADT149",
+        "dashcam": "DCM-ADT149",
+        "tablet": "TAB-ADT149",
+        "payload_source": "nominal"
+      },
+      "operators": {
+        "A": "OPR-W0136",
+        "B": "OPR-W0359"
+      }
+    },
+    {
+      "id": "ADT 150",
+      "class": "adt",
+      "model_id": "ADT",
+      "type_unit": "ADT",
+      "type_guessed": false,
+      "department": "MINING",
+      "area": "LIMBER",
+      "source": "LIST UNIT",
+      "year": null,
+      "hm_start": 532.2,
+      "fleet_id": "F8",
+      "role": null,
+      "status_hint": null,
+      "hm_remarks": null,
+      "initial": {
+        "node": "LP_EXC217",
+        "status": "operating",
+        "reason_code": null
+      },
+      "devices": {
+        "gps_imei": "867541333311894",
+        "fuel_flow_meter": "FFM-ADT150",
+        "dashcam": "DCM-ADT150",
+        "tablet": "TAB-ADT150",
+        "payload_source": "nominal"
+      },
+      "operators": {
+        "A": "OPR-W0297",
+        "B": "OPR-W0418"
+      }
+    },
+    {
+      "id": "ADT 151",
+      "class": "adt",
+      "model_id": "ADT",
+      "type_unit": "ADT",
+      "type_guessed": false,
+      "department": "MINING",
+      "area": "LIMBER",
+      "source": "LIST UNIT",
+      "year": null,
+      "hm_start": 479.1,
+      "fleet_id": "F6",
+      "role": null,
+      "status_hint": null,
+      "hm_remarks": null,
+      "initial": {
+        "node": "LP_EXC287",
+        "status": "operating",
+        "reason_code": null
+      },
+      "devices": {
+        "gps_imei": "864899819874747",
+        "fuel_flow_meter": "FFM-ADT151",
+        "dashcam": "DCM-ADT151",
+        "tablet": "TAB-ADT151",
+        "payload_source": "nominal"
+      },
+      "operators": {
+        "A": "OPR-W0151",
+        "B": "OPR-W0119"
+      }
+    },
+    {
+      "id": "ADT 162",
+      "class": "adt",
+      "model_id": "ADT",
+      "type_unit": "ADT",
+      "type_guessed": false,
+      "department": "MINING",
+      "area": "LIMBER",
+      "source": "LIST UNIT",
+      "year": null,
+      "hm_start": 231.0,
+      "fleet_id": "F2",
+      "role": null,
+      "status_hint": null,
+      "hm_remarks": null,
+      "initial": {
+        "node": "LP_EXC248",
+        "status": "operating",
+        "reason_code": null
+      },
+      "devices": {
+        "gps_imei": "867020276042500",
+        "fuel_flow_meter": "FFM-ADT162",
+        "dashcam": "DCM-ADT162",
+        "tablet": "TAB-ADT162",
+        "payload_source": "nominal"
+      },
+      "operators": {
+        "A": "OPR-W0210",
+        "B": "OPR-W0044"
+      }
+    },
+    {
+      "id": "ADT 163",
+      "class": "adt",
+      "model_id": "ADT",
+      "type_unit": "ADT",
+      "type_guessed": false,
+      "department": "MINING",
+      "area": "LIMBER",
+      "source": "LIST UNIT",
+      "year": null,
+      "hm_start": 221.0,
+      "fleet_id": "F13",
+      "role": null,
+      "status_hint": null,
+      "hm_remarks": null,
+      "initial": {
+        "node": "LP_EXC289",
+        "status": "operating",
+        "reason_code": null
+      },
+      "devices": {
+        "gps_imei": "869917646732900",
+        "fuel_flow_meter": "FFM-ADT163",
+        "dashcam": "DCM-ADT163",
+        "tablet": "TAB-ADT163",
+        "payload_source": "nominal"
+      },
+      "operators": {
+        "A": "OPR-W0109",
+        "B": "OPR-W0015"
+      }
+    },
+    {
+      "id": "ADT 165",
+      "class": "adt",
+      "model_id": "ADT",
+      "type_unit": "ADT",
+      "type_guessed": false,
+      "department": "MINING",
+      "area": "LIMBER",
+      "source": "LIST UNIT",
+      "year": null,
+      "hm_start": 220.0,
+      "fleet_id": "F2",
+      "role": null,
+      "status_hint": null,
+      "hm_remarks": null,
+      "initial": {
+        "node": "LP_EXC248",
+        "status": "operating",
+        "reason_code": null
+      },
+      "devices": {
+        "gps_imei": "862263321490724",
+        "fuel_flow_meter": "FFM-ADT165",
+        "dashcam": "DCM-ADT165",
+        "tablet": "TAB-ADT165",
+        "payload_source": "nominal"
+      },
+      "operators": {
+        "A": "OPR-W0184",
+        "B": "OPR-W0200"
+      }
+    },
+    {
+      "id": "ADT 166",
+      "class": "adt",
+      "model_id": "ADT",
+      "type_unit": "ADT",
+      "type_guessed": false,
+      "department": "MINING",
+      "area": "LIMBER",
+      "source": "LIST UNIT",
+      "year": null,
+      "hm_start": 226.0,
+      "fleet_id": "F3",
+      "role": null,
+      "status_hint": null,
+      "hm_remarks": null,
+      "initial": {
+        "node": "LP_EXC290",
+        "status": "operating",
+        "reason_code": null
+      },
+      "devices": {
+        "gps_imei": "861304914459525",
+        "fuel_flow_meter": "FFM-ADT166",
+        "dashcam": "DCM-ADT166",
+        "tablet": "TAB-ADT166",
+        "payload_source": "nominal"
+      },
+      "operators": {
+        "A": "OPR-W0152",
+        "B": "OPR-W0387"
+      }
+    },
+    {
+      "id": "ADT 167",
+      "class": "adt",
+      "model_id": "ADT",
+      "type_unit": "ADT",
+      "type_guessed": false,
+      "department": "MINING",
+      "area": "LIMBER",
+      "source": "LIST UNIT",
+      "year": null,
+      "hm_start": 228.0,
+      "fleet_id": "F5",
+      "role": null,
+      "status_hint": null,
+      "hm_remarks": null,
+      "initial": {
+        "node": "LP_EXC288",
+        "status": "operating",
+        "reason_code": null
+      },
+      "devices": {
+        "gps_imei": "862503029845722",
+        "fuel_flow_meter": "FFM-ADT167",
+        "dashcam": "DCM-ADT167",
+        "tablet": "TAB-ADT167",
+        "payload_source": "nominal"
+      },
+      "operators": {
+        "A": "OPR-W0113",
+        "B": "OPR-W0100"
+      }
+    },
+    {
+      "id": "ADT 2001",
+      "class": "adt",
+      "model_id": "ADT",
+      "type_unit": "ADT",
+      "type_guessed": false,
+      "department": "MINING",
+      "area": "TOFU",
+      "source": "LIST UNIT",
+      "year": null,
+      "hm_start": 26340.6,
+      "fleet_id": "F4",
+      "role": null,
+      "status_hint": null,
+      "hm_remarks": null,
+      "initial": {
+        "node": "LP05",
+        "status": "operating",
+        "reason_code": null
+      },
+      "devices": {
+        "gps_imei": "863950580926254",
+        "fuel_flow_meter": "FFM-ADT2001",
+        "dashcam": "DCM-ADT2001",
+        "tablet": "TAB-ADT2001",
+        "payload_source": "nominal"
+      },
+      "operators": {
+        "A": "OPR-W0209",
+        "B": "OPR-W0148"
+      }
+    },
+    {
+      "id": "ADT 2002",
+      "class": "adt",
+      "model_id": "ADT",
+      "type_unit": "ADT",
+      "type_guessed": false,
+      "department": "MINING",
+      "area": "TOFU",
+      "source": "LIST UNIT",
+      "year": null,
+      "hm_start": 25927.2,
+      "fleet_id": "F12",
+      "role": null,
+      "status_hint": null,
+      "hm_remarks": null,
+      "initial": {
+        "node": "LP_EXC3012",
+        "status": "operating",
+        "reason_code": null
+      },
+      "devices": {
+        "gps_imei": "861991696153292",
+        "fuel_flow_meter": "FFM-ADT2002",
+        "dashcam": "DCM-ADT2002",
+        "tablet": "TAB-ADT2002",
+        "payload_source": "nominal"
+      },
+      "operators": {
+        "A": "OPR-W0299",
+        "B": "OPR-W0188"
+      }
+    },
+    {
+      "id": "ADT 2003",
+      "class": "adt",
+      "model_id": "ADT",
+      "type_unit": "ADT",
+      "type_guessed": false,
+      "department": "MINING",
+      "area": "TOFU",
+      "source": "LIST UNIT",
+      "year": null,
+      "hm_start": 26016.2,
+      "fleet_id": "F4",
+      "role": null,
+      "status_hint": null,
+      "hm_remarks": null,
+      "initial": {
+        "node": "LP05",
+        "status": "operating",
+        "reason_code": null
+      },
+      "devices": {
+        "gps_imei": "866710416096660",
+        "fuel_flow_meter": "FFM-ADT2003",
+        "dashcam": "DCM-ADT2003",
+        "tablet": "TAB-ADT2003",
+        "payload_source": "nominal"
+      },
+      "operators": {
+        "A": "OPR-W0128",
+        "B": "OPR-W0409"
+      }
+    },
+    {
+      "id": "ADT 2005",
+      "class": "adt",
+      "model_id": "ADT",
+      "type_unit": "ADT",
+      "type_guessed": false,
+      "department": "MINING",
+      "area": "TOFU",
+      "source": "LIST UNIT",
+      "year": null,
+      "hm_start": 21137.6,
+      "fleet_id": null,
+      "role": null,
+      "status_hint": null,
+      "hm_remarks": null,
+      "initial": {
+        "node": "WS",
+        "status": "breakdown",
+        "reason_code": null
+      },
+      "devices": {
+        "gps_imei": "865125893457336",
+        "fuel_flow_meter": "FFM-ADT2005",
+        "dashcam": "DCM-ADT2005",
+        "tablet": "TAB-ADT2005",
+        "payload_source": "nominal"
+      },
+      "operators": {
+        "A": "OPR-W0127",
+        "B": "OPR-W0019"
+      }
+    },
+    {
+      "id": "ADT 2006",
+      "class": "adt",
+      "model_id": "ADT",
+      "type_unit": "ADT",
+      "type_guessed": false,
+      "department": "MINING",
+      "area": "TOFU",
+      "source": "LIST UNIT",
+      "year": null,
+      "hm_start": 24197.3,
+      "fleet_id": "F4",
+      "role": null,
+      "status_hint": null,
+      "hm_remarks": null,
+      "initial": {
+        "node": "LP05",
+        "status": "operating",
+        "reason_code": null
+      },
+      "devices": {
+        "gps_imei": "864785199983434",
+        "fuel_flow_meter": "FFM-ADT2006",
+        "dashcam": "DCM-ADT2006",
+        "tablet": "TAB-ADT2006",
+        "payload_source": "nominal"
+      },
+      "operators": {
+        "A": "OPR-W0173",
+        "B": "OPR-W0002"
+      }
+    },
+    {
+      "id": "ADT 2007",
+      "class": "adt",
+      "model_id": "ADT",
+      "type_unit": "ADT",
+      "type_guessed": false,
+      "department": "MINING",
+      "area": "TOFU",
+      "source": "LIST UNIT",
+      "year": null,
+      "hm_start": 23482.4,
+      "fleet_id": "F15",
+      "role": null,
+      "status_hint": null,
+      "hm_remarks": null,
+      "initial": {
+        "node": "LP_EXC243",
+        "status": "operating",
+        "reason_code": null
+      },
+      "devices": {
+        "gps_imei": "868210429215887",
+        "fuel_flow_meter": "FFM-ADT2007",
+        "dashcam": "DCM-ADT2007",
+        "tablet": "TAB-ADT2007",
+        "payload_source": "nominal"
+      },
+      "operators": {
+        "A": "OPR-W0075",
+        "B": "OPR-W0076"
+      }
+    }
+  ]
+}

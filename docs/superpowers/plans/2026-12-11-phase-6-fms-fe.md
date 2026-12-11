@@ -109,17 +109,17 @@
 
 **Mapping (decided):**
 
-| Old import | New source |
-| --- | --- |
-| `currentUser()` | `GET /api/auth/me` via `serverApi()`; 401 → `redirect('/login')` |
-| `getRoleAccess()` | `GET /api/access` |
-| `syncShiftSchedule()` + `siteNow()` | `GET /api/site/shift-schedule` |
-| `syncDisplayTimeZone()` | `GET /api/settings` (display time zone field) |
-| `loadSiteConfig().site.name` | `GET /api/settings/site-profile` |
+| Old import                                 | New source                                                                                                                                       |
+| ------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `currentUser()`                            | `GET /api/auth/me` via `serverApi()`; 401 → `redirect('/login')`                                                                                 |
+| `getRoleAccess()`                          | `GET /api/access`                                                                                                                                |
+| `syncShiftSchedule()` + `siteNow()`        | `GET /api/site/shift-schedule`                                                                                                                   |
+| `syncDisplayTimeZone()`                    | `GET /api/settings` (display time zone field)                                                                                                    |
+| `loadSiteConfig().site.name`               | `GET /api/settings/site-profile`                                                                                                                 |
 | units service/repository/history/unit-tabs | `GET /api/units/{id}` and its tab endpoints (`/history`, `/fuel`, `/maintenance`, `/performance`, `/safety`, `/track`); not found → `notFound()` |
-| types from `*.service.ts` | `components['schemas'][...]` from `schema.d.ts`, or the existing type in `@fms/shared` |
-| `@/server/i18n` | `@/lib/i18n/server` |
-| `@/server/env` | `@/lib/env` |
+| types from `*.service.ts`                  | `components['schemas'][...]` from `schema.d.ts`, or the existing type in `@fms/shared`                                                           |
+| `@/server/i18n`                            | `@/lib/i18n/server`                                                                                                                              |
+| `@/server/env`                             | `@/lib/env`                                                                                                                                      |
 
 - [ ] Layout fetches in parallel (`Promise.all`). `fms-be` unreachable → throw so `app/error.tsx` renders (Review Focus 3). Add a test for the layout data loader (`loadShellData()` in `app/(app)/shell-data.ts`): 401 → redirect, 500 → throws.
 - [ ] Run `pnpm typecheck`. Expected: no errors with `src/server` still present.

@@ -1,0 +1,41 @@
+# CLAUDE.md: fms-fe
+
+Front end Perspective FMS (Control Room + Tablet Operator), Next.js. Semua data dari backend Go `fms-be`
+(repo `perspective-team/fms-be`, biasanya di `../fms-be`). Asalnya salinan `perspective-fms/apps/web` (commit `1b7ae31`).
+
+Rencana kerja: `docs/superpowers/plans/2026-12-11-phase-6-fms-fe.md` (Fase 6A sampai 6F, tiap fase punya gerbang).
+Aturan UI (token warna, `tr()`, format angka, state memuat/kosong/error, peta 20 fps) sama dengan
+`perspective-fms/CLAUDE.md` bagian "Aturan UI" dan `perspective-fms/docs/06-design-system.md`.
+
+## Aturan
+
+- **Tanpa backend campur.** FE tidak pernah bicara ke backend Next lama, Postgres, atau Redis. Hanya `fms-be`
+  (browser lewat `/api/*` same-origin, komponen server lewat `FMS_API_URL`).
+- **Tampilan dan logic dipisah** (berlaku penuh setelah Fase 6F per domain):
+  `src/features/<domain>/api.ts` (query key + fungsi API), `hooks/use-*.ts` (ambil data, hitungan, handler),
+  `components/*.tsx` (cuma render). File `.tsx` tidak memanggil `fetch`, `useQuery`, atau `api` langsung.
+- Fase 6A sampai 6E: tampilan dan perilaku sama persis dengan app lama. Refactor baru di 6F.
+- Tipe API dari `docs/api/openapi.json` fms-be (`pnpm gen:api`, mulai Task 4). Jangan tulis tipe respons manual.
+- Jangan pakai em dash atau en dash di UI, komentar, atau docs.
+- Commit: conventional commits bahasa Inggris, tanpa baris atribusi Claude. PR ke `main`, assignee `marcoabelz`.
+- Perintah shell (juga untuk subagent): baca pakai Read/Grep/Glob, ubah pakai Edit/Write, satu perintah sederhana
+  per panggilan, tanpa `$(...)`, loop, atau `rm -rf`.
+
+## Port lokal
+
+| Apa | Alamat |
+| --- | --- |
+| fms-fe dev | `localhost:3300` |
+| fms-be api | `127.0.0.1:4000` (Postgres 5442, Redis 6390) |
+| demo lama perspective-fms | `localhost:3200` (jangan dimatikan atau di-restart) |
+
+## Perintah
+
+```
+pnpm install
+pnpm dev        # localhost:3300
+pnpm check      # typecheck + lint + test, wajib hijau sebelum commit
+pnpm build
+pnpm e2e        # Playwright, app harus jalan (BASE_URL bawaan localhost:3300)
+docker build -f apps/web/Dockerfile .
+```
