@@ -31,8 +31,9 @@ const TZ_LABELS: Record<string, string> = {
 type TzHolder = typeof globalThis & { __fmsSiteTz?: string }
 
 /**
- * Zona waktu operasi site dari profil aktif (`site.json > site.timezone`). Dipasang sekali per proses saat
- * profil dimuat (`applySiteProfile` di @fms/db; browser lewat `DisplayTimeZoneSync`). Jam shift, tanggal
+ * Zona waktu operasi site dari profil aktif (`site.json > site.timezone`). Dipasang per request saat konteks
+ * dimuat (`applyContext` di `apps/web/src/lib/server/ui-context.ts`, dari `GET /api/ui/context`; browser lewat
+ * `DisplayTimeZoneSync`). Jam shift, tanggal
  * shift, dan hari kalender laporan selalu pakai zona ini.
  */
 export function setSiteTimeZone(tz: string): void {

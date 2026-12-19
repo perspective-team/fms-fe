@@ -25,7 +25,7 @@
 ## Review Focus
 
 1. Session expired while a page is open: every `/api` 401 must send the user to `/login` (control room) or the tablet login, never leave a blank or half-filled screen. Test in Task 8.
-2. SSE through the proxy: events must arrive unbuffered and reconnect after `fms-be` restarts (old behaviour `retry: 3000`). Test in Task 8 (`curl -N` sees `: ping` within 20 s; e2e live map moves).
+2. SSE through the proxy: events must arrive unbuffered and reconnect after `fms-be` restarts (old behaviour `retry: 3000`). Test in Task 8 (`curl -N` sees `: ping` within 20 s, fms-be sends one every 15 s; e2e live map moves).
 3. `fms-be` down or slow at page load: server components must render the error page, not hang. `serverGet()` (`lib/server/fms-api.ts`) gets a 10 s timeout. Test: `lib/server/ui-context.test.ts`.
 4. Excel and file downloads (reports, attendance export) and multipart uploads (basemap, DXF, fleet import, operator photo) through the proxy: headers `content-disposition` and body size limits preserved. Covered by e2e `reports`, `site-map-import`; add an assert on the download file name in Task 10 if missing.
 5. Tablet on another device over LAN: `fms-fe` must reach `fms-be` by `FMS_API_URL`, not `localhost` baked at build time. Test in Task 7 (env read at runtime, not inlined).
@@ -56,7 +56,7 @@
 - Modify: `apps/web/next.config.ts` (add `output: 'standalone'` if absent)
 
 - [ ] `ci.yml`: on PR and push to `main`, Node 24, pnpm cache, `pnpm check`, `pnpm build`, `docker build`.
-- [ ] Dockerfile: multi-stage, standalone output, non-root user, `HEALTHCHECK` on `/login`, port 3000.
+- [ ] Dockerfile: multi-stage, standalone output, non-root user, `HEALTHCHECK` on `:3200/login`, port 3200 (`PORT=3200`, `EXPOSE 3200`).
 - [ ] Run `docker build -f apps/web/Dockerfile .` Expected: image builds.
 - [ ] Commit, push branch, open PR. **Gate 6A:** CI green on the PR.
 
@@ -102,7 +102,7 @@
 ### Task 6: Replace every server import in pages and components
 
 **Files (each `@/server/*` import outside `app/api` and `src/server`, 17 import sites on 11 Dec):**
-- Modify: `app/(app)/layout.tsx` (session, access, shift schedule, display time zone, site now, env), `app/(app)/units/[id]/page.tsx` (units service, repository, controller, history, unit tabs), `app/layout.tsx`, `app/page.tsx`, `app/tablet/page.tsx`, `app/not-found.tsx`, every `app/(app)/**/page.tsx` using `pageTitle`, `proxy.ts`, components importing types from `*.service.ts` (dispatch, corrective-actions, overlay, basemap, dxf-import)
+- Modify: `app/(app)/layout.tsx` (reads `uiContext()`, one call to `GET /api/ui/context`, for session, access, shift schedule and display time zone; plus env), `app/(app)/units/[id]/page.tsx` (units service, repository, controller, history, unit tabs), `app/layout.tsx`, `app/page.tsx`, `app/tablet/page.tsx`, `app/not-found.tsx`, every `app/(app)/**/page.tsx` using `pageTitle`, `proxy.ts`, components importing types from `*.service.ts` (dispatch, corrective-actions, overlay, basemap, dxf-import)
 
 **Mapping (decided):**
 
@@ -118,9 +118,9 @@
 | `@/server/i18n`                            | `@/lib/server/i18n`                                                                                                                                                                                                  |
 | `@/server/env`                             | `@/lib/server/env`                                                                                                                                                                                                   |
 
-- [ ] Layout fetches in parallel (`Promise.all`). `fms-be` unreachable → throw so `app/error.tsx` renders (Review Focus 3). Add a test for the layout data loader (`loadShellData()` in `app/(app)/shell-data.ts`): 401 → redirect, 500 → throws.
-- [ ] Run `pnpm typecheck`. Expected: no errors with `src/server` still present.
-- [ ] Commit `refactor(web): pages read data from fms-be`.
+- [x] Layout reads `uiContext()` (one call to `GET /api/ui/context`); no session → `redirect('/login')`, fms-be down or non-2xx → throws so `app/error.tsx` renders (Review Focus 3). Test: `lib/server/ui-context.test.ts` (HTTP 500 throws).
+- [x] Run `pnpm typecheck`. Expected: no errors.
+- [x] Commit (as built, together with Task 7 in `81ccea7` `feat(web): read all data from fms-be, remove api routes and server modules`).
 
 ### Task 7: Delete the server side, proxy `/api`
 
@@ -129,8 +129,8 @@
 - Modify: `apps/web/package.json` (drop `@fms/db`, `ioredis`, `iron-session`, `bcryptjs`, `pino`, `exceljs`, `dxf-parser`, `server-only` where no longer imported), `apps/web/next.config.ts`, `packages/shared` (drop `redis.ts`, `runtime.ts` if only the server used them)
 
 - [x] `proxy.ts` rewrites `/api/*` to `FMS_API_URL` per request (not `rewrites()` in `next.config.ts`, which is frozen at build time; Review Focus 5); `next.config.ts` sets `compress: false` so SSE is not buffered.
-- [ ] Run `pnpm check && pnpm build`. Grep `@/server`, `@fms/db`, `postgres`, `ioredis` in `apps/web/src`: zero hits. **Gate 6C:** both true.
-- [ ] Commit `feat(web): remove api routes and server modules, proxy /api to fms-be`.
+- [x] Run `pnpm check && pnpm build`. Grep `@/server`, `@fms/db`, `postgres`, `ioredis` in `apps/web/src`: zero hits. **Gate 6C:** both true. (`packages/shared` `redis.ts`, `runtime.ts` and `ioredis` removed 20 Dec.)
+- [x] Commit (as built: `81ccea7`, proxy and auth gate in `b007b0d`).
 
 ## Phase 6D: Login and live data
 
@@ -141,7 +141,7 @@
 
 - [x] `proxy.ts`: without `fms_session` cookie on control room routes → `/login`; without `fms_tablet` on tablet routes → tablet login. Cookie presence only; validity is checked with `GET /api/ui/context` (in `proxy.ts` for pages, and in the layout). As built: `/tablet` is one page that shows its own login screen on 401 (unchanged from the old app), so `proxy.ts` leaves it public.
 - [x] Every `EventSource` error after a 401 response triggers `onUnauthorized()` (Review Focus 1). As built: `lib/live/connector.tsx` and the tablet stream already did this. fms-be checks the control room session only when the stream opens (12 Dec: an open stream stayed up 100 s after logout), so `api()` now sends any control room 401 to `/login?next=` (`loginRedirect`, unit test + e2e `smoke.spec.ts` "sesi dicabut").
-- [x] Verify SSE: `curl -N` through `:3300/api/stream` gets `retry: 3000` and the snapshot after 0.02 s, `: ping` and `kpi` within 25 s. The rewrite does not buffer; no pass-through needed.
+- [x] Verify SSE: `curl -N` through `:3300/api/stream` gets `retry: 3000` and the snapshot after 0.02 s, `: ping` within 20 s (fms-be sends one every 15 s), `kpi` within 25 s. The rewrite does not buffer; no pass-through needed.
 - [x] Production note in `README.md`: in deploy, a reverse proxy (Caddy) sends `/api/*` straight to `fms-be` and `/` to `fms-fe`, same origin; the Next rewrite is the dev and fallback path.
 - [x] **Gate 6D (12 Dec):** `smoke.spec.ts` 9/9 against fms-be + old simulator from source (live map moves), `tablet-guidance` + `shift-end` 5/5 (tablet stream), revoked session goes to login.
 - [ ] Commit `feat(web): auth gate and live stream via fms-be`.

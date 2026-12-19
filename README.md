@@ -3,7 +3,7 @@
 Front end Perspective FMS: Control Room (web, laptop/TV) dan Tablet Operator (`/tablet`), Next.js.
 Semua data datang dari backend Go [`fms-be`](https://github.com/perspective-team/fms-be).
 
-Status: 6A (fondasi) dan 6C (lepas dari server: tanpa route API, tanpa akses DB) selesai; 6D (login + data live terhadap fms-be) selesai; 6B (baseline e2e) sedang jalan. Rencana lengkap: [`docs/superpowers/plans/2026-12-11-phase-6-fms-fe.md`](docs/superpowers/plans/2026-12-11-phase-6-fms-fe.md).
+Status: 6A (fondasi) dan 6C (lepas dari server: tanpa route API, tanpa akses DB) selesai; 6D (login + data live terhadap fms-be) selesai; 6B: baseline e2e selesai (2 run), screenshot belum. Rencana lengkap: [`docs/superpowers/plans/2026-12-11-phase-6-fms-fe.md`](docs/superpowers/plans/2026-12-11-phase-6-fms-fe.md).
 
 ## Jalankan di laptop
 
@@ -27,6 +27,9 @@ Sesi habis: halaman control room yang masih terbuka pindah ke `/login` begitu pa
 
 **Di server:** reverse proxy (Caddy) mengirim `/api/*` langsung ke fms-be dan sisanya ke fms-fe, di satu alamat.
 Jalur lewat `proxy.ts` dipakai di laptop dan sebagai cadangan.
+
+**Image produksi:** jalan di port 3200. `FMS_API_URL` wajib diisi saat container start (dibaca saat jalan, bukan
+saat build). Di luar Docker, `.env` dibaca dari root repo lewat `loadRootEnv()` (`@fms/shared/config`).
 
 ## Perintah
 

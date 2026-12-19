@@ -49,8 +49,8 @@ export function readValidated<S extends z.ZodType>(relPath: string, schema: S): 
 type ProfileHolder = typeof globalThis & { __fmsSiteProfile?: SiteProfileId }
 
 /**
- * Pasang profil site proses ini. Seed memasang dari env/DB sebelum membaca data; worker, simulator, dan web
- * dari DB saat start (lewat `applySiteProfile` di @fms/db, yang juga memasang zona waktu site).
+ * Pasang profil site proses ini. Web memasangnya lewat `applyContext` di `apps/web/src/lib/server/ui-context.ts`
+ * (dari `GET /api/ui/context`), yang juga memasang zona waktu site.
  */
 export function setActiveSiteProfile(id: SiteProfileId): void {
   ;(globalThis as ProfileHolder).__fmsSiteProfile = id
