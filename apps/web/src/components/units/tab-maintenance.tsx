@@ -5,15 +5,15 @@ import { Badge } from '@/components/live/status-badge'
 import { ErrorState, LoadingRows } from '@/components/states/states'
 import type { UnitMaintenance } from '@/lib/api-types'
 import { tr } from '@/lib/i18n'
+import type { PeriodValue } from '@/lib/period-range'
 import { BREAKDOWN_STATUS, BREAKDOWN_TONE } from '@/lib/status'
-import type { UnitPeriod } from '@/lib/units'
 import { useUnitTab } from '@/lib/units-queries'
 import { Stat, TableSection, TD, TH } from './tab-parts'
 
 const hm = (n: number | null) => (n == null ? '-' : fmtNumber(n, 1))
 
 /** Tab Perawatan: MTBF, MTTR, jumlah breakdown, dan tabel breakdown unit di periode ini. */
-export function TabMaintenance({ unitId, period }: { unitId: string; period: UnitPeriod }) {
+export function TabMaintenance({ unitId, period }: { unitId: string; period: PeriodValue }) {
   const q = useUnitTab<UnitMaintenance>(unitId, 'maintenance', period)
   const d = q.data
 

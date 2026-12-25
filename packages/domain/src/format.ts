@@ -33,8 +33,8 @@ type TzHolder = typeof globalThis & { __fmsSiteTz?: string }
 /**
  * Zona waktu operasi site dari profil aktif (`site.json > site.timezone`). Dipasang per request saat konteks
  * dimuat (`applyContext` di `apps/web/src/lib/server/ui-context.ts`, dari `GET /api/ui/context`; browser lewat
- * `DisplayTimeZoneSync`). Jam shift, tanggal
- * shift, dan hari kalender laporan selalu pakai zona ini.
+ * `SiteTimeZoneSync`). Semua jam, tanggal, jam shift, dan hari kalender laporan pakai zona ini, tanpa konversi
+ * (meeting 11 Des).
  */
 export function setSiteTimeZone(tz: string): void {
   ;(globalThis as TzHolder).__fmsSiteTz = tz
@@ -44,20 +44,8 @@ export function siteTimeZone(): string {
   return (globalThis as TzHolder).__fmsSiteTz ?? DEFAULT_SITE_TZ
 }
 
-/** null = ikut zona site */
-let displayTz: string | null = null
-
-/** Zona waktu tampilan dari Pengaturan (WIB/WITA/WIT). Cuma mengubah format jam & tanggal, bukan shift. */
-export function setDisplayTimeZone(tz: string): void {
-  displayTz = tz in TZ_LABELS ? tz : null
-}
-
-export function displayTimeZone(): string {
-  return displayTz ?? siteTimeZone()
-}
-
-/** Label zona: `WITA`, `WIB`, `WIT`. Default zona tampilan aktif. */
-export function tzLabel(tz: string = displayTimeZone()): string {
+/** Label zona: `WITA`, `WIB`, `WIT`. Default zona site aktif. */
+export function tzLabel(tz: string = siteTimeZone()): string {
   return TZ_LABELS[tz] ?? tz
 }
 
@@ -191,7 +179,7 @@ const dateFormatters = new Map<string, Intl.DateTimeFormat>()
 
 function df(kind: keyof typeof DATE_OPTIONS): Intl.DateTimeFormat {
   const locale = currentLocale()
-  const tz = displayTimeZone()
+  const tz = siteTimeZone()
   const key = `${locale}:${tz}:${kind}`
   let f = dateFormatters.get(key)
   if (!f) {

@@ -6,9 +6,9 @@ import { AlertToaster } from '@/components/alerts/alert-toaster'
 import { DemoPanel } from '@/components/demo/demo-panel'
 import { TourRunner } from '@/components/demo/tour-runner'
 import { AccessWatcher } from '@/components/shell/access-watcher'
-import { DisplayTimeZoneSync } from '@/components/shell/display-tz-sync'
 import { Rail } from '@/components/shell/rail'
 import { ShiftScheduleSync } from '@/components/shell/shift-schedule-sync'
+import { SiteTimeZoneSync } from '@/components/shell/site-tz-sync'
 import { TopBar } from '@/components/shell/topbar'
 import { ConfirmHost } from '@/components/ui/confirm-dialog'
 import { LiveConnector } from '@/lib/live/connector'
@@ -26,13 +26,12 @@ export default async function AppLayout({ children }: { children: React.ReactNod
   const user = { userId: session.user.id, name: session.user.name, role: session.user.role }
   const access = accessMapOf(session)
   const items = menuFor(access, user.role)
-  const tz = ctx.displayTimeZone
   const cfg = loadSiteConfig()
   const scheduleWire = ctx.shiftSchedule.versions
 
   return (
     <div className="flex h-dvh flex-col overflow-hidden print:block print:h-auto print:overflow-visible">
-      <DisplayTimeZoneSync tz={tz} siteTz={siteTimeZone()} />
+      <SiteTimeZoneSync siteTz={siteTimeZone()} />
       <LiveConnector />
       <Suspense fallback={null}>
         <AccessWatcher

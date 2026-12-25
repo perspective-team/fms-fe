@@ -18,6 +18,7 @@ export function iconKindFor(id: string): string {
   if (id.startsWith('DT-2')) return 'dump_truck_mid'
   if (id.startsWith('DT-3')) return 'dump_truck_onroad'
   if (id.startsWith('ADT') || id.startsWith('DTH')) return 'dump_truck_mid' // profil nikel (ADT 117, DTH 1113)
+  if (id.startsWith('DTS')) return 'dump_truck_mid' // profil MBMA (DTS 481, DTSA 699)
   if (id.startsWith('EX')) return 'excavator'
   if (id.startsWith('DZ') || id.startsWith('BD ')) return 'dozer'
   if (id.startsWith('GR') || id.startsWith('MG ')) return 'grader'
@@ -28,6 +29,11 @@ export function iconKindFor(id: string): string {
 
 // 20 fps: cukup halus di kabin, lebih ringan untuk tablet kelas menengah
 const FRAME_MS = 1000 / 20
+/**
+ * Toleransi jadwal frame. Waktu rAF dibulatkan browser, jadi 3 frame layar 60 Hz kadang terbaca 49,9 ms dan
+ * frame itu terlewat sampai 66,7 ms. Jarak gambar jadi acak 50/67 ms dan peta yang ikut unit terasa goyang.
+ */
+const FRAME_SLACK_MS = 4
 /** lama kamera meluncur saat pindah ke unit lain atau kembali ke unit sendiri */
 const GLIDE_MS = 900
 /** satu siklus denyut cincin unit sendiri */
@@ -227,7 +233,7 @@ export function TabletMap({
           const gliding = glide != null && now - glide.start < GLIDE_MS
           if (!gliding) glide = null
           // saat meluncur gambar tiap frame layar (60 fps) supaya tidak patah, selain itu 20 fps
-          if (!gliding && now - last < FRAME_MS) return
+          if (!gliding && now - last < FRAME_MS - FRAME_SLACK_MS) return
           // jeda panjang (tab di latar): jangan lompat sekaligus
           const dt = Math.min(250, now - last)
           last = now

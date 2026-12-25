@@ -1,5 +1,5 @@
 import 'server-only'
-import { scheduleFromWire, setDisplayTimeZone, setShiftSchedule, setSiteTimeZone } from '@fms/domain'
+import { scheduleFromWire, setShiftSchedule, setSiteTimeZone } from '@fms/domain'
 import {
   ACCESS_KEYS,
   type AccessKey,
@@ -23,7 +23,6 @@ export type UiSession = {
 export type UiContext = {
   profile: string
   siteTimeZone: string
-  displayTimeZone: string
   shiftSchedule: { versions: ShiftScheduleWire }
   session: UiSession | null
 }
@@ -39,13 +38,12 @@ export const uiContext = cache(async (): Promise<UiContext> => {
   return ctx
 })
 
-/** Pasang profil, zona site, zona tampilan, dan jadwal shift ke helper format proses ini. */
+/** Pasang profil, zona site, dan jadwal shift ke helper format proses ini. */
 export function applyContext(ctx: UiContext): void {
   if ((SITE_PROFILES as readonly string[]).includes(ctx.profile))
     setActiveSiteProfile(ctx.profile as (typeof SITE_PROFILES)[number])
   setSiteTimeZone(ctx.siteTimeZone)
   setShiftSchedule(scheduleFromWire(ctx.shiftSchedule.versions))
-  setDisplayTimeZone(ctx.displayTimeZone) // '' = ikut zona site
 }
 
 /** Kunci hak akses user yang sedang login, `[]` kalau belum login. */

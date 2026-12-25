@@ -1,6 +1,6 @@
 'use client'
 
-import { fmtNumber, fmtTimeSec, shiftAt, shiftProgress, tzLabel } from '@fms/domain'
+import { fmtDateTime, fmtNumber, fmtTimeSec, shiftAt, shiftProgress, tzLabel } from '@fms/domain'
 import type { AccessKey, AlertLite, Role } from '@fms/shared'
 import { useQuery } from '@tanstack/react-query'
 import { Bell, ChevronDown, LogOut, Volume2, VolumeX } from 'lucide-react'
@@ -8,6 +8,7 @@ import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { useEffect, useState } from 'react'
 import { SEV } from '@/components/alerts/severity'
+import { useBrand } from '@/components/brand/brand-context'
 import { Wordmark } from '@/components/brand/logo'
 import { LanguageSwitch } from '@/components/shell/language-switch'
 import { QuickSearch } from '@/components/shell/quick-search'
@@ -162,6 +163,7 @@ export function TopBar({
   menuKeys: AccessKey[]
 }) {
   const router = useRouter()
+  const brand = useBrand()
   const connection = useLive((s) => s.connection)
   const openAlerts = useLive((s) => s.openAlerts)
   const muted = useLive((s) => s.muted)
@@ -181,7 +183,7 @@ export function TopBar({
 
   return (
     <header className="flex h-[52px] shrink-0 print:hidden items-center gap-4 border-b border-line bg-surface-1 pr-3 pl-4">
-      <Link href="/" className="rounded-control" aria-label={tr('Beyond The Pit, ke halaman utama')}>
+      <Link href="/" className="rounded-control" aria-label={tr('{0}, ke halaman utama', brand.name)}>
         <Wordmark />
       </Link>
       <Divider />
@@ -244,9 +246,24 @@ export function TopBar({
               <LogOut className="size-4" aria-hidden />
               {tr('Keluar')}
             </DropdownMenuItem>
+            <DropdownMenuSeparator />
+            <AppVersion />
           </DropdownMenuContent>
         </DropdownMenu>
       </div>
     </header>
+  )
+}
+
+/** Versi build (commit pendek + waktu build), supaya bisa dicek apakah server sudah memakai versi terbaru. */
+function AppVersion() {
+  const v = process.env.NEXT_PUBLIC_APP_VERSION ?? 'dev'
+  const at = process.env.NEXT_PUBLIC_BUILD_TIME
+  const built = at && !Number.isNaN(Date.parse(at)) ? fmtDateTime(at) : null
+  return (
+    <p className="tabular flex flex-col gap-0.5 px-2 py-1.5 text-label text-ink-3">
+      <span>{tr('Versi {0}', v.slice(0, 7))}</span>
+      {built ? <span>{tr('Build {0}', built)}</span> : null}
+    </p>
   )
 }

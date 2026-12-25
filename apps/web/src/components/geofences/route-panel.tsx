@@ -11,6 +11,7 @@ import { Button } from '@/components/ui/button'
 import { confirm } from '@/components/ui/confirm-dialog'
 import { Input } from '@/components/ui/input'
 import { LabelText } from '@/components/ui/label'
+import { SearchSelect } from '@/components/ui/search-select'
 import { ApiError, api } from '@/lib/api'
 import { localized, tr } from '@/lib/i18n'
 import { useFleets, useUnitsMaster } from '@/lib/queries'
@@ -55,7 +56,7 @@ function useNodeNames() {
   return useQuery({
     queryKey: ['road-nodes'],
     queryFn: async () => {
-      const res = await fetch('/map/road-nodes.geojson')
+      const res = await fetch('/api/map/site/road-nodes.geojson')
       if (!res.ok) throw new Error('Titik road tidak bisa dimuat')
       const fc = (await res.json()) as { features: { properties: { id: string; name: string } }[] }
       return Object.fromEntries(fc.features.map((f) => [f.properties.id, f.properties.name])) as Record<
@@ -567,21 +568,15 @@ function SendForm({ routeId }: { routeId: string }) {
           })}
         </div>
       ) : (
-        <select
+        <SearchSelect
           value={fleetId}
-          onChange={(ev) => setFleetId(ev.target.value)}
+          onChange={setFleetId}
           aria-label="Fleet"
-          className="h-9 rounded-control border border-line bg-surface-2 px-2 text-ui text-ink"
-        >
-          <option value="">{tr('Pilih fleet')}</option>
-          {(fleets.data ?? [])
-            .filter((f) => f.isActive)
-            .map((f) => (
-              <option key={f.id} value={f.id}>
-                {f.name}
-              </option>
-            ))}
-        </select>
+          options={[
+            { value: '', label: tr('Pilih fleet') },
+            ...(fleets.data ?? []).filter((f) => f.isActive).map((f) => ({ value: f.id, label: f.name })),
+          ]}
+        />
       )}
       <p className="text-label text-ink-3">
         {tr(

@@ -66,16 +66,19 @@ for (const vp of VIEWPORTS) {
         await expect(page.getByRole('complementary').getByText('Standby: Menunggu perintah')).toBeVisible()
         // tombol Laporan Event tidak lagi menulis status (feedback 12 Nov), status cukup di panel kanan
         await expect(page.getByRole('button', { name: 'Laporan Event', exact: true })).toBeVisible()
-        // kartu ada di panel kanan (HP: di bawah peta), bukan menutupi peta; 1280x800 muat tanpa gulir
+        // meeting 11 Des: arahan yang belum diputuskan = popup besar di tengah yang mengunci layar, bukan di panel kanan
+        const modal = page.getByRole('alertdialog', { name: 'Arahan penugasan' })
+        await expect(modal).toBeVisible()
         await expect(
           page.getByRole('complementary').getByRole('region', { name: 'Arahan penugasan' }),
-        ).toBeVisible()
-        if (vp.name === '1280') {
-          const aside = await page
-            .getByRole('complementary')
-            .evaluate((el) => ({ sh: el.scrollHeight, ch: el.clientHeight }))
-          expect(aside.sh, 'panel kanan perlu digulir').toBeLessThanOrEqual(aside.ch)
-        }
+        ).toHaveCount(0)
+        const box = await modal.boundingBox()
+        const vw = page.viewportSize()?.width ?? 0
+        expect(box?.width ?? 0, 'popup selebar layar (maks 960)').toBeGreaterThanOrEqual(
+          Math.min(960, vw) - 48,
+        )
+        await page.keyboard.press('Escape')
+        await expect(modal, 'Esc tidak menutup').toBeVisible()
         const start = page.getByRole('button', { name: 'Mulai kerja', exact: true })
         await expect(start).toBeInViewport()
         await noHorizontalOverflow(page)
@@ -113,7 +116,8 @@ for (const vp of VIEWPORTS) {
         // penugasan tetap di panel kanan dengan label per field, Shift selesai tetap terlihat
         const panel = page.getByRole('region', { name: 'Penugasan aktif' })
         await expect(panel).toBeVisible()
-        for (const label of ['Alat muat', 'Titik muat', 'Titik buang'])
+        // tanpa baris Alat muat: excavator sudah keluar dari data (fleet = front, 11 Des)
+        for (const label of ['Titik muat', 'Titik buang'])
           await expect(panel.getByText(label, { exact: true })).toBeVisible()
         await expect(panel).toContainText(s.assignment.dump.name)
         await expect(page.getByRole('button', { name: /^Shift selesai/ })).toBeInViewport()
@@ -126,6 +130,31 @@ for (const vp of VIEWPORTS) {
           await expect(truck).not.toContainText('Belum diterima', { timeout: 15_000 })
           await shot(truck.page(), unit, 'board-after', vp.name)
         }
+
+        // meeting 11 Des: perintah dispatch = popup besar di tengah yang mengunci layar sampai Terima
+        board ??= await dispatcherContext(browser)
+        const sent = await board.request.post('/api/dispatch/orders', {
+          data: { unitId: unit, kind: 'go_to_workshop' },
+        })
+        expect(sent.ok(), await sent.text()).toBeTruthy()
+        const order = page.getByRole('alertdialog', { name: 'Perintah dari control room' })
+        await expect(order).toBeVisible({ timeout: 15_000 })
+        const ob = await order.boundingBox()
+        expect(ob?.width ?? 0, 'popup perintah selebar layar (maks 960)').toBeGreaterThanOrEqual(
+          Math.min(960, vw) - 48,
+        )
+        await page.keyboard.press('Escape')
+        await expect(order, 'Esc tidak menutup').toBeVisible()
+        await expect(
+          page
+            .getByRole('button', { name: /^(Ikut arah|Utara di atas)$/ })
+            .click({ timeout: 1500, trial: true }),
+          'peta di belakang terkunci (bar atas dan bawah tetap bisa dipakai)',
+        ).rejects.toThrow()
+        await noHorizontalOverflow(page)
+        await shot(page, unit, 'order', vp.name)
+        await order.getByRole('button', { name: 'Terima', exact: true }).click()
+        await expect(order).toHaveCount(0)
       } finally {
         await board?.close()
         await releaseTablet(page)

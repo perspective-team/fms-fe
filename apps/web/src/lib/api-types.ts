@@ -11,7 +11,6 @@ import type {
 import type { paths } from './api-schema'
 import type { P2hState } from './attendance'
 import type { P2hFindingView } from './p2h'
-import type { UnitPeriod } from './units'
 
 type Data200<Op> = Op extends { responses: { 200: { content: { 'application/json': { data: infer D } } } } }
   ? D
@@ -22,11 +21,16 @@ export type ApiGet<P extends keyof paths> = Data200<paths[P]['get']>
 /** `data` dari jawaban 200 sebuah POST fms-be. */
 export type ApiPost<P extends keyof paths> = Data200<paths[P]['post']>
 
-// shortcut: tipe di bawah disalin dari backend Next lama (perspective-fms 1b7ae31). JSON fms-be sama persis
-// (parity 1015/0), tapi tipe hasil generate lebih longgar (string bukan union, array bisa null, sebagian unknown)
+// shortcut: tipe di bawah disalin dari backend Next lama (perspective-fms 2258cc9e). JSON fms-be sama,
+// tapi tipe hasil generate lebih longgar (string bukan union, array bisa null, sebagian unknown)
 // dan memicu ratusan error. Pindah ke ApiGet/ApiPost di Fase 6F, sesudah schema fms-be diperketat.
 
-export type PeriodOut = { key: UnitPeriod; label: string; from: string; to: string }
+export type PeriodOut = {
+  key: 'shift' | 'today' | '7d' | '30d' | 'mtd' | 'custom' | 'yesterday'
+  label: string
+  from: string
+  to: string
+}
 
 export type UnitSummaryRow = {
   unitId: string
@@ -83,6 +87,8 @@ export type UnitHistory = {
   days: {
     date: string
     start: string
+    /** bagian hari yang masuk periode: [begin, end) */
+    begin: string
     end: string
     ritase: number
     segments: { status: UnitStatus; from: string; to: string }[]

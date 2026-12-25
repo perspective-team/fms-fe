@@ -9,6 +9,7 @@ import {
   shiftOverdue,
   shiftOverdueMin,
   shiftReminderDue,
+  systemHm,
   workWindowEnd,
 } from './session'
 
@@ -143,6 +144,22 @@ describe('checkHmEnd', () => {
       gapHours: 0,
       largeGap: false,
     })
+  })
+})
+
+describe('systemHm', () => {
+  it('ambil angka terbesar, HM tidak pernah mundur', () => {
+    expect(systemHm(15780.2, 15781.46, null)).toBe(15781.5)
+    expect(systemHm(15790, 15781.4)).toBe(15790)
+  })
+
+  it('abaikan angka kosong, negatif, atau rusak', () => {
+    expect(systemHm(null, undefined, -1, Number.NaN, 12.3)).toBe(12.3)
+  })
+
+  it('tanpa angka sama sekali = null', () => {
+    expect(systemHm()).toBeNull()
+    expect(systemHm(null, undefined)).toBeNull()
   })
 })
 

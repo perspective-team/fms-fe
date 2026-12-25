@@ -1,6 +1,7 @@
 'use client'
 
 import {
+  BROADCAST_MS,
   fmtDistance,
   fmtNumber,
   fmtTime,
@@ -37,7 +38,6 @@ import { OperatorAvatar } from '@/components/operators/operator-avatar'
 import { LanguageSwitch } from '@/components/shell/language-switch'
 import { Button } from '@/components/ui/button'
 import { ApiError, api } from '@/lib/api'
-import { useDraftId } from '@/lib/client-id'
 import { localized, tr } from '@/lib/i18n'
 import { siteNow, useLive } from '@/lib/live/store'
 import { tabletPhotoUrl } from '@/lib/operator-photo'
@@ -46,8 +46,9 @@ import type { SignCollection } from '@/lib/queries'
 import { audioUnlocked, play, unlock } from '@/lib/sound'
 import { ACTIVITY_LABEL, STATUS_DOT, STATUS_LABEL } from '@/lib/status'
 import { cn } from '@/lib/utils'
-import { AssignmentPanel } from './assignment-card'
+import { AssignmentModal, AssignmentPanel } from './assignment-card'
 import { showAssignmentCard } from './assignment-view'
+import { markDispatcherRead, useSendMessage } from './chat-send'
 import {
   DELAY_CODES,
   IDLE_GROUPS,
@@ -70,7 +71,7 @@ import { useTablet } from './store'
 import { TabletMap } from './tablet-map'
 import { TabletToaster } from './tablet-toaster'
 import { useTabletToasts } from './toasts'
-import type { TabletState } from './types'
+import type { TabletMessage, TabletState } from './types'
 
 export const BD_STEPS: { key: string; label: string }[] = localized(
   localized(
@@ -224,7 +225,7 @@ export function TabletMain({
   const [courseUp, setCourseUp] = useState(true)
   /** unit lain yang dipencet di peta (kartu info + kamera ikut unit itu) */
   const [picked, setPicked] = useState<string | null>(null)
-  // Shift selesai: modal konfirmasi dulu, baru lembar HM akhir
+  // Shift selesai: modal konfirmasi dulu, baru lembar ringkasan
   const [shiftEnd, setShiftEnd] = useState<'confirm' | 'form' | null>(null)
   const endsAt = state.shift.endsAt
   const late = shiftOverdue(new Date(endsAt), now)
@@ -306,6 +307,14 @@ export function TabletMain({
     prevSt.current = me?.st
   }, [me?.st])
   const workStarted = state.session.workStarted || workedLive || start.startedLocally
+  // Arahan penugasan yang bisa dimulai = popup di tengah; tanpa penugasan tetap di panel kanan (tidak ada yang diputuskan)
+  const assignModal = cardShown && state.assignment.kind !== 'none'
+  const startProps = {
+    busy: start.busy,
+    resume: workStarted,
+    onStart: start.run,
+    onReport: () => setOverlay('status'),
+  }
   const reasonName = me?.rs ? state.delayCodes.find((c) => c.code === me.rs)?.name : undefined
   const statusText = me ? (reasonName ? `${STATUS_LABEL[me.st]}: ${reasonName}` : STATUS_LABEL[me.st]) : '-'
 
@@ -422,7 +431,6 @@ export function TabletMain({
               {courseUp ? tr('Ikut arah') : tr('Utara di atas')}
             </button>
           </div>
-          <OrderCard loaders={state.loaders} onAccepted={refresh} />
           {picked ? (
             <OtherUnitCard
               id={picked}
@@ -577,20 +585,13 @@ export function TabletMain({
           {/* Arahan penugasan (sebelum Mulai kerja, dengan tombolnya) atau Penugasan aktif + Shift selesai, satu bagian.
               Kartu perintah dan Arahan penugasan tidak pernah tampil bersamaan (perintah harus diakui dulu). */}
           <div className="flex flex-col gap-3 px-5 py-3 max-md:col-span-2 max-md:gap-0 max-md:px-4 max-md:py-2 md:mt-auto">
-            <AssignmentPanel
-              assignment={state.assignment}
-              now={now.toISOString()}
-              start={
-                cardShown
-                  ? {
-                      busy: start.busy,
-                      resume: workStarted,
-                      onStart: start.run,
-                      onReport: () => setOverlay('status'),
-                    }
-                  : undefined
-              }
-            />
+            {assignModal ? null : (
+              <AssignmentPanel
+                assignment={state.assignment}
+                now={now.toISOString()}
+                start={cardShown ? startProps : undefined}
+              />
+            )}
             <ShiftEndButton
               endsAt={endsAt}
               now={now}
@@ -638,21 +639,32 @@ export function TabletMain({
         />
       ) : null}
       {overlay === 'chat' ? <ChatSheet state={state} onClose={() => setOverlay(null)} /> : null}
+      {/* di bawah lembar yang dibuka dari sini (Lapor kendala, Chat) dan di bawah popup chat/perintah */}
+      {assignModal && overlay === null && shiftEnd === null ? (
+        <AssignmentModal
+          assignment={state.assignment}
+          now={now.toISOString()}
+          start={startProps}
+          className={LAYER.sheet}
+        />
+      ) : null}
+      <OrderCard loaders={state.loaders} onAccepted={refresh} />
       <TabletToaster
-        banner={
-          broadcast.pending ? (
-            <BroadcastBanner
-              body={broadcast.pending.body}
-              allClear={broadcast.pending.quickCode === ALL_CLEAR_CODE}
-              onAck={() => broadcast.acknowledge(broadcast.pending?.id ?? 0)}
-            />
-          ) : null
-        }
+        quickReplies={state.quickMessages}
         onAction={(a) => {
           if (a === 'shift_end') setShiftEnd('confirm')
           else setOverlay(a)
         }}
       />
+      {broadcast.pending ? (
+        <BroadcastModal
+          // broadcast baru = popup baru, garis waktu mulai dari nol
+          key={broadcast.pending.id}
+          message={broadcast.pending}
+          allClear={broadcast.pending.quickCode === ALL_CLEAR_CODE}
+          onAck={() => broadcast.acknowledge(broadcast.pending?.id ?? 0)}
+        />
+      ) : null}
       {shiftEnd === 'confirm' ? (
         <ShiftEndConfirm onCancel={() => setShiftEnd(null)} onConfirm={() => setShiftEnd('form')} />
       ) : null}
@@ -1412,33 +1424,12 @@ function ChatSheet({ state, onClose }: { state: TabletState; onClose: () => void
   // biome-ignore lint/correctness/useExhaustiveDependencies: tandai dibaca saat panel dibuka / pesan baru
   useEffect(() => {
     end.current?.scrollIntoView({ block: 'end' })
-    if (messages.some((m) => m.senderKind === 'dispatcher' && !m.readAt)) {
-      void api('/api/tablet/messages/read', { method: 'POST' }).then(() =>
-        useTablet.setState((s) => ({
-          messages: s.messages.map((m) =>
-            m.senderKind === 'dispatcher' ? { ...m, readAt: m.readAt ?? new Date().toISOString() } : m,
-          ),
-        })),
-      )
-    }
+    markDispatcherRead()
   }, [messages.length])
 
-  const [sending, setSending] = useState(false)
-  const draft = useDraftId()
-  // terkunci selama kirim (ketuk dua kali di kabin yang getar); kirim ulang isi yang sama memakai id yang sama
+  const { send: sendMessage, sending } = useSendMessage()
   const send = async (body: string, quickCode: string | null) => {
-    if (sending) return
-    setSending(true)
-    try {
-      const clientId = draft.idFor(`${quickCode ?? ''}|${body}`)
-      await api('/api/tablet/messages', { method: 'POST', json: { body, quickCode, clientId } })
-      draft.sent()
-      setText('')
-    } catch (e) {
-      toast.error(e instanceof ApiError ? e.message : tr('Pesan belum terkirim'))
-    } finally {
-      setSending(false)
-    }
+    if (await sendMessage(body, quickCode)) setText('')
   }
 
   return (
@@ -1528,7 +1519,10 @@ function ChatSheet({ state, onClose }: { state: TabletState; onClose: () => void
   )
 }
 
-/** Kartu perintah dispatch: muncul dengan bunyi, operator menekan "Terima". */
+/**
+ * Perintah dispatch: popup besar di tengah yang menghalangi (meeting 11 Des) sampai operator menekan "Terima".
+ * Bar atas (Menu) dan bar bawah (Chat) tetap bisa dipakai, sama seperti Arahan penugasan.
+ */
 function OrderCard({ loaders, onAccepted }: { loaders: Record<string, string>; onAccepted: () => void }) {
   const orders = useTablet((s) => s.orders)
   const [busy, setBusy] = useState(false)
@@ -1537,45 +1531,52 @@ function OrderCard({ loaders, onAccepted }: { loaders: Record<string, string>; o
   if (!o) return null
   return (
     <div
-      role="alertdialog"
-      aria-label={tr('Perintah dari control room')}
       className={cn(
-        'absolute inset-x-6 bottom-6 flex items-center gap-5 rounded-float border-2 border-accent-line bg-surface-1 p-5 shadow-float max-md:inset-x-3 max-md:bottom-3 max-md:flex-col max-md:items-stretch max-md:gap-3 max-md:p-4',
+        'fixed inset-x-0 top-14 bottom-24 flex items-center justify-center bg-bg/85 p-6 max-md:bottom-20 max-md:p-3',
         LAYER.orderCard,
       )}
     >
-      <div className="flex min-w-0 flex-1 flex-col gap-1">
-        <span className="text-dense font-medium text-accent-text">{tr('Perintah dari control room')}</span>
-        <p className="text-title font-semibold text-ink max-md:text-section">
-          {orderText(o, (f) => loaders[f] ?? f)}
-        </p>
-        {o.note ? <p className="text-section text-ink-2">{o.note}</p> : null}
-      </div>
-      <Button
-        size="touch"
-        className="h-20 px-10 text-title max-md:h-16"
-        disabled={busy}
-        onClick={async () => {
-          setBusy(true)
-          try {
-            await api(`/api/tablet/orders/${o.id}/ack`, { method: 'POST' })
-            // konfirmasi "Perintah diterima" datang sebagai toast tablet lewat SSE
-            useTablet.setState((s) => ({ orders: s.orders.filter((x) => x.id !== o.id) }))
-            onAccepted()
-          } catch (e) {
-            if (e instanceof ApiError && e.status === 409) {
-              // dibatalkan / diganti / sudah diterima: buang kartu basi, ambil ulang perintah yang berlaku
-              useTablet.setState((s) => ({ orders: s.orders.filter((x) => x.id !== o.id) }))
-              toast.info(e.message)
-              onAccepted()
-            } else toast.error(e instanceof ApiError ? e.message : tr('Belum terkirim, coba lagi'))
-          } finally {
-            setBusy(false)
-          }
-        }}
+      <div
+        role="alertdialog"
+        aria-modal="true"
+        aria-label={tr('Perintah dari control room')}
+        className="flex max-h-full w-full max-w-[960px] flex-col gap-6 overflow-y-auto rounded-float border-2 border-accent-line bg-surface-1 p-8 shadow-float max-md:gap-4 max-md:p-4"
       >
-        {tr('Terima')}
-      </Button>
+        <div className="flex min-w-0 flex-col gap-2">
+          <span className="text-section font-medium text-accent-text max-md:text-dense">
+            {tr('Perintah dari control room')}
+          </span>
+          <p className="text-title font-semibold text-ink max-md:text-section">
+            {orderText(o, (f) => loaders[f] ?? f)}
+          </p>
+          {o.note ? <p className="text-section text-ink-2">{o.note}</p> : null}
+        </div>
+        <Button
+          size="touch"
+          className="h-20 w-full text-title max-md:h-16"
+          disabled={busy}
+          onClick={async () => {
+            setBusy(true)
+            try {
+              await api(`/api/tablet/orders/${o.id}/ack`, { method: 'POST' })
+              // konfirmasi "Perintah diterima" datang sebagai toast tablet lewat SSE
+              useTablet.setState((s) => ({ orders: s.orders.filter((x) => x.id !== o.id) }))
+              onAccepted()
+            } catch (e) {
+              if (e instanceof ApiError && e.status === 409) {
+                // dibatalkan / diganti / sudah diterima: buang kartu basi, ambil ulang perintah yang berlaku
+                useTablet.setState((s) => ({ orders: s.orders.filter((x) => x.id !== o.id) }))
+                toast.info(e.message)
+                onAccepted()
+              } else toast.error(e instanceof ApiError ? e.message : tr('Belum terkirim, coba lagi'))
+            } finally {
+              setBusy(false)
+            }
+          }}
+        >
+          {tr('Terima')}
+        </Button>
+      </div>
     </div>
   )
 }
@@ -1607,27 +1608,98 @@ function usePendingBroadcast() {
 const ALL_CLEAR_CODE = 'BC06'
 
 /**
- * Banner broadcast (tetap sampai "Mengerti"). Dirender di baris pertama kolom toast: tidak pernah tertutup toast.
+ * Broadcast control room (Abel 20 Des): popup besar di tengah yang mengunci layar seperti pesan dispatcher.
+ * Garis di atas popup terisi selama `BROADCAST_MS`; begitu penuh popup tertutup sendiri dan dianggap sudah dibaca
+ * (sama dengan Mengerti), supaya operator yang sedang menyetir tidak tertahan. Di atas popup lain (`toastStack`).
  * Kondisi aman = hijau dengan centang, broadcast lain = kuning dengan segitiga peringatan.
  */
-function BroadcastBanner({ body, allClear, onAck }: { body: string; allClear: boolean; onAck: () => void }) {
+function BroadcastModal({
+  message,
+  allClear,
+  onAck,
+}: {
+  message: TabletMessage
+  allClear: boolean
+  onAck: () => void
+}) {
   const Icon = allClear ? CircleCheck : TriangleAlert
+  // garis mulai 0 lalu di frame berikutnya ke 100% dengan transisi linear selama BROADCAST_MS
+  const [full, setFull] = useState(false)
+  const ack = useRef(onAck)
+  ack.current = onAck
+  useEffect(() => {
+    // dua frame: lebar 0 harus sempat tergambar dulu, kalau tidak transisi langsung lompat ke penuh
+    let raf = requestAnimationFrame(() => {
+      raf = requestAnimationFrame(() => setFull(true))
+    })
+    const t = setTimeout(() => ack.current(), BROADCAST_MS)
+    return () => {
+      cancelAnimationFrame(raf)
+      clearTimeout(t)
+    }
+  }, [])
   return (
     <div
-      role="alert"
       className={cn(
-        'pointer-events-auto flex items-center gap-4 rounded-float border-2 bg-surface-1 p-4 shadow-float max-md:flex-wrap max-md:gap-3 max-md:p-3',
-        allClear ? 'border-st-operating' : 'border-accent-line',
+        'fixed inset-0 flex items-center justify-center bg-bg/85 p-6 max-md:p-3',
+        LAYER.toastStack,
       )}
     >
-      <Icon
-        className={cn('size-8 shrink-0', allClear ? 'text-st-operating' : 'text-accent-text')}
-        aria-hidden
-      />
-      <p className="flex-1 text-section font-semibold text-ink">{body}</p>
-      <Button size="touch" variant={allClear ? 'success' : 'default'} onClick={onAck}>
-        {tr('Mengerti')}
-      </Button>
+      <div
+        role="alertdialog"
+        aria-modal="true"
+        aria-labelledby="broadcast-modal-title"
+        aria-describedby="broadcast-modal-body"
+        className={cn(
+          'relative flex max-h-full w-full max-w-[960px] flex-col gap-6 overflow-hidden overflow-y-auto rounded-float border-2 bg-surface-1 p-8 shadow-float max-md:gap-4 max-md:p-4',
+          allClear ? 'border-st-operating' : 'border-accent-line',
+        )}
+      >
+        {/* garis waktu: penuh = popup tertutup sendiri */}
+        <span aria-hidden className="absolute inset-x-0 top-0 h-2 bg-surface-2">
+          <span
+            className={cn(
+              'block h-full ease-linear',
+              allClear ? 'bg-st-operating' : 'bg-accent',
+              full ? 'w-full' : 'w-0',
+            )}
+            style={{ transitionProperty: 'width', transitionDuration: `${BROADCAST_MS}ms` }}
+          />
+        </span>
+        <div className="mt-2 flex items-center gap-4">
+          <span
+            className={cn(
+              'flex size-16 shrink-0 items-center justify-center rounded-control',
+              allClear ? 'bg-st-operating text-bg' : 'bg-accent text-accent-ink',
+            )}
+          >
+            <Icon className="size-8" aria-hidden />
+          </span>
+          <div className="flex min-w-0 flex-1 flex-col">
+            <span className="text-section font-medium text-ink-2">{tr('Broadcast')}</span>
+            <h2 id="broadcast-modal-title" className="text-title font-semibold text-ink">
+              {message.senderName ?? tr('Control room')}
+            </h2>
+          </div>
+          <span className="tabular shrink-0 text-section text-ink-2">
+            {fmtTimeSec(new Date(message.createdAt))}
+          </span>
+        </div>
+        <p
+          id="broadcast-modal-body"
+          className="rounded-control bg-surface-2 px-6 py-5 text-kpi font-semibold whitespace-pre-line text-ink max-md:px-4 max-md:py-4 max-md:text-title"
+        >
+          {message.body}
+        </p>
+        <Button
+          size="touch"
+          variant={allClear ? 'success' : 'default'}
+          className="h-20 w-full text-title max-md:h-16"
+          onClick={onAck}
+        >
+          {tr('Mengerti')}
+        </Button>
+      </div>
     </div>
   )
 }

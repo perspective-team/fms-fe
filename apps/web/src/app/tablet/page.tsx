@@ -1,6 +1,6 @@
 import { siteTimeZone } from '@fms/domain'
 import type { Metadata, Viewport } from 'next'
-import { DisplayTimeZoneSync } from '@/components/shell/display-tz-sync'
+import { SiteTimeZoneSync } from '@/components/shell/site-tz-sync'
 import { TabletApp } from '@/components/tablet/tablet-app'
 import { ConfirmHost } from '@/components/ui/confirm-dialog'
 import { translate } from '@/lib/i18n'
@@ -22,10 +22,10 @@ export const viewport: Viewport = {
 
 export default async function TabletPage() {
   // profil site, zona waktu, dan jadwal shift terpasang dari konteks fms-be
-  const ctx = await uiContext()
+  await uiContext()
   return (
     <>
-      <DisplayTimeZoneSync tz={ctx.displayTimeZone} siteTz={siteTimeZone()} />
+      <SiteTimeZoneSync siteTz={siteTimeZone()} />
       <TabletApp />
       <ConfirmHost />
     </>

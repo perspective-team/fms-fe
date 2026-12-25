@@ -50,6 +50,8 @@ type ShiftSummaryResponse = {
   hmStart: number | null
   prevHm: number | null
   liveHm: number | null
+  /** HM akhir menurut sistem: isian awal kolom HM akhir, null = unit belum punya angka HM */
+  hmEnd: number | null
   materialNames: Record<string, string>
 }
 
@@ -272,8 +274,9 @@ function SummarySkeleton() {
 }
 
 /**
- * Lembar Shift selesai: ringkasan sampai sekarang (baca saja) dan HM akhir. Dicek langsung saat mengetik dengan
- * aturan yang sama dengan server; selisih HM besar butuh tekan kedua ("Ya, HM sudah benar").
+ * Lembar Shift selesai: ringkasan sampai sekarang (baca saja) dan HM akhir. Kolom HM akhir terisi HM sistem,
+ * operator mengganti kalau HM meter berbeda (Abel 16 Des). Dicek langsung saat mengetik dengan aturan yang sama
+ * dengan server; selisih HM besar butuh tekan kedua ("Ya, HM sudah benar").
  */
 export function ShiftEndSheet({
   info,
@@ -293,6 +296,7 @@ export function ShiftEndSheet({
     retry: false,
   })
   const [hmText, setHmText] = useState('')
+  const [hmTouched, setHmTouched] = useState(false)
   const [armed, setArmed] = useState(false)
   const [serverError, setServerError] = useState<string | null>(null)
   const [serverWarning, setServerWarning] = useState<string | null>(null)
@@ -316,6 +320,10 @@ export function ShiftEndSheet({
   }, [onClose])
 
   const d = q.data
+  // isian awal = HM sistem, selama operator belum mengetik sendiri
+  useEffect(() => {
+    if (!hmTouched && d?.hmEnd != null) setHmText(fmtHmInput(d.hmEnd))
+  }, [d?.hmEnd, hmTouched])
   const fullInfo: ShiftInfo | null = d
     ? { ...info, loginAt: d.loginAt, shiftName: d.shiftName, materialNames: d.materialNames }
     : null
@@ -462,9 +470,10 @@ export function ShiftEndSheet({
                     ? tr('HM akhir harus sama atau lebih besar dari angka ini.')
                     : tr('Belum ada catatan HM untuk unit ini.')
                 }
-                hint={tr('Ketik angka yang tertulis di HM meter sekarang.')}
+                hint={tr('Terisi dari HM sistem, ganti kalau angka di HM meter berbeda.')}
                 value={hmText}
                 onChange={(text) => {
+                  setHmTouched(true)
                   setHmText(text)
                   // angka berubah: konfirmasi dan pesan server lama tidak berlaku lagi
                   setArmed(false)

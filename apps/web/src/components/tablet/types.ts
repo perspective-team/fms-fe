@@ -59,6 +59,9 @@ export type TabletState = {
     theme: 'light' | 'dark'
     /** jam selesai shift milik sesi tablet ini (ISO) */
     endsAt: string
+    /** zona waktu profil site (IANA, mis. Asia/Jayapura) dan labelnya (WIT); dipakai tablet Android */
+    timeZone: string
+    tzLabel: string
   }
   /** sesi operator yang sedang berjalan */
   session: {
@@ -101,6 +104,8 @@ export type TabletState = {
     calibration: { ritase_per_truck_per_shift?: number }
   } | null
   live: UnitLive | null
+  /** ritase operator yang login di shift berjalan (bukan ritase unit) */
+  ritase: number
   /** `pinned` selalu paling atas, `uses` = jumlah dipakai unit ini 7 hari terakhir */
   delayCodes: { code: string; category: string; name: string; pinned: boolean; uses: number }[]
   quickMessages: { code: string; text: string }[]
@@ -121,10 +126,12 @@ export type TabletState = {
   } | null
   /** isi kartu Arahan penugasan (fleet truk, fleet alat muat, tugas support, atau belum ada) */
   assignment: TabletAssignment
-  /** P2H sesi ini sudah diisi, dan HM terakhir unit sebagai petunjuk isi HM awal */
+  /** P2H sesi ini sudah diisi, dan HM sistem sebagai isian awal kolom HM awal (operator boleh mengganti) */
   p2h: {
     done: boolean
     lastHm: number | null
+    /** HM terakhir tercatat dari sesi lain, batas bawah HM awal ketikan */
+    prevHm: number | null
     /** formulir kelas unit ini; null = alat diam tanpa formulir (cuma HM awal) atau P2H sudah diisi */
     template: P2hTemplate | null
   }

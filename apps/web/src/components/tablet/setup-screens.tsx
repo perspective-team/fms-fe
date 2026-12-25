@@ -385,13 +385,17 @@ export function P2hScreen({
   unitId,
   template: templateProp,
   lastHm,
+  prevHm,
   liveHm,
   onDone,
   onLeave,
 }: {
   unitId: string
   template: P2hTemplate | null
+  /** HM menurut sistem (HM terakhir unit atau telemetri, yang lebih besar): isian awal kolom HM */
   lastHm: number | null
+  /** HM terakhir tercatat dari sesi lain: batas bawah HM awal (aturan server) */
+  prevHm: number | null
   /** HM unit dari telemetri, untuk tombol "Pakai HM terakhir" */
   liveHm: number | null
   /** `breakdown`: ada poin X, unit sudah dilaporkan breakdown */
@@ -401,7 +405,7 @@ export function P2hScreen({
 }) {
   const [answers, setAnswers] = useState<Record<string, boolean>>({})
   const [reasons, setReasons] = useState<Record<string, string>>({})
-  // HM awal terisi otomatis dengan HM terakhir unit, operator cukup mengganti kalau HM meter berbeda
+  // HM awal terisi otomatis dengan HM sistem, operator cukup mengganti kalau HM meter berbeda (Abel 16 Des)
   const [hmText, setHmText] = useState(() => (lastHm != null ? fmtHmInput(lastHm) : ''))
   const [hmTouched, setHmTouched] = useState(false)
   // catatan bebas, opsional: hal yang tidak masuk poin mana pun (bunyi aneh, kondisi jalan, cuaca)
@@ -433,7 +437,7 @@ export function P2hScreen({
   const hm = parseHm(hmText)
   const hmInvalid = hmText.trim() !== '' && hm === null
   // dicek live saat mengetik, server tetap menolak juga
-  const hmTooLow = hm !== null && lastHm != null && hm < lastHm
+  const hmTooLow = hm !== null && prevHm != null && hm < prevHm
   const ready = unanswered === 0 && noReason === 0 && hm !== null && !hmTooLow
 
   const answer = (key: string, v: boolean) =>
@@ -612,13 +616,13 @@ export function P2hScreen({
             id="p2h-hm"
             label={tr('HM sekarang di HM meter unit')}
             refLabel={tr('HM terakhir tercatat')}
-            refValue={lastHm}
+            refValue={prevHm}
             refHint={
-              lastHm != null
+              prevHm != null
                 ? tr('HM awal harus sama atau lebih besar dari angka ini.')
                 : tr('Belum ada catatan HM untuk unit ini.')
             }
-            hint={tr('Terisi dari HM terakhir, ganti sesuai angka di HM meter.')}
+            hint={tr('Terisi dari HM sistem, ganti kalau angka di HM meter berbeda.')}
             value={hmText}
             onChange={(text) => {
               setHmTouched(true)
@@ -627,19 +631,19 @@ export function P2hScreen({
             error={
               hmInvalid
                 ? tr('Desimal pakai koma, maksimal 1 angka di belakang koma, contoh 12345,6')
-                : hmTooLow && lastHm != null
+                : hmTooLow && prevHm != null
                   ? tr(
                       'HM {0} lebih kecil dari HM terakhir {1}. Cek lagi angka di HM meter.',
                       fmtHmInput(hm ?? 0),
-                      fmtHmInput(lastHm),
+                      fmtHmInput(prevHm),
                     )
                   : null
             }
             message={
               hm !== null && lastHm != null && hm === lastHm
-                ? tr('Sama dengan HM terakhir. Ganti kalau angka di HM meter berbeda.')
-                : hm !== null && lastHm != null
-                  ? tr('Naik {0} jam dari HM terakhir.', fmtHmInput(Math.round((hm - lastHm) * 10) / 10))
+                ? tr('Sama dengan HM sistem. Ganti kalau angka di HM meter berbeda.')
+                : hm !== null && prevHm != null
+                  ? tr('Naik {0} jam dari HM terakhir.', fmtHmInput(Math.round((hm - prevHm) * 10) / 10))
                   : tr('Baca angka di HM meter unit.')
             }
             latest={liveHm}
