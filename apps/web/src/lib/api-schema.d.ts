@@ -63,7 +63,7 @@ export interface paths {
       path?: never
       cookie?: never
     }
-    /** Alerts of the last hours for the role, and how many are open */
+    /** Alerts of a period for the role, and how many are open */
     get: operations['alerts-list']
     put?: never
     post?: never
@@ -204,6 +204,23 @@ export interface paths {
     }
     /** The logged-in user and the menu keys of the role */
     get: operations['auth-me']
+    put?: never
+    post?: never
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/api/brand/{file}': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    /** Logo, favicon or app icon of the active brand, open without a session */
+    get: operations['brand-file']
     put?: never
     post?: never
     delete?: never
@@ -642,7 +659,7 @@ export interface paths {
     put?: never
     /**
      * Add a fleet
-     * @description JSON body: name (3 to 60 characters, trimmed), loaderUnitId, materialCode, dumpGeofenceId, truckIds (optional, up to 20), isActive (optional, default true). Saves the fleet with its haul and return routes and gives each truck an assign_fleet order.
+     * @description JSON body: name (3 to 60 characters, trimmed), loaderUnitId, materialCode, dumpGeofenceId, truckIds (optional, up to 60), isActive (optional, default true). Saves the fleet with its haul and return routes and gives each truck an assign_fleet order.
      */
     post: operations['fleets-create']
     delete?: never
@@ -719,7 +736,7 @@ export interface paths {
     put?: never
     /**
      * Routes and planning figures of a fleet that is not saved
-     * @description JSON body: loaderUnitId, materialCode, dumpGeofenceId, truckIds (optional, up to 20, default none), fleetId (optional: an existing fleet keeps its stored routes when nothing changed).
+     * @description JSON body: loaderUnitId, materialCode, dumpGeofenceId, truckIds (optional, up to 60, default none), fleetId (optional: an existing fleet keeps its stored routes when nothing changed).
      */
     post: operations['fleets-preview']
     delete?: never
@@ -846,6 +863,23 @@ export interface paths {
     }
     /** Map layer of the active site profile (pit, disposal, label) as GeoJSON, open without a session */
     get: operations['map-layout']
+    put?: never
+    post?: never
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/api/map/site/{file}': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    /** Map file of the active site profile (site meta, roads, KM markers, cameras, contours, base map image), open without a session */
+    get: operations['map-site-file']
     put?: never
     post?: never
     delete?: never
@@ -1169,7 +1203,7 @@ export interface paths {
       path?: never
       cookie?: never
     }
-    /** Production per unit, fleet, day, excavator and the suspect cycles of a period */
+    /** Production per unit, fleet, day, loading front and the suspect cycles of a period */
     get: operations['report-production']
     put?: never
     post?: never
@@ -1290,7 +1324,7 @@ export interface paths {
     }
     /** Pengaturan: site.json defaults, what is stored and what applies */
     get: operations['settings-get']
-    /** Save the rule and target overrides and the display zone; the worker loads them without a restart */
+    /** Save the rule and target overrides; the worker loads them without a restart */
     put: operations['settings-save']
     post?: never
     delete?: never
@@ -1309,7 +1343,7 @@ export interface paths {
     /** Active site profile, the choices and the last switch job (developer only) */
     get: operations['site-profile-get']
     put?: never
-    /** Ask the worker to seed again with another profile (data is replaced, developer only) */
+    /** Locked: always 409 SITE_PROFILE_LOCKED (SITE_PROFILE_ACTIVE for the active one). A site is changed on the server, each site has its own database (developer only) */
     post: operations['site-profile-switch']
     delete?: never
     options?: never
@@ -1613,6 +1647,46 @@ export interface paths {
     patch: operations['site-overlays-update']
     trace?: never
   }
+  '/api/site/road-nodes': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    get?: never
+    put?: never
+    /**
+     * Add a way point on a road
+     * @description JSON body: lon and lat (inside the site box), color (optional way point colour token or null). The point sticks to the nearest active road within 25 m, which is split there (409 NODE_EXISTS near a node or an end of the segment, 400 NODE_OFF_ROAD off the road).
+     */
+    post: operations['site-road-nodes-create']
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/api/site/road-nodes/{id}': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    get?: never
+    put?: never
+    post?: never
+    delete?: never
+    options?: never
+    head?: never
+    /**
+     * Move a road node or change its colour
+     * @description JSON body: lon and lat together (a new place), color (way point colour token, null for the default), confirmRouteChange. The segments at the node bend with it and the routes through them are rebuilt; an active fleet route needs confirmRouteChange true (409 NODE_ROUTE_CONFIRM).
+     */
+    patch: operations['site-road-nodes-move']
+    trace?: never
+  }
   '/api/site/road-points': {
     parameters: {
       query?: never
@@ -1666,7 +1740,7 @@ export interface paths {
     put?: never
     /**
      * Add a road sign
-     * @description JSON body: lon (116.81 to 116.89), lat (-0.65 to -0.59), signType (speed_limit, uphill, downhill, sharp_curve, intersection, stop, equipment_area, dust, no_overtaking or text), speedLimitKmh (integer 5 to 80, required for speed_limit), label (1 to 40 characters, required for text), direction (forward, reverse or both, default both). The sign sticks to the nearest active road within 30 m; a sign of the same type within 1 m is reused.
+     * @description JSON body: lon and lat (inside the map of the active site, plus 0.01 degree), signType (speed_limit, uphill, downhill, sharp_curve, intersection, stop, equipment_area, dust, no_overtaking or text), speedLimitKmh (integer 5 to 80, required for speed_limit), label (1 to 40 characters, required for text), direction (forward, reverse or both, default both). The sign sticks to the nearest active road within 30 m; a sign of the same type within 1 m is reused.
      */
     post: operations['road-signs-create']
     delete?: never
@@ -1773,7 +1847,7 @@ export interface paths {
     head?: never
     /**
      * Change or close a road
-     * @description JSON body with at least one of roadName, kind, speedLimitKmh, widthM, twoWay, isActive (same rules as create). Closing a road or making it one way is refused while an active fleet uses it (409 ROAD_IN_FLEET) or when it is the only road to an important node (409 ROAD_CUTS_OFF).
+     * @description JSON body with at least one of roadName, kind, speedLimitKmh, widthM, twoWay, isActive (same rules as create), coordinates (2 to 2000 hinges, the ends stay at their nodes), plus confirmRouteChange. Closing a road or making it one way is refused while an active fleet uses it (409 ROAD_IN_FLEET) or when it is the only road to an important node (409 ROAD_CUTS_OFF); new hinges on an active fleet route need confirmRouteChange (409 ROAD_ROUTE_CONFIRM).
      */
     patch: operations['site-roads-update']
     trace?: never
@@ -1880,7 +1954,7 @@ export interface paths {
       path?: never
       cookie?: never
     }
-    /** Where the haulers drove in the last 1, 8 or 24 hours, as grid segments with the number of passes */
+    /** Where the haulers drove in the last 1, 8, 24, 72 or 168 hours, as grid segments with the passes and units, snapped to the roads */
     get: operations['site-trail']
     put?: never
     post?: never
@@ -2121,7 +2195,7 @@ export interface paths {
     put?: never
     /**
      * Send the P2H of the session (once; a resend gets the same answer)
-     * @description Send the P2H (pre-start check) once per session. Every item of the unit's form must be answered; an X item needs a reason. Passed: the unit goes Standby S06. An X item with a stop code opens a breakdown (B09) and `ok` is false. A resend (lost response, double tap) gets the stored answer and changes nothing.
+     * @description Send the P2H (pre-start check) once per session. Every item of the unit's form must be answered; an X item needs a reason. Passed: the unit goes Standby S06. An X item with a stop code opens a breakdown (B09) and `ok` is false. Without `hm` the HM start is the system HM (`p2h.lastHm` of the state). A resend (lost response, double tap) gets the stored answer and changes nothing.
      */
     post: operations['tablet-p2h']
     delete?: never
@@ -2201,7 +2275,7 @@ export interface paths {
     put?: never
     /**
      * Shift end: close the session with the HM end
-     * @description Shift end: checks the HM end, closes the session with its summary, holds the unit (Standby S07 unless breakdown), revokes the token and clears the cookie. A second call (double tap, lost response) gets 401 TABLET_LOGIN_REQUIRED: the session is already closed, go to the login screen.
+     * @description Shift end: checks the typed HM end (without `hm`, or without a body, it is the system HM and nothing is checked), closes the session with its summary, holds the unit (Standby S07 unless breakdown), revokes the token and clears the cookie. A second call (double tap, lost response) gets 401 TABLET_LOGIN_REQUIRED: the session is already closed, go to the login screen.
      */
     post: operations['tablet-shift-end']
     delete?: never
@@ -2219,7 +2293,7 @@ export interface paths {
     }
     /**
      * Session summary so far for the Shift end dialog
-     * @description The session so far (work time, ritase, status times) for the Shift end dialog; the session stays open. `liveHm` is the unit's last HM from telemetry.
+     * @description The session so far (work time, ritase, status times) for the Shift end dialog; the session stays open. `liveHm` is the unit's last HM from telemetry, `hmEnd` the system HM: the first value of the HM end field.
      */
     get: operations['tablet-shift-summary']
     put?: never
@@ -2259,7 +2333,7 @@ export interface paths {
     }
     /**
      * Everything the tablet screen needs in one call
-     * @description Everything the tablet screen needs in one call: shift, session, unit, operator, fleet and route steps, the live unit, delay codes, quick messages, breakdown categories, messages, broadcasts, the open breakdown, open orders and their route, the assignment, the P2H form (while the P2H is not done) and the fit check state. Call it after login, after every reconnect of the stream and whenever an event says to refetch.
+     * @description Everything the tablet screen needs in one call: shift, session, unit, operator, fleet and route steps, the live unit, the ritase of the operator this shift (`ritase`, all units), delay codes, quick messages, breakdown categories, messages, broadcasts, the open breakdown, open orders and their route, the assignment, the P2H form (while the P2H is not done) and the fit check state. Call it after login, after every reconnect of the stream and whenever an event says to refetch.
      */
     get: operations['tablet-state']
     put?: never
@@ -2306,10 +2380,10 @@ export interface paths {
      *     - `message`: a new message (MessageDTO; a `conversationId` starting `broadcast:` is a broadcast), or `{kind: "read", conversationId, ids, readAt, reader}`
      *     - `order`, `order_updated`: dispatcher orders of the unit (`order_updated` kind `assignment` or `fleet`: refetch the state)
      *     - `breakdown_updated`: the unit's breakdown changed; status `resolved` means log in again
-     *     - `cycle`: a ritase was recorded `{unitId, rit, status}`
+     *     - `cycle`: a ritase was recorded `{unitId, rit, operatorId, operatorRit, status}` (`operatorRit`: the trips of that operator this shift, or null)
      *     - `zone`: `{unitId, geofenceId, kind: enter|exit, ts}`
      *     - `alert`, `alert_updated`: alerts of the unit
-     *     - `site_changed`: `{kind: road|timezone}` (refetch roads, redraw the clock)
+     *     - `site_changed`: `{kind: road|basemap|overlay}` (refetch the roads, or the map)
      *
      *     Ignore unknown types. The server checks the session every minute and ends the stream once it is closed (Shift end, another login, timeout): the reconnect then gets 401 TABLET_LOGIN_REQUIRED. Nothing missed while disconnected is replayed: refetch `/api/tablet/state` and `/api/tablet/roads` after every reconnect.
      */
@@ -2451,7 +2525,7 @@ export interface paths {
       path?: never
       cookie?: never
     }
-    /** History over calendar days: status bars, totals, events, breakdowns and operators */
+    /** History of a period: status bars per calendar day, totals, events, breakdowns and operators */
     get: operations['unit-history']
     put?: never
     post?: never
@@ -2519,7 +2593,7 @@ export interface paths {
       path?: never
       cookie?: never
     }
-    /** GPS track, markers and activity band of the last hours, for the playback */
+    /** GPS track, markers and activity band of a period of at most 24 hours, for the playback */
     get: operations['unit-track']
     put?: never
     post?: never
@@ -2817,7 +2891,7 @@ export interface components {
     }
     AssignFleetDTO: {
       id: string
-      loaderUnitId: string
+      loadName: string
       materialName: string
       name: string
     } & {
@@ -3041,15 +3115,12 @@ export interface components {
       haulKm: number
       id: string
       isActive: boolean
+      loadGeofenceId: string
       /** Format: double */
       loadLat: number
       /** Format: double */
       loadLon: number
-      loadName: string | null
-      loaderCrewAName: string | null
-      loaderCrewBName: string | null
-      loaderModel: string
-      loaderUnitId: string
+      loadName: string
       materialCode: string
       materialName: string
       materialUnit: string
@@ -3344,12 +3415,12 @@ export interface components {
       label?: string
       /**
        * Format: double
-       * @description Latitude of a free point.
+       * @description Latitude of a free point, inside the map of the active site (about 1 km of slack).
        */
       lat?: number
       /**
        * Format: double
-       * @description Longitude of a free point.
+       * @description Longitude of a free point, inside the map of the active site (about 1 km of slack).
        */
       lon?: number
       /** @description Road node to go to. go_to needs a node or lon and lat. */
@@ -3491,6 +3562,9 @@ export interface components {
       [key: string]: unknown
     }
     EditorNodeProps: {
+      color: string | null
+      /** Format: int64 */
+      degree: number
       id: string
       kind: string
       name: string
@@ -3594,8 +3668,13 @@ export interface components {
       [key: string]: unknown
     }
     FeaturePropsDTO: {
+      fleets: string
       /** Format: int32 */
       n: number
+      /** Format: int32 */
+      nu: number
+      unitN: string
+      units: string
     } & {
       [key: string]: unknown
     }
@@ -3662,12 +3741,8 @@ export interface components {
       haulKm: number
       id: string
       isActive: boolean
-      loadGeofenceId: string | null
-      loadName: string | null
-      loaderCrewAName: string | null
-      loaderCrewBName: string | null
-      loaderModel: string
-      loaderUnitId: string
+      loadGeofenceId: string
+      loadName: string
       materialCode: string
       materialName: string
       materialUnit: string
@@ -3705,6 +3780,18 @@ export interface components {
       prodPerHour: number
       /** Format: double */
       queueMin: number
+    } & {
+      [key: string]: unknown
+    }
+    FleetFrontDTO: {
+      id: string
+      isActive: boolean
+      /** Format: double */
+      loadMin: number
+      materialCode: string | null
+      name: string
+      nodeId: string | null
+      usedBy: components['schemas']['FleetUsedByDTO']
     } & {
       [key: string]: unknown
     }
@@ -3755,7 +3842,7 @@ export interface components {
       dumpName: string | null
       errors: string[] | null
       isActive: boolean
-      loaderUnitId: string | null
+      loadGeofenceId: string | null
       materialCode: string | null
       /**
        * Format: int64
@@ -3790,26 +3877,6 @@ export interface components {
     } & {
       [key: string]: unknown
     }
-    FleetLoadAreaDTO: {
-      id: string
-      isActive: boolean
-      materialCode: string | null
-      name: string
-      nodeId: string | null
-    } & {
-      [key: string]: unknown
-    }
-    FleetLoaderDTO: {
-      loadArea: components['schemas']['FleetLoadAreaDTO']
-      modelId: string
-      passes: {
-        [key: string]: number
-      }
-      unitId: string
-      usedBy: components['schemas']['FleetUsedByDTO']
-    } & {
-      [key: string]: unknown
-    }
     FleetMaterialDTO: {
       code: string
       isActive: boolean
@@ -3831,8 +3898,8 @@ export interface components {
       haulRouteId: string | null
       id: string
       isActive: boolean
-      loadGeofenceId: string | null
-      loaderUnitId: string
+      loadGeofenceId: string
+      loaderUnitId: string | null
       materialCode: string
       materialName: string
       materialUnit: string
@@ -3909,7 +3976,7 @@ export interface components {
     FleetSettingDTO: {
       dumps: components['schemas']['FleetDumpDTO'][] | null
       fleets: components['schemas']['FleetCardDTO'][] | null
-      loaders: components['schemas']['FleetLoaderDTO'][] | null
+      fronts: components['schemas']['FleetFrontDTO'][] | null
       materials: components['schemas']['FleetMaterialDTO'][] | null
       trucks: components['schemas']['FleetTruckDTO'][] | null
     } & {
@@ -4003,6 +4070,8 @@ export interface components {
     GeofenceEditorProps: {
       id: string
       isActive: boolean
+      /** Format: double */
+      loadMin?: number
       loaderUnitId: string | null
       materialCode: string | null
       name: string
@@ -4016,6 +4085,10 @@ export interface components {
       type: string
       /** Format: date-time */
       updatedAt: string
+      urgent: boolean
+      urgentClosedByTarget?: boolean
+      urgentProgress?: components['schemas']['UrgentProgressOut']
+      urgentTarget?: components['schemas']['Target']
     } & {
       [key: string]: unknown
     }
@@ -4578,7 +4651,7 @@ export interface components {
       [key: string]: unknown
     }
     P2HBody: {
-      /** @description Required. Number 0 to 999999.9: HM start read from the unit's HM meter (hours). */
+      /** @description Optional number 0 to 999999.9 (not null): HM start typed by the operator (hours). Left out: the system HM, the lastHm of the state. */
       hm?: unknown
       /** @description Required. Object: every item of the unit's P2H form, true = safe, false = X. Keys ^[a-z0-9_]{1,16}$. */
       items?: unknown
@@ -4666,8 +4739,8 @@ export interface components {
     }
     ProductionDTO: {
       daily: components['schemas']['ReportDailyDTO'][] | null
-      excavators: components['schemas']['ReportExcavatorDTO'][] | null
       fleets: components['schemas']['ReportFleetCycleDTO'][] | null
+      fronts: components['schemas']['ReportFrontDTO'][] | null
       period: components['schemas']['ReportPeriodDTO']
       suspects: components['schemas']['ReportSuspectDTO'][] | null
       units: components['schemas']['ReportUnitCycleDTO'][] | null
@@ -4734,7 +4807,7 @@ export interface components {
       id: string
       /** Format: double */
       loadMin?: number
-      loaderUnitId: string
+      loaderUnitId: string | null
       materialCode: string
       materialName: string
       name: string
@@ -4846,18 +4919,6 @@ export interface components {
     } & {
       [key: string]: unknown
     }
-    ReportExcavatorDTO: {
-      loaderUnitId: string
-      materialCode: string
-      /** Format: double */
-      perHour: number
-      /** Format: double */
-      volume: number
-      /** Format: double */
-      workH: number
-    } & {
-      [key: string]: unknown
-    }
     ReportFatigueDTO: {
       /** Format: date-time */
       createdAt: string
@@ -4875,11 +4936,11 @@ export interface components {
       /** Format: double */
       dumpS: number
       fleetId: string
+      fleetName: string
       /** Format: double */
       haulS: number
       /** Format: double */
       loadS: number
-      loaderUnitId: string | null
       materialCode: string
       /** Format: double */
       queueDumpS: number
@@ -4904,6 +4965,17 @@ export interface components {
       hour: string
       /** Format: int32 */
       ritase: number
+    } & {
+      [key: string]: unknown
+    }
+    ReportFrontDTO: {
+      frontId: string
+      frontName: string
+      materialCode: string
+      /** Format: int32 */
+      ritase: number
+      /** Format: double */
+      volume: number
     } & {
       [key: string]: unknown
     }
@@ -5206,7 +5278,7 @@ export interface components {
       /** Format: double */
       avgQueueS: number
       fleetId: string | null
-      loaderUnitId: string | null
+      frontName: string | null
       materialCode: string
       operatorName: string | null
       /** Format: double */
@@ -5227,13 +5299,13 @@ export interface components {
       /** Format: int32 */
       dumpS: number | null
       fleetId: string | null
+      frontName: string | null
       /** Format: int32 */
       haulS: number | null
       /** Format: int64 */
       id: number
       /** Format: int32 */
       loadS: number | null
-      loaderUnitId: string | null
       /** Format: double */
       payload: number
       payloadSource: string
@@ -5373,6 +5445,10 @@ export interface components {
       operators: components['schemas']['RosterOperatorDTO'][] | null
       others: components['schemas']['RosterOtherDTO'][] | null
       shiftName: string
+      /** @description Time zone of the site (IANA). Show every time in this zone. */
+      timeZone: string
+      /** @description Short label of the zone, for example WITA. */
+      tzLabel: string
     } & {
       [key: string]: unknown
     }
@@ -5623,17 +5699,6 @@ export interface components {
     } & {
       [key: string]: unknown
     }
-    SettingsDisplayBody: {
-      /** @description Optional. Asia/Jakarta (WIB), Asia/Makassar (WITA) or Asia/Jayapura (WIT). Left out: not changed. */
-      timezone?: unknown
-    } & {
-      [key: string]: unknown
-    }
-    SettingsDisplayView: {
-      timezone?: string
-    } & {
-      [key: string]: unknown
-    }
     SettingsFuelRules: {
       /**
        * Format: double
@@ -5672,7 +5737,6 @@ export interface components {
       [key: string]: unknown
     }
     SettingsOverrides: {
-      display: components['schemas']['SettingsDisplayView']
       rules: components['schemas']['SettingsRuleOverrides']
       targets: {
         [key: string]: number
@@ -5703,7 +5767,6 @@ export interface components {
       [key: string]: unknown
     }
     SettingsSaveBody: {
-      display?: components['schemas']['SettingsDisplayBody']
       /** @description Required. Rule overrides; a value equal to site.json is not stored. */
       rules?: components['schemas']['SettingsRuleOverrides']
       /** @description Required. Object: target per shift by material code (^[A-Z][A-Z0-9_]{1,9}$), 0 to 1000000; a value equal to the default is not stored. */
@@ -5718,7 +5781,6 @@ export interface components {
       targets: {
         [key: string]: number
       }
-      timezone: string
     } & {
       [key: string]: unknown
     }
@@ -5747,8 +5809,11 @@ export interface components {
     ShiftEndBody: {
       /** @description The operator saw the large HM gap warning and still closes the session (default false). */
       confirmLargeGap?: boolean
-      /** @description Required. Number 0 to 999999.9: HM end read from the unit's HM meter (hours). */
-      hm?: unknown
+      /**
+       * Format: double
+       * @description HM end typed by the operator (hours), not null. Left out: the system HM, the hmEnd of the shift summary.
+       */
+      hm?: number
     } & {
       [key: string]: unknown
     }
@@ -5851,6 +5916,11 @@ export interface components {
     ShiftSummaryDTO: {
       /** Format: date-time */
       endsAt: string
+      /**
+       * Format: double
+       * @description HM end by the system (the largest known HM): the first value of the HM end field. Null: the unit has no HM at all.
+       */
+      hmEnd: number
       /** Format: double */
       hmStart: number
       /**
@@ -5990,11 +6060,11 @@ export interface components {
        * @description The profile before the switch.
        * @enum {string}
        */
-      from: 'bka' | 'wbn'
+      from: 'bka' | 'wbn' | 'mbma'
       /** @description Raw error text of the seed. */
       message: string | null
       /** @enum {string} */
-      profile: 'bka' | 'wbn'
+      profile: 'bka' | 'wbn' | 'mbma'
       requestedAt: string
       /** @enum {string} */
       state: 'queued' | 'running' | 'done' | 'error'
@@ -6006,7 +6076,7 @@ export interface components {
     SiteProfileOption: {
       commodity: string
       /** @enum {string} */
-      id: 'bka' | 'wbn'
+      id: 'bka' | 'wbn' | 'mbma'
       region: string
       siteName: string
       timezone: string
@@ -6016,7 +6086,7 @@ export interface components {
     }
     SiteProfileStatus: {
       /** @enum {string} */
-      active: 'bka' | 'wbn'
+      active: 'bka' | 'wbn' | 'mbma'
       job: components['schemas']['SiteProfileJob']
       profiles: components['schemas']['SiteProfileOption'][] | null
     } & {
@@ -6028,7 +6098,7 @@ export interface components {
       [key: string]: unknown
     }
     SiteProfileSwitchBody: {
-      /** @description Required. The profile to switch to: bka or wbn. */
+      /** @description Required. The profile to switch to: bka, wbn or mbma. */
       profile?: unknown
     } & {
       [key: string]: unknown
@@ -6072,6 +6142,11 @@ export interface components {
       orders: components['schemas']['OrderDTO'][] | null
       p2h: components['schemas']['StateP2hDTO']
       quickMessages: components['schemas']['QuickMessage'][] | null
+      /**
+       * Format: int32
+       * @description Valid trips of this operator in the shift of the session. live.rit stays the count of the unit.
+       */
+      ritase: number
       rules: components['schemas']['StateRulesDTO']
       session: components['schemas']['StateSessionDTO']
       shift: components['schemas']['StateShiftDTO']
@@ -6101,7 +6176,7 @@ export interface components {
       haulSteps: components['schemas']['StepDTO'][] | null
       id: string
       loadName: string | null
-      loaderUnitId: string
+      loaderUnitId: string | null
       materialCode: string
       materialUnit: string
       name: string
@@ -6138,8 +6213,16 @@ export interface components {
     }
     StateP2hDTO: {
       done: boolean
-      /** Format: double */
+      /**
+       * Format: double
+       * @description HM by the system (largest of prevHm and the telemetry HM): the first value of the HM start field.
+       */
       lastHm: number
+      /**
+       * Format: double
+       * @description The unit's last recorded HM: a typed HM start may not be lower.
+       */
+      prevHm: number
       template: components['schemas']['StateP2hTemplateDTO']
     } & {
       [key: string]: unknown
@@ -6179,6 +6262,10 @@ export interface components {
       endsAt: string
       name: string
       theme: string
+      /** @description Time zone of the site (IANA). Show every time in this zone. */
+      timeZone: string
+      /** @description Short label of the zone, for example WITA. */
+      tzLabel: string
     } & {
       [key: string]: unknown
     }
@@ -6310,7 +6397,7 @@ export interface components {
       [key: string]: unknown
     }
     TabletLoginBody: {
-      /** @description Required. Operator id, for example OPR-1001 (^(?:OPR-W?\d{4}|STF-\d{2})$). */
+      /** @description Required. Operator id, for example OPR-1001 (^(?:OPR-[A-Z]?\d{4}|STF-\d{2})$). */
       operatorId?: string
       /** @description Required. 4 to 6 digits. */
       pin?: string
@@ -6364,6 +6451,13 @@ export interface components {
     } & {
       [key: string]: unknown
     }
+    Target: {
+      unit: string
+      /** Format: double */
+      value: number
+    } & {
+      [key: string]: unknown
+    }
     TrailDTO: {
       fleetId: string | null
       /** Format: date-time */
@@ -6384,15 +6478,15 @@ export interface components {
       [key: string]: unknown
     }
     UIContextDTO: {
-      /** @description Display zone chosen in Pengaturan > Umum, empty when none (then the site zone applies). */
-      displayTimeZone: string
-      /** @description Active site profile id (bka, wbn). */
+      /** @description Active brand id (FMS_BRAND, else the brand of the site profile, else btp), the same as GET /api/brand/brand.json. */
+      brand: string
+      /** @description Active site profile id (bka, wbn, mbma). */
       profile: string
       /** @description The control room session of the request, null without a valid one. */
       session: components['schemas']['UISessionDTO']
       /** @description Without a session only the version in force now; with one also the scheduled changes. */
       shiftSchedule: components['schemas']['ShiftScheduleDTO']
-      /** @description IANA zone of the site; shift hours are read in it. */
+      /** @description IANA zone of the site; every time is shown and shift hours are read in it. */
       siteTimeZone: string
     } & {
       [key: string]: unknown
@@ -6539,13 +6633,24 @@ export interface components {
       [key: string]: unknown
     }
     UnitHistoryDayDTO: {
+      /**
+       * Format: date-time
+       * @description Start of the part of the day that is in the period.
+       */
+      begin: string
       date: string
-      /** Format: date-time */
+      /**
+       * Format: date-time
+       * @description End of the part of the day that is in the period.
+       */
       end: string
       /** Format: int32 */
       ritase: number
       segments: components['schemas']['UnitSegmentDTO'][] | null
-      /** Format: date-time */
+      /**
+       * Format: date-time
+       * @description Start of the calendar day.
+       */
       start: string
     } & {
       [key: string]: unknown
@@ -6894,6 +6999,14 @@ export interface components {
     } & {
       [key: string]: unknown
     }
+    UrgentProgressOut: {
+      /** Format: int64 */
+      rit: number
+      /** Format: double */
+      volume: number
+    } & {
+      [key: string]: unknown
+    }
     UserDTO: {
       id: string
       name: string
@@ -7083,6 +7196,10 @@ export interface operations {
         from?: string
         /** @description End date YYYY-MM-DD, used by period=custom, needs from, not before from and at most 91 days after it (MaxCustomDays is the exclusive limit). Default from. */
         to?: string
+        /** @description Start of a free range, ISO datetime with offset, used by period=custom instead of from and to. Needs toAt. */
+        fromAt?: string
+        /** @description End of the free range, ISO datetime with offset, after fromAt and at most 92 days later; cut to now. Needs fromAt. */
+        toAt?: string
         /** @description One of all, auth, failed, change, tablet. Default all. */
         kind?: string
         /** @description Filter on one account or operator id (letters, digits, dot, underscore, dash; at most 64). */
@@ -7133,6 +7250,16 @@ export interface operations {
   'alerts-list': {
     parameters: {
       query?: {
+        /** @description One of shift, today, 7d, 30d, mtd, custom: the created time of the alerts, like the reports. Default today (the production day). Not used with hours, nor when status lists only open, acknowledged and in_progress (unfinished alerts always show). */
+        period?: string
+        /** @description Start date YYYY-MM-DD (production day), used by period=custom. */
+        from?: string
+        /** @description End date YYYY-MM-DD, used by period=custom, needs from, at most 91 days after it. */
+        to?: string
+        /** @description Start of a free range, ISO datetime with offset, used by period=custom instead of from and to. Needs toAt. */
+        fromAt?: string
+        /** @description End of the free range, ISO datetime with offset, after fromAt and at most 92 days later; cut to now. */
+        toAt?: string
         /** @description Comma list of open, acknowledged, in_progress, resolved, dismissed. */
         status?: string
         /** @description Comma list of alert types (breakdown, overspeed, fuel_anomaly, geofence_violation, idle, offline, dispatch_suggestion, hm_missing, fatigue, fit_to_work, left_dump_loaded, system). */
@@ -7141,7 +7268,7 @@ export interface operations {
         severity?: string
         /** @description Unit code, for example DT-101. */
         unit?: string
-        /** @description Hours back from now, 1 to 744. Default 24. */
+        /** @description Hours back from now, 1 to 744, instead of the period (the bell of the top bar). */
         hours?: string
         /** @description Rows, 1 to 500. Default 200. */
         limit?: string
@@ -7513,6 +7640,41 @@ export interface operations {
       }
     }
   }
+  'brand-file': {
+    parameters: {
+      query?: never
+      header?: never
+      path: {
+        /** @description A file name listed in brand.json of the active brand, for example logo-on-dark.svg. */
+        file: string
+      }
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content?: never
+      }
+      /** @description Error */
+      default: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': {
+            error: {
+              code: string
+              message: string
+            }
+          }
+        }
+      }
+    }
+  }
   'breakdowns-board': {
     parameters: {
       query?: never
@@ -7596,6 +7758,10 @@ export interface operations {
         from?: string
         /** @description End date YYYY-MM-DD, used by period=custom, needs from, not before from and at most 91 days after it (MaxCustomDays is the exclusive limit). Default from. */
         to?: string
+        /** @description Start of a free range, ISO datetime with offset, used by period=custom instead of from and to. Needs toAt. */
+        fromAt?: string
+        /** @description End of the free range, ISO datetime with offset, after fromAt and at most 92 days later; cut to now. Needs fromAt. */
+        toAt?: string
       }
       header?: never
       path?: never
@@ -8941,6 +9107,10 @@ export interface operations {
         from?: string
         /** @description End date YYYY-MM-DD, used by period=custom, needs from, not before from and at most 91 days after it (MaxCustomDays is the exclusive limit). Default from. */
         to?: string
+        /** @description Start of a free range, ISO datetime with offset, used by period=custom instead of from and to. Needs toAt. */
+        fromAt?: string
+        /** @description End of the free range, ISO datetime with offset, after fromAt and at most 92 days later; cut to now. Needs fromAt. */
+        toAt?: string
       }
       header?: never
       path?: never
@@ -8982,6 +9152,10 @@ export interface operations {
         from?: string
         /** @description End date YYYY-MM-DD, used by period=custom, needs from, not before from and at most 91 days after it (MaxCustomDays is the exclusive limit). Default from. */
         to?: string
+        /** @description Start of a free range, ISO datetime with offset, used by period=custom instead of from and to. Needs toAt. */
+        fromAt?: string
+        /** @description End of the free range, ISO datetime with offset, after fromAt and at most 92 days later; cut to now. Needs fromAt. */
+        toAt?: string
       }
       header?: never
       path: {
@@ -9057,6 +9231,41 @@ export interface operations {
       query?: never
       header?: never
       path?: never
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content?: never
+      }
+      /** @description Error */
+      default: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': {
+            error: {
+              code: string
+              message: string
+            }
+          }
+        }
+      }
+    }
+  }
+  'map-site-file': {
+    parameters: {
+      query?: never
+      header?: never
+      path: {
+        /** @description site-meta.json, road-nodes.geojson, road-network.geojson, km-markers.geojson, cameras.geojson, contours.geojson, or basemap-dark, basemap-dark@2x, basemap-light and basemap-light@2x with .webp. */
+        file: string
+      }
       cookie?: never
     }
     requestBody?: never
@@ -10074,6 +10283,10 @@ export interface operations {
         from?: string
         /** @description End date YYYY-MM-DD, used by period=custom, needs from, not before from and at most 91 days after it (MaxCustomDays is the exclusive limit). Default from. */
         to?: string
+        /** @description Start of a free range, ISO datetime with offset, used by period=custom instead of from and to. Needs toAt. */
+        fromAt?: string
+        /** @description End of the free range, ISO datetime with offset, after fromAt and at most 92 days later; cut to now. Needs fromAt. */
+        toAt?: string
       }
       header?: never
       path?: never
@@ -10115,6 +10328,10 @@ export interface operations {
         from?: string
         /** @description End date YYYY-MM-DD, used by period=custom, needs from, not before from and at most 91 days after it (MaxCustomDays is the exclusive limit). Default from. */
         to?: string
+        /** @description Start of a free range, ISO datetime with offset, used by period=custom instead of from and to. Needs toAt. */
+        fromAt?: string
+        /** @description End of the free range, ISO datetime with offset, after fromAt and at most 92 days later; cut to now. Needs fromAt. */
+        toAt?: string
         /** @description Unit code (required), for example DT-101. */
         unit?: string
       }
@@ -10158,6 +10375,10 @@ export interface operations {
         from?: string
         /** @description End date YYYY-MM-DD, used by period=custom, needs from, not before from and at most 91 days after it (MaxCustomDays is the exclusive limit). Default from. */
         to?: string
+        /** @description Start of a free range, ISO datetime with offset, used by period=custom instead of from and to. Needs toAt. */
+        fromAt?: string
+        /** @description End of the free range, ISO datetime with offset, after fromAt and at most 92 days later; cut to now. Needs fromAt. */
+        toAt?: string
       }
       header?: never
       path?: never
@@ -10199,6 +10420,10 @@ export interface operations {
         from?: string
         /** @description End date YYYY-MM-DD, used by period=custom, needs from, not before from and at most 91 days after it (MaxCustomDays is the exclusive limit). Default from. */
         to?: string
+        /** @description Start of a free range, ISO datetime with offset, used by period=custom instead of from and to. Needs toAt. */
+        fromAt?: string
+        /** @description End of the free range, ISO datetime with offset, after fromAt and at most 92 days later; cut to now. Needs fromAt. */
+        toAt?: string
         /** @description xlsx gives the Excel file, csv the CSV file; any other value gives the JSON preview (the same sheets). */
         format?: string
       }
@@ -10282,6 +10507,10 @@ export interface operations {
         from?: string
         /** @description End date YYYY-MM-DD, used by period=custom, needs from, not before from and at most 91 days after it (MaxCustomDays is the exclusive limit). Default from. */
         to?: string
+        /** @description Start of a free range, ISO datetime with offset, used by period=custom instead of from and to. Needs toAt. */
+        fromAt?: string
+        /** @description End of the free range, ISO datetime with offset, after fromAt and at most 92 days later; cut to now. Needs fromAt. */
+        toAt?: string
       }
       header?: never
       path?: never
@@ -11320,6 +11549,85 @@ export interface operations {
       }
     }
   }
+  'site-road-nodes-create': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    requestBody: {
+      content: {
+        'application/octet-stream': string
+      }
+    }
+    responses: {
+      /** @description Created */
+      201: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['EditorIDOutputBody']
+        }
+      }
+      /** @description Error */
+      default: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': {
+            error: {
+              code: string
+              message: string
+            }
+          }
+        }
+      }
+    }
+  }
+  'site-road-nodes-move': {
+    parameters: {
+      query?: never
+      header?: never
+      path: {
+        /** @description Node id: ^[A-Z0-9_-]{1,20}$. */
+        id: string
+      }
+      cookie?: never
+    }
+    requestBody: {
+      content: {
+        'application/octet-stream': string
+      }
+    }
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['EditorIDOutputBody']
+        }
+      }
+      /** @description Error */
+      default: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': {
+            error: {
+              code: string
+              message: string
+            }
+          }
+        }
+      }
+    }
+  }
   'site-road-points-list': {
     parameters: {
       query?: never
@@ -12040,7 +12348,7 @@ export interface operations {
   'site-trail': {
     parameters: {
       query?: {
-        /** @description Window in hours back from the site clock: 1, 8 or 24 (required). */
+        /** @description Window in hours back from the site clock: 1, 8, 24, 72 or 168 (required). */
         hours?: string
         /** @description Only the haulers of this fleet, for example F1. Empty means all. */
         fleetId?: string
@@ -13133,7 +13441,7 @@ export interface operations {
       /**
        * @description Bad Request. `error.code`:
        *
-       *     - `BAD_REQUEST`: the body is not valid JSON; an X item has no reason; the answers do not match the unit's form (reload the state); or the HM start is below the unit's last HM
+       *     - `BAD_REQUEST`: the body is not valid JSON; an X item has no reason; the answers do not match the unit's form (reload the state); or a typed HM start is below the unit's last HM
        *     - `VALIDATION`: a field is missing or invalid (the message names the field)
        */
       400: {
@@ -13458,7 +13766,7 @@ export interface operations {
       path?: never
       cookie?: never
     }
-    requestBody: {
+    requestBody?: {
       content: {
         'application/json': components['schemas']['ShiftEndBody']
       }
@@ -13479,7 +13787,7 @@ export interface operations {
        *
        *     - `BAD_REQUEST`: the body is not valid JSON
        *     - `VALIDATION`: a field is missing or invalid (the message names the field)
-       *     - `HM_BELOW_START`: the HM end is below the HM start (or the unit's last HM)
+       *     - `HM_BELOW_START`: the typed HM end is below the HM start (or the unit's last HM)
        *     - `HM_LARGE_GAP`: the HM gap is much larger than the work time: ask the operator, then resend with `confirmLargeGap: true`
        */
       400: {
@@ -14181,8 +14489,16 @@ export interface operations {
   'unit-fuel': {
     parameters: {
       query?: {
-        /** @description One of shift, today, yesterday, 7d, 30d. Default shift. */
+        /** @description One of shift, today, 7d, 30d, mtd, custom, or yesterday (old links). Default shift. */
         period?: string
+        /** @description Start date YYYY-MM-DD (production day), used by period=custom. */
+        from?: string
+        /** @description End date YYYY-MM-DD, used by period=custom, needs from, at most 91 days after it. */
+        to?: string
+        /** @description Start of a free range, ISO datetime with offset, used by period=custom instead of from and to. Needs toAt. */
+        fromAt?: string
+        /** @description End of the free range, ISO datetime with offset, after fromAt and at most 92 days later; cut to now. */
+        toAt?: string
       }
       header?: never
       path: {
@@ -14221,10 +14537,16 @@ export interface operations {
   'unit-history': {
     parameters: {
       query?: {
-        /** @description Calendar days of the site, 1 to 30. Default 7. */
-        days?: string
-        /** @description Days back from today, 0 to 30 (yesterday is 1). Default 0. */
-        offset?: string
+        /** @description One of shift, today, 7d, 30d, mtd, custom, or yesterday (old links). Default shift. */
+        period?: string
+        /** @description Start date YYYY-MM-DD (production day), used by period=custom. */
+        from?: string
+        /** @description End date YYYY-MM-DD, used by period=custom, needs from, at most 91 days after it. */
+        to?: string
+        /** @description Start of a free range, ISO datetime with offset, used by period=custom instead of from and to. Needs toAt. */
+        fromAt?: string
+        /** @description End of the free range, ISO datetime with offset, after fromAt and at most 92 days later; cut to now. */
+        toAt?: string
       }
       header?: never
       path: {
@@ -14263,8 +14585,16 @@ export interface operations {
   'unit-maintenance': {
     parameters: {
       query?: {
-        /** @description One of shift, today, yesterday, 7d, 30d. Default shift. */
+        /** @description One of shift, today, 7d, 30d, mtd, custom, or yesterday (old links). Default shift. */
         period?: string
+        /** @description Start date YYYY-MM-DD (production day), used by period=custom. */
+        from?: string
+        /** @description End date YYYY-MM-DD, used by period=custom, needs from, at most 91 days after it. */
+        to?: string
+        /** @description Start of a free range, ISO datetime with offset, used by period=custom instead of from and to. Needs toAt. */
+        fromAt?: string
+        /** @description End of the free range, ISO datetime with offset, after fromAt and at most 92 days later; cut to now. */
+        toAt?: string
       }
       header?: never
       path: {
@@ -14303,8 +14633,16 @@ export interface operations {
   'unit-performance': {
     parameters: {
       query?: {
-        /** @description One of shift, today, yesterday, 7d, 30d. Default shift. */
+        /** @description One of shift, today, 7d, 30d, mtd, custom, or yesterday (old links). Default shift. */
         period?: string
+        /** @description Start date YYYY-MM-DD (production day), used by period=custom. */
+        from?: string
+        /** @description End date YYYY-MM-DD, used by period=custom, needs from, at most 91 days after it. */
+        to?: string
+        /** @description Start of a free range, ISO datetime with offset, used by period=custom instead of from and to. Needs toAt. */
+        fromAt?: string
+        /** @description End of the free range, ISO datetime with offset, after fromAt and at most 92 days later; cut to now. */
+        toAt?: string
       }
       header?: never
       path: {
@@ -14343,8 +14681,16 @@ export interface operations {
   'unit-safety': {
     parameters: {
       query?: {
-        /** @description One of shift, today, yesterday, 7d, 30d. Default shift. */
+        /** @description One of shift, today, 7d, 30d, mtd, custom, or yesterday (old links). Default shift. */
         period?: string
+        /** @description Start date YYYY-MM-DD (production day), used by period=custom. */
+        from?: string
+        /** @description End date YYYY-MM-DD, used by period=custom, needs from, at most 91 days after it. */
+        to?: string
+        /** @description Start of a free range, ISO datetime with offset, used by period=custom instead of from and to. Needs toAt. */
+        fromAt?: string
+        /** @description End of the free range, ISO datetime with offset, after fromAt and at most 92 days later; cut to now. */
+        toAt?: string
       }
       header?: never
       path: {
@@ -14383,7 +14729,13 @@ export interface operations {
   'unit-track': {
     parameters: {
       query?: {
-        /** @description Hours back from the site clock, 0.25 to 24. Default 1. */
+        /** @description One of shift, today, custom. Default today. Not used with hours. */
+        period?: string
+        /** @description Start of period=custom, ISO datetime with offset. */
+        fromAt?: string
+        /** @description End of period=custom, ISO datetime with offset, after fromAt and at most 24 hours later; cut to now. */
+        toAt?: string
+        /** @description Hours back from the site clock, 0.25 to 24, instead of the period (older clients). */
         hours?: string
       }
       header?: never
