@@ -1,7 +1,8 @@
 # CLAUDE.md: fms-fe
 
 Front end Perspective FMS (Control Room + Tablet Operator), Next.js. Semua data dari backend Go `fms-be`
-(repo `perspective-team/fms-be`, biasanya di `../fms-be`). Asalnya salinan `perspective-fms/apps/web` (commit `1b7ae31`).
+(repo `perspective-team/fms-be`, biasanya di `../fms-be`). Asalnya salinan `perspective-fms/apps/web`
+(commit `1b7ae31`, bagian front end sudah disusulkan sampai `2258cc9e`).
 
 Rencana kerja: `docs/superpowers/plans/2026-12-11-phase-6-fms-fe.md` (Fase 6A sampai 6F, tiap fase punya gerbang).
 Aturan UI (token warna, `tr()`, format angka, state memuat/kosong/error, peta 20 fps) sama dengan
@@ -19,8 +20,11 @@ Aturan UI (token warna, `tr()`, format angka, state memuat/kosong/error, peta 20
   respons yang dipakai UI ada di `apps/web/src/lib/api-types.ts` (sebagian masih salinan backend lama, pindah ke
   tipe generate di 6F). Tipe respons baru jangan ditulis manual.
 - Komponen server memanggil fms-be lewat `serverGet` (`src/lib/server/fms-api.ts`); sesi, hak akses, profil site,
-  zona waktu, dan jadwal shift dari `uiContext()` (`src/lib/server/ui-context.ts`, `GET /api/ui/context`). Browser
-  memanggil `/api/*` same-origin; `src/proxy.ts` meneruskannya ke `FMS_API_URL` (dibaca saat jalan, bukan saat build).
+  zona waktu site (satu zona, tanpa konversi), dan jadwal shift dari `uiContext()`
+  (`src/lib/server/ui-context.ts`, `GET /api/ui/context`). Browser memanggil `/api/*` same-origin; `src/proxy.ts` meneruskannya ke `FMS_API_URL` (dibaca saat jalan, bukan saat build).
+- Nama dan logo produk dari merek aktif (`useBrand()`, di server `src/lib/server/brand.ts`), jangan ditulis langsung di
+  komponen. File logo dan file peta site datang dari fms-be (`/api/brand/<file>`, `/api/map/site/<file>`).
+- Setiap dropdown pakai `SearchSelect`; di e2e pilih opsi lewat `pickOption` (`e2e/helpers.ts`).
 - Jangan pakai em dash atau en dash di UI, komentar, atau docs.
 - Commit: conventional commits bahasa Inggris, tanpa baris atribusi Claude. PR ke `main`, assignee `marcoabelz`.
 - Perintah shell (juga untuk subagent): baca pakai Read/Grep/Glob, ubah pakai Edit/Write, satu perintah sederhana

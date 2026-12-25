@@ -18,7 +18,8 @@ pnpm dev
 Buka `http://localhost:3300`.
 
 Isi `.env`: `WEB_PORT` (bawaan 3300), `FMS_API_URL` (alamat fms-be; dibaca saat server jalan, jadi satu image bisa
-diarahkan ke server mana pun), `DEMO_PANEL_ENABLED`. Browser memanggil `/api/*` di alamat fms-fe sendiri, lalu
+diarahkan ke server mana pun), `DEMO_PANEL_ENABLED`, `FMS_BRAND` (merek di `data/brands`, wajib sama dengan
+`FMS_BRAND` di fms-be karena file logonya disajikan fms-be). Browser memanggil `/api/*` di alamat fms-fe sendiri, lalu
 `apps/web/src/proxy.ts` meneruskannya ke fms-be, supaya cookie login tetap jalan. Stream live (`/api/stream`,
 `/api/tablet/stream`) ikut jalur yang sama tanpa ditahan (`compress: false` di `next.config.ts`).
 
@@ -29,7 +30,8 @@ Sesi habis: halaman control room yang masih terbuka pindah ke `/login` begitu pa
 Jalur lewat `proxy.ts` dipakai di laptop dan sebagai cadangan.
 
 **Image produksi:** jalan di port 3200. `FMS_API_URL` wajib diisi saat container start (dibaca saat jalan, bukan
-saat build). Di luar Docker, `.env` dibaca dari root repo lewat `loadRootEnv()` (`@fms/shared/config`).
+saat build). Versi di menu profil diisi saat build: `--build-arg APP_VERSION=<commit> --build-arg BUILD_TIME=<ISO>`
+(tanpa itu tampil "dev"). Di luar Docker, `.env` dibaca dari root repo lewat `loadRootEnv()` (`@fms/shared/config`).
 
 ## Perintah
 
@@ -68,7 +70,7 @@ apps/web         Next.js: halaman control room dan tablet
 packages/domain  rumus dan format angka (tanpa IO)
 packages/shared  tipe pesan, skema, config site
 e2e/             tes Playwright
-data/            aset peta dan master site (disalin ke public/ saat dev/build)
+data/            profil site (`master`, `profiles/wbn`, `profiles/mbma`), merek (`brands`), aset peta
 ```
 
 Aturan kerja untuk developer dan agen ada di `CLAUDE.md`.

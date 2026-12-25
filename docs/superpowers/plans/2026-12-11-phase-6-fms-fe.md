@@ -12,7 +12,7 @@
 
 ## Global Constraints
 
-- Sources: web app from `perspective-fms` `main` (`1b7ae31`); API contract from `fms-be/docs/api/openapi.json` (168 handlers).
+- Sources: web app from `perspective-fms` `main` (`1b7ae31`, front end caught up to `2258cc9e` on 25 Dec); API contract from `fms-be/docs/api/openapi.json` (168 handlers).
 - Same look and behaviour as the old app: no UI change in 6A to 6E. Refactor only in 6F.
 - No mixed backends: `fms-fe` never talks to the old Next backend or to Postgres/Redis at runtime. Only `fms-be`.
 - fms-be dev ports: api `127.0.0.1:4000`, Postgres `127.0.0.1:5442`, Redis `127.0.0.1:6390`. Old demo: web 3200, Postgres 5433, Redis 6380. Do not stop or restart the old demo stack.
@@ -111,7 +111,9 @@
 | `currentUser()`                            | `uiContext()` (`GET /api/ui/context`, fms-be PR #35): `session` null → `redirect('/login')`                                                                                                                          |
 | `getRoleAccess()`                          | `uiContext().session.access` + `accessMapOf()` (`/api/access` needs the `access` key, so not usable for every role)                                                                                                  |
 | `syncShiftSchedule()` + `siteNow()`        | `uiContext().shiftSchedule` (already trimmed by fms-be)                                                                                                                                                              |
-| `syncDisplayTimeZone()`                    | `uiContext().displayTimeZone` (`/api/settings` needs the `settings` key)                                                                                                                                             |
+| `syncDisplayTimeZone()`                    | removed on 25 Dec with the old app's display zone choice: every time uses `uiContext().siteTimeZone`                                                                                                                 |
+| `brandLite()`, `brandIcons()`              | `lib/server/brand.ts` (25 Dec): `data/brands/<id>/brand.json` through `loadBrand()`, site profile from `uiContext()`; image files from fms-be `GET /api/brand/<file>`                                                |
+| static `/map/*` site files                 | fms-be `GET /api/map/site/<file>` (25 Dec); only the glyphs stay in `public/map`                                                                                                                                     |
 | `loadSiteConfig().site.name`               | unchanged: `loadSiteConfig()` reads `data/master` of the profile set by `uiContext()` (`/api/settings/site-profile` is developer only)                                                                               |
 | units service/repository/history/unit-tabs | `serverGet("/api/units")` for the active check (only active units are listed); tabs keep their client endpoints (`/history`, `/fuel`, `/maintenance`, `/performance`, `/safety`, `/track`); not found → `notFound()` |
 | types from `*.service.ts`                  | `lib/api-types.ts`, or the existing type in `@fms/shared` (P2H types in `components/tablet/types.ts`)                                                                                                                |
