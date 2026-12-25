@@ -18,8 +18,8 @@ type Status = { active: SiteProfileId; profiles: ProfileOption[]; job: SiteProfi
 
 /**
  * Pengaturan > Umum > Profil site (cuma role developer, API juga menolak role lain). Baca saja sejak 21 Des: tiap
- * site punya database sendiri dan pindah site lewat `make site-prod SITE=..` di server (data site lain tetap),
- * bukan seed ulang dari sini yang dulu menghapus semua data.
+ * site punya database sendiri dan pindah site lewat `DATABASE_URL` + `FMS_SITE` fms-be (data site lain tetap),
+ * bukan seed ulang dari sini yang dulu menghapus semua data. POST-nya di fms-be selalu 409.
  */
 export function SiteProfileSection() {
   const q = useQuery({
@@ -34,7 +34,7 @@ export function SiteProfileSection() {
         <h2 className="text-section font-semibold text-ink">{tr('Profil site')}</h2>
         <p className="text-dense text-ink-2">
           {tr(
-            'Tiap site punya database sendiri. Pindah site lewat perintah di server, data site lain tidak hilang. Cuma terlihat oleh developer.',
+            'Tiap site punya database sendiri. Pindah site lewat DATABASE_URL dan FMS_SITE di server fms-be, data site lain tidak hilang. Cuma terlihat oleh developer.',
           )}
         </p>
       </header>
@@ -69,7 +69,7 @@ export function SiteProfileSection() {
                   </div>
                   {active ? null : (
                     <code className="rounded-control bg-surface-2 px-2 py-1 font-mono text-label text-ink-2">
-                      {`make site-prod SITE=${p.id}`}
+                      {`FMS_SITE=${p.id}`}
                     </code>
                   )}
                 </li>
