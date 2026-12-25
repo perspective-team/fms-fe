@@ -3,11 +3,12 @@
 Nama dan logo yang tampil di web (bar atas, login, tablet, laporan, judul tab, favicon, ikon PWA) diambil dari
 satu folder di sini. Bawaan `btp` (Beyond The Pit).
 
-Ganti merek: isi `FMS_BRAND=enigma` di `.env` fms-fe dan fms-be, lalu restart keduanya. fms-fe membaca `brand.json` dari
-folder ini, file logonya disajikan fms-be (`GET /api/brand/<file>`), jadi isinya harus sama di kedua repo.
+Ganti merek: isi `FMS_BRAND=enigma` di `.env` fms-be, lalu restart fms-be. fms-fe tidak punya setelan merek: id merek
+aktif diambil dari fms-be (`brand` di `GET /api/ui/context`), `brand.json` dibaca dari folder ini, file logonya
+disajikan fms-be (`GET /api/brand/<file>`), jadi isi folder merek harus sama di kedua repo.
 
-Urutan pilihan: env `FMS_BRAND` di `.env` (berlaku untuk server itu, semua site) > `brand.profile` di `site.json`
-profil site aktif > `btp`. Folder yang tidak ada jatuh ke `btp`.
+Urutan pilihan (diputuskan fms-be): env `FMS_BRAND` > `brand.profile` di `site.json` profil site aktif > `btp`. fms-fe
+memakai `btp` kalau folder merek itu tidak ada di sini atau fms-be sedang mati.
 
 `brand.json`:
 
@@ -21,5 +22,6 @@ profil site aktif > `btp`. Folder yang tidak ada jatuh ke `btp`.
   lagi). `kind` = komponen di `apps/web/src/components/brand/intro.tsx` (sekarang `enigma`), `colors` dipakai
   komponen itu. BTP tanpa animasi.
 
-Merek baru: salin folder `btp`, ganti file dan isi `brand.json`, lalu isi `FMS_BRAND=<folder>`.
+Merek baru: salin folder `btp`, ganti file dan isi `brand.json`, salin juga ke
+`internal/brand/data` fms-be, lalu isi `FMS_BRAND=<folder>` di fms-be.
 Aplikasi Android punya nama dan ikon sendiri di APK (belum ikut config ini).

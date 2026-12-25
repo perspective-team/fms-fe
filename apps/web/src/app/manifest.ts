@@ -1,7 +1,7 @@
 import type { MetadataRoute } from 'next'
 import { brandIcons } from '@/lib/server/brand'
 
-// merek dibaca saat request (FMS_BRAND bisa beda per server, image sama)
+// merek dibaca saat request dari fms-be (bisa beda per server, image sama)
 export const dynamic = 'force-dynamic'
 
 /** PWA tablet operator: buka dari layar utama tablet Android, tampil layar penuh landscape. */

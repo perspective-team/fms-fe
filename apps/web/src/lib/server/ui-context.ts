@@ -23,13 +23,14 @@ export type UiSession = {
 export type UiContext = {
   profile: string
   siteTimeZone: string
+  brand: string
   shiftSchedule: { versions: ShiftScheduleWire }
   session: UiSession | null
 }
 
 /**
- * Konteks layar dari fms-be (`GET /api/ui/context`): profil site, zona waktu, jadwal shift, dan sesi control room
- * dari cookie request ini. Sekali per request (React `cache`). Profil, zona, dan jadwal dipasang ke helper format
+ * Konteks layar dari fms-be (`GET /api/ui/context`): profil site, zona waktu, merek, jadwal shift, dan sesi control
+ * room dari cookie request ini. Sekali per request (React `cache`). Profil, zona, dan jadwal dipasang ke helper format
  * proses ini supaya SSR sama dengan browser. fms-be mati atau lambat: throw, `app/error.tsx` yang tampil.
  */
 export const uiContext = cache(async (): Promise<UiContext> => {

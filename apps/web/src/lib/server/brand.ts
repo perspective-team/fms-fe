@@ -8,13 +8,13 @@ import { uiContext } from './ui-context'
 const url = (b: Brand, file: string) => `/api/brand/${file}?v=${b.id}`
 
 /**
- * Merek aktif (`FMS_BRAND` > `brand.profile` site aktif > `btp`). Profil site dari konteks fms-be; fms-be mati
- * tidak melempar di sini, karena layout akar yang gagal ikut menjatuhkan halaman error.
+ * Merek aktif, dipilih fms-be (`brand` di konteks layar). fms-be mati = merek bawaan `btp`, tidak melempar di sini,
+ * karena layout akar yang gagal ikut menjatuhkan halaman error.
  */
 async function activeBrand(): Promise<Brand> {
   await headers() // di luar catch: sinyal render dinamis Next tidak boleh tertelan
-  await uiContext().catch(() => null)
-  return loadBrand()
+  const ctx = await uiContext().catch(() => null)
+  return loadBrand(ctx?.brand)
 }
 
 /** Merek aktif dalam bentuk kecil untuk klien (lewat BrandProvider di layout akar). */

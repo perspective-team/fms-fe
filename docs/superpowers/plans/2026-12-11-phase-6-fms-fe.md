@@ -92,7 +92,7 @@
 
 **Files:**
 - Create: `apps/web/src/lib/server/fms-api.ts`, `apps/web/src/lib/server/env.ts`, `apps/web/src/lib/server/ui-context.ts`, `apps/web/src/lib/server/ui-context.test.ts`; move `src/server/i18n.ts` to `apps/web/src/lib/server/i18n.ts`
-- fms-be: `GET /api/ui/context` (PR #35): profile, site and display zone, shift schedule, and the session (user, menu keys, home) of the request
+- fms-be: `GET /api/ui/context` (PR #35): profile, site zone, active brand id, shift schedule, and the session (user, menu keys, home) of the request
 
 **Interfaces:**
 - Produces: `serverGet<T>(path)` (fetch on `env().FMS_API_URL`, forwards `cookie` and `accept-language`, `AbortSignal.timeout(10_000)`, throws on non-2xx); `env()` with `FMS_API_URL` (required), `DEMO_PANEL_ENABLED`; `uiContext()` (once per request, also sets profile, zones and schedule in the format helpers), `currentKeys()`, `accessMapOf(session)`.
@@ -102,7 +102,7 @@
 ### Task 6: Replace every server import in pages and components
 
 **Files (each `@/server/*` import outside `app/api` and `src/server`, 17 import sites on 11 Dec):**
-- Modify: `app/(app)/layout.tsx` (reads `uiContext()`, one call to `GET /api/ui/context`, for session, access, shift schedule and display time zone; plus env), `app/(app)/units/[id]/page.tsx` (units service, repository, controller, history, unit tabs), `app/layout.tsx`, `app/page.tsx`, `app/tablet/page.tsx`, `app/not-found.tsx`, every `app/(app)/**/page.tsx` using `pageTitle`, `proxy.ts`, components importing types from `*.service.ts` (dispatch, corrective-actions, overlay, basemap, dxf-import)
+- Modify: `app/(app)/layout.tsx` (reads `uiContext()`, one call to `GET /api/ui/context`, for session, access, shift schedule and site time zone; plus env), `app/(app)/units/[id]/page.tsx` (units service, repository, controller, history, unit tabs), `app/layout.tsx`, `app/page.tsx`, `app/tablet/page.tsx`, `app/not-found.tsx`, every `app/(app)/**/page.tsx` using `pageTitle`, `proxy.ts`, components importing types from `*.service.ts` (dispatch, corrective-actions, overlay, basemap, dxf-import)
 
 **Mapping (decided):**
 
@@ -112,7 +112,7 @@
 | `getRoleAccess()`                          | `uiContext().session.access` + `accessMapOf()` (`/api/access` needs the `access` key, so not usable for every role)                                                                                                  |
 | `syncShiftSchedule()` + `siteNow()`        | `uiContext().shiftSchedule` (already trimmed by fms-be)                                                                                                                                                              |
 | `syncDisplayTimeZone()`                    | removed on 25 Dec with the old app's display zone choice: every time uses `uiContext().siteTimeZone`                                                                                                                 |
-| `brandLite()`, `brandIcons()`              | `lib/server/brand.ts` (25 Dec): `data/brands/<id>/brand.json` through `loadBrand()`, site profile from `uiContext()`; image files from fms-be `GET /api/brand/<file>`                                                |
+| `brandLite()`, `brandIcons()`              | `lib/server/brand.ts` (25 Dec): `data/brands/<id>/brand.json` through `loadBrand()`, brand id from `uiContext().brand`; image files from fms-be `GET /api/brand/<file>`                                              |
 | static `/map/*` site files                 | fms-be `GET /api/map/site/<file>` (25 Dec); only the glyphs stay in `public/map`                                                                                                                                     |
 | `loadSiteConfig().site.name`               | unchanged: `loadSiteConfig()` reads `data/master` of the profile set by `uiContext()` (`/api/settings/site-profile` is developer only)                                                                               |
 | units service/repository/history/unit-tabs | `serverGet("/api/units")` for the active check (only active units are listed); tabs keep their client endpoints (`/history`, `/fuel`, `/maintenance`, `/performance`, `/safety`, `/track`); not found → `notFound()` |

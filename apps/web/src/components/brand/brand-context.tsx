@@ -5,7 +5,7 @@ import { type BrandLite, DEFAULT_BRAND_LITE } from '@/lib/brand'
 
 const BrandContext = createContext<BrandLite>(DEFAULT_BRAND_LITE)
 
-/** Merek aktif (nama + logo) dari layout akar; ganti merek lewat `FMS_BRAND` atau site.json, bukan kode. */
+/** Merek aktif (nama + logo) dari layout akar; ganti merek lewat `FMS_BRAND` di fms-be, bukan kode. */
 export function BrandProvider({ brand, children }: { brand: BrandLite; children: React.ReactNode }) {
   return <BrandContext.Provider value={brand}>{children}</BrandContext.Provider>
 }

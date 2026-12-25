@@ -18,8 +18,8 @@ pnpm dev
 Buka `http://localhost:3300`.
 
 Isi `.env`: `WEB_PORT` (bawaan 3300), `FMS_API_URL` (alamat fms-be; dibaca saat server jalan, jadi satu image bisa
-diarahkan ke server mana pun), `DEMO_PANEL_ENABLED`, `FMS_BRAND` (merek di `data/brands`, wajib sama dengan
-`FMS_BRAND` di fms-be karena file logonya disajikan fms-be). Browser memanggil `/api/*` di alamat fms-fe sendiri, lalu
+diarahkan ke server mana pun), `DEMO_PANEL_ENABLED`. Merek (nama dan logo) ikut `FMS_BRAND` di fms-be, tidak diisi
+di sini (`data/brands/README.md`). Browser memanggil `/api/*` di alamat fms-fe sendiri, lalu
 `apps/web/src/proxy.ts` meneruskannya ke fms-be, supaya cookie login tetap jalan. Stream live (`/api/stream`,
 `/api/tablet/stream`) ikut jalur yang sama tanpa ditahan (`compress: false` di `next.config.ts`).
 

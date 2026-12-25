@@ -6,10 +6,10 @@ vi.mock('next/headers', () => ({ headers: async () => new Headers() }))
 
 const { brandIcons, brandLite } = await import('./brand')
 
-const context = (profile: string) =>
+const context = (profile: string, brand: string) =>
   vi.fn(async () =>
     Response.json({
-      data: { profile, siteTimeZone: 'Asia/Makassar', shiftSchedule: { versions: [] }, session: null },
+      data: { profile, siteTimeZone: 'Asia/Makassar', brand, shiftSchedule: { versions: [] }, session: null },
     }),
   )
 
@@ -20,10 +20,10 @@ describe('merek aktif', () => {
     setActiveSiteProfile('bka')
   })
 
-  it('FMS_BRAND menang, URL logo ke fms-be dengan ?v=<merek>', async () => {
+  it('merek dari konteks fms-be (FMS_BRAND lokal diabaikan), URL logo ke fms-be dengan ?v=<merek>', async () => {
     vi.stubEnv('FMS_API_URL', 'http://be.test')
-    vi.stubEnv('FMS_BRAND', 'enigma')
-    vi.stubGlobal('fetch', context('bka'))
+    vi.stubEnv('FMS_BRAND', 'btp')
+    vi.stubGlobal('fetch', context('bka', 'enigma'))
     const b = await brandLite()
     expect(b.name).toBe('Enigma')
     expect(b.mark.onDark).toBe('/api/brand/mark-on-dark.svg?v=enigma')
@@ -33,7 +33,6 @@ describe('merek aktif', () => {
 
   it('fms-be mati: merek tetap ada, layout akar tidak ikut gagal', async () => {
     vi.stubEnv('FMS_API_URL', 'http://be.test')
-    vi.stubEnv('FMS_BRAND', '')
     vi.stubGlobal(
       'fetch',
       vi.fn(async () => {

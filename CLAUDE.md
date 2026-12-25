@@ -23,7 +23,7 @@ Aturan UI (token warna, `tr()`, format angka, state memuat/kosong/error, peta 20
   zona waktu site (satu zona, tanpa konversi), dan jadwal shift dari `uiContext()`
   (`src/lib/server/ui-context.ts`, `GET /api/ui/context`). Browser memanggil `/api/*` same-origin; `src/proxy.ts` meneruskannya ke `FMS_API_URL` (dibaca saat jalan, bukan saat build).
 - Nama dan logo produk dari merek aktif (`useBrand()`, di server `src/lib/server/brand.ts`), jangan ditulis langsung di
-  komponen. File logo dan file peta site datang dari fms-be (`/api/brand/<file>`, `/api/map/site/<file>`).
+  komponen. Id merek dari `uiContext().brand` (diatur `FMS_BRAND` di fms-be), fms-fe tidak punya setelan merek. File logo dan file peta site datang dari fms-be (`/api/brand/<file>`, `/api/map/site/<file>`).
 - Setiap dropdown pakai `SearchSelect`; di e2e pilih opsi lewat `pickOption` (`e2e/helpers.ts`).
 - Jangan pakai em dash atau en dash di UI, komentar, atau docs.
 - Commit: conventional commits bahasa Inggris, tanpa baris atribusi Claude. PR ke `main`, assignee `marcoabelz`.

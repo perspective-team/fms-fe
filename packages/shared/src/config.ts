@@ -150,23 +150,16 @@ const BRAND_ID_RE = /^[a-z0-9][a-z0-9-]{0,31}$/
 const brandDir = (id: string) => `data/brands/${id}`
 
 /**
- * Merek aktif: env `FMS_BRAND` (satu server, semua site) > `brand.profile` di site.json profil aktif > `btp`.
- * Folder yang tidak ada atau nama yang tidak sah jatuh ke `btp`, supaya salah ketik tidak membuat web mogok.
+ * Isi brand.json merek `id` (merek aktif ditentukan fms-be, lihat `apps/web/src/lib/server/brand.ts`). Kosong,
+ * nama tidak sah, atau folder tidak ada jatuh ke `btp`, supaya web tidak mogok.
  */
-export function activeBrandId(): string {
-  const candidates = [process.env.FMS_BRAND?.trim(), loadSiteConfig().brand.profile?.trim()]
-  for (const id of candidates) {
-    if (id && BRAND_ID_RE.test(id) && existsSync(resolveRepoPath(`${brandDir(id)}/brand.json`))) return id
-  }
-  return DEFAULT_BRAND
+export function loadBrand(id?: string): Brand {
+  const known = id && BRAND_ID_RE.test(id) && existsSync(resolveRepoPath(`${brandDir(id)}/brand.json`))
+  return readValidated(`${brandDir(known ? id : DEFAULT_BRAND)}/brand.json`, brandSchema)
 }
 
-export function loadBrand(id: string = activeBrandId()): Brand {
-  return readValidated(`${brandDir(id)}/brand.json`, brandSchema)
-}
-
-/** Path file merek `name` kalau disebut di brand.json merek aktif, selain itu null (daftar file tetap). */
-export function brandFilePath(name: string, brand: Brand = loadBrand()): string | null {
+/** Path file merek `name` kalau disebut di brand.json `brand`, selain itu null (daftar file tetap). */
+export function brandFilePath(name: string, brand: Brand): string | null {
   const files = new Set(
     [brand.mark, brand.logo, brand.full]
       .flatMap((l) => [l.on_dark, l.on_light])
