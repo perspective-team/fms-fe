@@ -31,7 +31,7 @@ describe('etaParts', () => {
   })
 })
 
-describe('zona tampilan WIB', () => {
+describe('zona site WIB', () => {
   afterEach(() => setSiteTimeZone(SITE_TZ))
 
   it('jam input dan tampilan ikut WIB (12.00 WIB sekarang)', () => {

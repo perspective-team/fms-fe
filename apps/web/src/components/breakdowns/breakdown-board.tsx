@@ -753,7 +753,7 @@ function etaText(eta: string, now: number): string {
 
 const ETA_QUICK_MIN = [30, 60, 120, 240]
 
-/** Isi / ubah estimasi unit ready: jam (zona tampilan, jam yang sudah lewat = besok) atau durasi dari sekarang. */
+/** Isi / ubah estimasi unit ready: jam (zona site, jam yang sudah lewat = besok) atau durasi dari sekarang. */
 function EtaDialog({
   b,
   busy,

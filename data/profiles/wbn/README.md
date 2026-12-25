@@ -1,5 +1,8 @@
 # Profil site WBN (nikel, data asli klien)
 
+Semua script dan perintah di bawah (`tools/wbn/`, `tools/master/`, `make wbn-data`, `make sim-check`) cuma ada di
+repo lama `perspective-fms`, jalankan di sana. Folder ini salinan hasilnya.
+
 Semua file di folder ini dibuat oleh `tools/wbn/build_wbn.py` dari Excel klien di `data/source/wbn/`
 (Excel tidak di-commit), lalu `tools/wbn/build_wbn_site.py` membuat peta `site/` dan melengkapi
 `units.json` (node awal), `fleets.json` (titik, geofence, rute, kalibrasi), `demo-scenarios.json`, dan
@@ -34,12 +37,13 @@ Id unit ditulis seperti di Excel, dirapikan: huruf besar, satu spasi (`ADT 108`,
 
 ## Peta `site/`
 
-Geometri peta fiktif batubara dipakai ulang (basemap tetap file bka di `/map/`). Nama diganti: Pit Utara = area
+Geometri peta fiktif batubara dipakai ulang (profil ini tidak punya basemap sendiri, jadi fms-be
+menyajikan basemap bka). Browser membaca file site dari fms-be (`GET /api/map/site/<file>`). Nama diganti: Pit Utara = area
 BLB (pit BLB12 barat, BLB10 tengah, ujung timur BLB09 utara dan BLB05 selatan), Pit Selatan = area TOFU (TF5 barat, TF9 timur),
 Disposal Timur = Disposal BLB, Disposal Barat = Disposal TOFU, ROM = stockpile ore (TOS). Simpul dan ruas bka
 tetap ada (id dipakai simulator), ditambah jalan lantai pit (`PF*`, `PS*`), akses front per loader (`LP_<loader>`),
 dan akses dump (`DZ*`). `site-layout.geojson` berisi 6 polygon pit asli (`PIT-<pit>`) untuk deteksi pit di
-dispatch; peta di browser masih memakai layout bka di `apps/web/public/map/`.
+dispatch; peta di browser memakai layout profil aktif dari fms-be (`GET /api/map/layout`).
 
 `site/name-map.json` dipakai impor histori (Fase 5) untuk memetakan setiap baris produksi ke peta:
 

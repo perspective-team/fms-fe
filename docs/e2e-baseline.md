@@ -26,3 +26,5 @@ Dilewati di kedua run: kasus grup developer `access.spec.ts` dan `activity.spec.
 
 `fleet-setting.spec.ts` lulus di app lama tapi gagal di fms-be ("Halaman gagal dimuat"), karena parity fms-be masih
 dikunci ke app lama `09a6923`. Catch-up fms-be ke `1b7ae31` sedang dikerjakan.
+
+Update 25 Des 2026: fms-be sudah disusulkan ke `2258cc9e` di branch lokal (belum di-push), e2e belum diulang.

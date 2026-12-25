@@ -1,5 +1,8 @@
 # Profil site MBMA (hauling saprolite)
 
+Script build `tools/mbma/build_mbma.py` cuma ada di repo lama `perspective-fms`, jalankan di sana. Folder ini
+salinan hasilnya.
+
 Profil ketiga setelah `bka` (fiktif) dan `wbn`. Dibuat `tools/mbma/build_mbma.py` dari Excel klien
 `Daily_Report_STM_Site_MBMA_Update_20_Desember_2026_Rev00.xlsx` (taruh di `data/source/mbma/`, di-gitignore).
 
@@ -35,4 +38,4 @@ Butuh `numpy scipy shapely contourpy networkx pillow openpyxl`. Hasil build terc
 - Basemap `basemap-{dark,light}[@2x].webp` gaya sama dengan peta bka (hillshade + kanopi), tapi medan dan blok
   bangunan IMIP dikarang. Untuk gambar asli: upload GeoTIFF/KMZ di Pengaturan > Peta dasar.
 - Jalan, geofence, dan rute bisa diperbaiki di Site Editor setelah database fms-be berisi site ini
-  (`make seed PROFILE=mbma` di fms-be, semua data lama di database itu hilang). Script build ada di repo lama.
+  (`make seed PROFILE=mbma` di fms-be, semua data lama di database itu hilang).

@@ -4,7 +4,7 @@ import { fmtDateShort, fmtTime, plusDays, siteDate, siteTimeZone, startOfSiteDay
 const DAY_MS = 86_400_000
 
 /**
- * Jam "14:30" / "14.30" (zona tampilan, sama dengan label input) jadi waktu berikutnya yang lewat dari `now`:
+ * Jam "14:30" / "14.30" (zona site, sama dengan label input) jadi waktu berikutnya yang lewat dari `now`:
  * jam yang sudah lewat hari ini berarti besok. Null kalau format salah. WIB/WITA/WIT tanpa jam musim panas,
  * jadi awal hari + jam aman.
  */

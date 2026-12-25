@@ -193,12 +193,12 @@ function toDate(d: Date | string | number): Date {
   return d instanceof Date ? d : new Date(d)
 }
 
-/** Jam di zona tampilan: `10.42` */
+/** Jam di zona site: `10.42` */
 export function fmtTime(d: Date | string | number): string {
   return df('time').format(toDate(d))
 }
 
-/** Jam zona tampilan dengan detik: `10.42.07` */
+/** Jam zona site dengan detik: `10.42.07` */
 export function fmtTimeSec(d: Date | string | number): string {
   return df('timeSec').format(toDate(d))
 }
@@ -213,7 +213,7 @@ export function fmtDateShort(d: Date | string | number): string {
   return df('dateShort').format(toDate(d))
 }
 
-/** Nama hari (zona tampilan): `Minggu` / `Sunday` */
+/** Nama hari (zona site): `Minggu` / `Sunday` */
 export function fmtWeekday(d: Date | string | number): string {
   return df('weekday').format(toDate(d))
 }

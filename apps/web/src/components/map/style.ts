@@ -2,7 +2,7 @@
 
 /**
  * Style MapLibre untuk peta site (docs/06-design-system.md bagian 6), urutan layer bawah ke atas.
- * Semua warna dari token tema. Data peta lokal (/map/*), tanpa tile provider.
+ * Semua warna dari token tema. Data peta dari fms-be (/api/map/*), font dari /map/glyphs, tanpa tile provider luar.
  */
 import type { ActiveBasemap, SiteMapData } from '@fms/shared'
 import type { FeatureCollection } from 'geojson'

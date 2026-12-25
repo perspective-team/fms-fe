@@ -3,7 +3,7 @@
 Front end Perspective FMS: Control Room (web, laptop/TV) dan Tablet Operator (`/tablet`), Next.js.
 Semua data datang dari backend Go [`fms-be`](https://github.com/perspective-team/fms-be).
 
-Status: 6A (fondasi) dan 6C (lepas dari server: tanpa route API, tanpa akses DB) selesai; 6D (login + data live terhadap fms-be) selesai; 6B: baseline e2e selesai (2 run), screenshot belum. Rencana lengkap: [`docs/superpowers/plans/2026-12-11-phase-6-fms-fe.md`](docs/superpowers/plans/2026-12-11-phase-6-fms-fe.md).
+Status: 6A (fondasi) dan 6C (lepas dari server: tanpa route API, tanpa akses DB) selesai; 6D (login + data live terhadap fms-be) selesai; 6B: baseline e2e selesai (2 run), screenshot belum. Front end sudah disusulkan ke `perspective-fms` `2258cc9e` (25 Des), e2e terhadap fms-be belum diulang sesudah itu. Rencana lengkap: [`docs/superpowers/plans/2026-12-11-phase-6-fms-fe.md`](docs/superpowers/plans/2026-12-11-phase-6-fms-fe.md).
 
 ## Jalankan di laptop
 
@@ -17,7 +17,11 @@ pnpm dev
 
 Buka `http://localhost:3300`.
 
-Isi `.env`: `WEB_PORT` (bawaan 3300), `FMS_API_URL` (alamat fms-be; dibaca saat server jalan, jadi satu image bisa
+Port lain: `WEB_PORT=3301 pnpm dev` (`WEB_PORT` di `.env` tidak terbaca).
+
+Pindah site dilakukan di server fms-be lewat `DATABASE_URL` + `FMS_SITE` (satu database per site), bukan di sini.
+
+Isi `.env`: `FMS_API_URL` (alamat fms-be; dibaca saat server jalan, jadi satu image bisa
 diarahkan ke server mana pun), `DEMO_PANEL_ENABLED`. Merek (nama dan logo) ikut `FMS_BRAND` di fms-be, tidak diisi
 di sini (`data/brands/README.md`). Browser memanggil `/api/*` di alamat fms-fe sendiri, lalu
 `apps/web/src/proxy.ts` meneruskannya ke fms-be, supaya cookie login tetap jalan. Stream live (`/api/stream`,
@@ -43,7 +47,7 @@ saat build). Versi di menu profil diisi saat build: `--build-arg APP_VERSION=<co
 | `pnpm e2e`                              | Tes Playwright, app harus sudah jalan                   |
 | `make e2e-stack`                        | Simulator lama ke fms-be lalu `pnpm dev` (untuk e2e)    |
 | `make e2e-stack-down`                   | Hapus container simulator e2e (`fms-fe-e2e-sim`)        |
-| `pnpm gen:api`                          | Buat ulang tipe API dari `docs/api/openapi.json` fms-be |
+| `pnpm gen:api`                          | Buat ulang tipe API dari `../fms-be/docs/api/openapi.json` (path lain: `FMS_BE_OPENAPI=<path> pnpm gen:api`) |
 | `docker build -f apps/web/Dockerfile .` | Image produksi                                          |
 
 ### Tes e2e terhadap fms-be
