@@ -35,6 +35,8 @@ test.describe('operator', () => {
 
     await page.goto('/operators')
     await expect(page.getByRole('heading', { name: 'Operator', level: 1 })).toBeVisible()
+    // layar menampilkan 50 kartu dulu, sisanya lewat "Tampilkan semua"
+    await page.getByRole('button', { name: `Tampilkan semua (${rows.length})` }).click()
     await expect(page.getByRole('list', { name: 'Daftar operator' }).getByRole('listitem')).toHaveCount(
       rows.length,
     )
