@@ -6,13 +6,13 @@
 
 **Architecture:** Copy `perspective-fms/apps/web` plus `packages/domain` and `packages/shared` into a pnpm workspace, prove it builds unchanged, record an e2e and screenshot baseline against the old app, then cut the server side: delete `app/api`, `src/server` and `packages/db`, send browser `/api/*` (including SSE) to `fms-be` through a same-origin proxy, and let server components call `fms-be` with the user's cookie. The existing Playwright suite, run against `fms-be`, must match the baseline. Only then is each page refactored to `features/<domain>/{api.ts,hooks/use-*.ts,components/*.tsx}`.
 
-**Tech Stack:** Node 24, pnpm workspaces, Next.js 16.4 App Router, React 19.3, TanStack Query 5, Zustand 5, Tailwind v4, MapLibre 5, ECharts 6, Zod 4, Biome, Vitest + Testing Library, Playwright, `openapi-typescript` + `openapi-fetch` (new, approved by Abel 11 Dec).
+**Tech Stack:** Node 24, pnpm workspaces, Next.js 16.4 App Router, React 19.3, TanStack Query 5, Zustand 5, Tailwind v4, MapLibre 5, ECharts 6, Zod 4, Biome, Vitest + Testing Library, Playwright, `openapi-typescript` (types only, run through `pnpm dlx` with TypeScript 5 because it does not support TypeScript 7; `openapi-fetch` dropped, the existing `api()` helper stays; 11 Dec).
 
 **Spec:** `../fms-be/docs/DESIGN.md` (section 10, Phase 6 row; "No mixed backends"), `../fms-be/docs/PLAN.md`, `../perspective-fms/CLAUDE.md` (UI rules), chat decisions of 11 Dec (6A to 6F, hooks split, copy not rewrite).
 
 ## Global Constraints
 
-- Sources: web app from `perspective-fms` `main` (`1b7ae31`); API contract from `fms-be/docs/api/openapi.json` (168 handlers).
+- Sources: web app from `perspective-fms` `main` (`1b7ae31`, front end caught up to `2258cc9e` on 25 Dec); API contract from `fms-be/docs/api/openapi.json` (172 old handlers at `2258cc9e` plus the new `GET /api/ui/context`; 168 when this plan was written).
 - Same look and behaviour as the old app: no UI change in 6A to 6E. Refactor only in 6F.
 - No mixed backends: `fms-fe` never talks to the old Next backend or to Postgres/Redis at runtime. Only `fms-be`.
 - fms-be dev ports: api `127.0.0.1:4000`, Postgres `127.0.0.1:5442`, Redis `127.0.0.1:6390`. Old demo: web 3200, Postgres 5433, Redis 6380. Do not stop or restart the old demo stack.
@@ -25,8 +25,8 @@
 ## Review Focus
 
 1. Session expired while a page is open: every `/api` 401 must send the user to `/login` (control room) or the tablet login, never leave a blank or half-filled screen. Test in Task 8.
-2. SSE through the proxy: events must arrive unbuffered and reconnect after `fms-be` restarts (old behaviour `retry: 3000`). Test in Task 8 (`curl -N` sees `: ping` within 20 s; e2e live map moves).
-3. `fms-be` down or slow at page load: server components must render the error page, not hang. `serverApi()` gets a 10 s timeout. Test in Task 6.
+2. SSE through the proxy: events must arrive unbuffered and reconnect after `fms-be` restarts (old behaviour `retry: 3000`). Test in Task 8 (`curl -N` sees `: ping` within 20 s, fms-be sends one every 15 s; e2e live map moves).
+3. `fms-be` down or slow at page load: server components must render the error page, not hang. `serverGet()` (`lib/server/fms-api.ts`) gets a 10 s timeout. Test: `lib/server/ui-context.test.ts`.
 4. Excel and file downloads (reports, attendance export) and multipart uploads (basemap, DXF, fleet import, operator photo) through the proxy: headers `content-disposition` and body size limits preserved. Covered by e2e `reports`, `site-map-import`; add an assert on the download file name in Task 10 if missing.
 5. Tablet on another device over LAN: `fms-fe` must reach `fms-be` by `FMS_API_URL`, not `localhost` baked at build time. Test in Task 7 (env read at runtime, not inlined).
 
@@ -56,7 +56,7 @@
 - Modify: `apps/web/next.config.ts` (add `output: 'standalone'` if absent)
 
 - [ ] `ci.yml`: on PR and push to `main`, Node 24, pnpm cache, `pnpm check`, `pnpm build`, `docker build`.
-- [ ] Dockerfile: multi-stage, standalone output, non-root user, `HEALTHCHECK` on `/login`, port 3000.
+- [ ] Dockerfile: multi-stage, standalone output, non-root user, `HEALTHCHECK` on `:3200/login`, port 3200 (`PORT=3200`, `EXPOSE 3200`).
 - [ ] Run `docker build -f apps/web/Dockerfile .` Expected: image builds.
 - [ ] Commit, push branch, open PR. **Gate 6A:** CI green on the PR.
 
@@ -70,60 +70,59 @@
 **Interfaces:**
 - Produces: `e2e/visual/pages.spec.ts` that, for each route in `lib/nav.ts` plus `/tablet` and `/units/<first unit id>`, waits for network idle, masks the map canvas and clocks, and saves `<route>.png` to `SCREENS_DIR`.
 
-- [ ] Run the existing suite against the old demo, twice: `BASE_URL=http://localhost:3200 pnpm e2e`. Record per spec: pass, fail, flaky (differs between runs).
+- [x] Run the existing suite against the old demo, twice: `E2E_DATABASE_URL=postgres://fms:fms_dev_pw@127.0.0.1:5433/fms?sslmode=disable BASE_URL=http://localhost:3200 pnpm e2e` (cleanup in `e2e/db.ts` defaults to the fms-be database, so the old one must be named). Record per spec: pass, fail, flaky (differs between runs).
 - [ ] Run `SCREENS_DIR=baseline/screens BASE_URL=http://localhost:3200 pnpm exec playwright test e2e/visual`.
-- [ ] Write `docs/e2e-baseline.md`: table spec, run 1, run 2, verdict. **Gate 6B:** table complete; flaky specs named.
+- [x] Write [`docs/e2e-baseline.md`](../../e2e-baseline.md) (run 1 and run 2 done, 12 Dec): table spec, run 1, run 2, verdict. **Gate 6B:** table complete; flaky specs named.
 - [ ] Commit `test: e2e and screenshot baseline from perspective-fms`.
 
 ## Phase 6C: Cut the server side
 
-### Task 4: Typed API client
+### Task 4: API types (done 11 Dec, as built)
 
 **Files:**
-- Create: `apps/web/src/lib/api/schema.d.ts` (generated), `apps/web/src/lib/api/client.ts`, `apps/web/src/lib/api/client.test.ts`, `scripts/gen-api.mjs`
-- Modify: root `package.json` (`gen:api`, `gen:api:check`)
+- Create: `apps/web/src/lib/api-schema.d.ts` (generated by `pnpm gen:api` from `FMS_BE_OPENAPI`, default `../fms-be/docs/api/openapi.json`), `apps/web/src/lib/api-types.ts`
+- Modify: root `package.json` (`gen:api`)
 
 **Interfaces:**
-- Produces: `api` = `createClient<paths>({ baseUrl: '' })` from `openapi-fetch`; `unwrap<T>(r: { data?: { data: T }; error?: ApiError; response: Response }): T` that throws `ApiError { status: number; code: string; message: string }`; on status 401 it calls `onUnauthorized()` (redirect to `/login`, or `/tablet` under `/tablet`).
+- Produces: `ApiGet<P>` / `ApiPost<P>` (the `data` of a 200 answer). Response types the UI imported from server modules (unit tabs, history, summary, assign, basemaps, overlays, corrective actions, DXF preview) are copied from the old backend for now: the generated schema is looser (plain `string`, nullable arrays, some `unknown`). Moving them to `ApiGet` is part of 6F. The browser keeps the existing `api()` helper in `lib/api.ts` (no `openapi-fetch`); 401 handling is Task 8.
 
-- [ ] Test: `unwrap` returns `data.data` on 200; throws `ApiError` with `code: 'NOT_FOUND'`, `status: 404` and the server message on `{ error: { code, message } }`; calls `onUnauthorized` once on 401.
-- [ ] Run `pnpm test client` and see it fail, implement, see it pass.
-- [ ] `gen-api.mjs` reads `FMS_BE_OPENAPI` (default `../fms-be/docs/api/openapi.json`) and writes `schema.d.ts`; `gen:api:check` fails when the file would change.
-- [ ] Commit `feat(api): typed client from fms-be openapi`.
+- [x] `pnpm gen:api` writes the schema; typecheck green with `lib/api-types.ts`.
 
-### Task 5: Server-side fetch for server components
+### Task 5: Server-side fetch for server components (done 11 Dec, as built)
 
 **Files:**
-- Create: `apps/web/src/lib/api/server.ts`, `apps/web/src/lib/env.ts`, `apps/web/src/lib/i18n/server.ts`
+- Create: `apps/web/src/lib/server/fms-api.ts`, `apps/web/src/lib/server/env.ts`, `apps/web/src/lib/server/ui-context.ts`, `apps/web/src/lib/server/ui-context.test.ts`; move `src/server/i18n.ts` to `apps/web/src/lib/server/i18n.ts`
+- fms-be: `GET /api/ui/context` (PR #35): profile, site zone, active brand id, shift schedule, and the session (user, menu keys, home) of the request
 
 **Interfaces:**
-- Produces: `serverApi()` returning an `openapi-fetch` client with `baseUrl = env().FMS_API_URL`, forwarding the incoming `cookie` and `accept-language` headers from `next/headers`, `AbortSignal.timeout(10_000)`; `env()` with `FMS_API_URL` (required), `DEMO_PANEL_ENABLED` (boolean); `pageTitle()` and server `tr()` moved from `@/server/i18n` unchanged in behaviour (language from `fms_lang` cookie).
+- Produces: `serverGet<T>(path)` (fetch on `env().FMS_API_URL`, forwards `cookie` and `accept-language`, `AbortSignal.timeout(10_000)`, throws on non-2xx); `env()` with `FMS_API_URL` (required), `DEMO_PANEL_ENABLED`; `uiContext()` (once per request, also sets profile, zones and schedule in the format helpers), `currentKeys()`, `accessMapOf(session)`.
 
-- [ ] Test: `env()` throws a clear message when `FMS_API_URL` is missing; `pageTitle('Alert Center')` returns the English title when cookie `fms_lang=en`.
-- [ ] Implement, `pnpm test`, commit `feat(api): server fetch with cookie forwarding`.
+- [x] Tests: `accessMapOf` grants only the role's keys; `serverGet` forwards headers and throws on HTTP 500.
 
 ### Task 6: Replace every server import in pages and components
 
 **Files (each `@/server/*` import outside `app/api` and `src/server`, 17 import sites on 11 Dec):**
-- Modify: `app/(app)/layout.tsx` (session, access, shift schedule, display time zone, site now, env), `app/(app)/units/[id]/page.tsx` (units service, repository, controller, history, unit tabs), `app/layout.tsx`, `app/page.tsx`, `app/tablet/page.tsx`, `app/not-found.tsx`, every `app/(app)/**/page.tsx` using `pageTitle`, `proxy.ts`, components importing types from `*.service.ts` (dispatch, corrective-actions, overlay, basemap, dxf-import)
+- Modify: `app/(app)/layout.tsx` (reads `uiContext()`, one call to `GET /api/ui/context`, for session, access, shift schedule and site time zone; plus env), `app/(app)/units/[id]/page.tsx` (units service, repository, controller, history, unit tabs), `app/layout.tsx`, `app/page.tsx`, `app/tablet/page.tsx`, `app/not-found.tsx`, every `app/(app)/**/page.tsx` using `pageTitle`, `proxy.ts`, components importing types from `*.service.ts` (dispatch, corrective-actions, overlay, basemap, dxf-import)
 
 **Mapping (decided):**
 
-| Old import | New source |
-| --- | --- |
-| `currentUser()` | `GET /api/auth/me` via `serverApi()`; 401 → `redirect('/login')` |
-| `getRoleAccess()` | `GET /api/access` |
-| `syncShiftSchedule()` + `siteNow()` | `GET /api/site/shift-schedule` |
-| `syncDisplayTimeZone()` | `GET /api/settings` (display time zone field) |
-| `loadSiteConfig().site.name` | `GET /api/settings/site-profile` |
-| units service/repository/history/unit-tabs | `GET /api/units/{id}` and its tab endpoints (`/history`, `/fuel`, `/maintenance`, `/performance`, `/safety`, `/track`); not found → `notFound()` |
-| types from `*.service.ts` | `components['schemas'][...]` from `schema.d.ts`, or the existing type in `@fms/shared` |
-| `@/server/i18n` | `@/lib/i18n/server` |
-| `@/server/env` | `@/lib/env` |
+| Old import                                 | New source                                                                                                                                                                                                           |
+| ------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `currentUser()`                            | `uiContext()` (`GET /api/ui/context`, fms-be PR #35): `session` null → `redirect('/login')`                                                                                                                          |
+| `getRoleAccess()`                          | `uiContext().session.access` + `accessMapOf()` (`/api/access` needs the `access` key, so not usable for every role)                                                                                                  |
+| `syncShiftSchedule()` + `siteNow()`        | `uiContext().shiftSchedule` (already trimmed by fms-be)                                                                                                                                                              |
+| `syncDisplayTimeZone()`                    | removed on 25 Dec with the old app's display zone choice: every time uses `uiContext().siteTimeZone`                                                                                                                 |
+| `brandLite()`, `brandIcons()`              | `lib/server/brand.ts` (25 Dec): `data/brands/<id>/brand.json` through `loadBrand()`, brand id from `uiContext().brand`; image files from fms-be `GET /api/brand/<file>`                                              |
+| static `/map/*` site files                 | fms-be `GET /api/map/site/<file>` (25 Dec); `sync-assets.mjs` still copies all of `data/site` except `preview.jpg` to `public/map`, but the web only reads the glyphs from there                                     |
+| `loadSiteConfig().site.name`               | unchanged: `loadSiteConfig()` reads `data/master` of the profile set by `uiContext()` (`/api/settings/site-profile` is developer only)                                                                               |
+| units service/repository/history/unit-tabs | `serverGet("/api/units")` for the active check (only active units are listed); tabs keep their client endpoints (`/history`, `/fuel`, `/maintenance`, `/performance`, `/safety`, `/track`); not found → `notFound()` |
+| types from `*.service.ts`                  | `lib/api-types.ts`, or the existing type in `@fms/shared` (P2H types in `components/tablet/types.ts`)                                                                                                                |
+| `@/server/i18n`                            | `@/lib/server/i18n`                                                                                                                                                                                                  |
+| `@/server/env`                             | `@/lib/server/env`                                                                                                                                                                                                   |
 
-- [ ] Layout fetches in parallel (`Promise.all`). `fms-be` unreachable → throw so `app/error.tsx` renders (Review Focus 3). Add a test for the layout data loader (`loadShellData()` in `app/(app)/shell-data.ts`): 401 → redirect, 500 → throws.
-- [ ] Run `pnpm typecheck`. Expected: no errors with `src/server` still present.
-- [ ] Commit `refactor(web): pages read data from fms-be`.
+- [x] Layout reads `uiContext()` (one call to `GET /api/ui/context`); no session → `redirect('/login')`, fms-be down or non-2xx → throws so `app/error.tsx` renders (Review Focus 3). Test: `lib/server/ui-context.test.ts` (HTTP 500 throws).
+- [x] Run `pnpm typecheck`. Expected: no errors.
+- [x] Commit (as built, together with Task 7 in `81ccea7` `feat(web): read all data from fms-be, remove api routes and server modules`).
 
 ### Task 7: Delete the server side, proxy `/api`
 
@@ -131,9 +130,9 @@
 - Delete: `apps/web/src/app/api/**`, `apps/web/src/server/**`, `packages/db/**`
 - Modify: `apps/web/package.json` (drop `@fms/db`, `ioredis`, `iron-session`, `bcryptjs`, `pino`, `exceljs`, `dxf-parser`, `server-only` where no longer imported), `apps/web/next.config.ts`, `packages/shared` (drop `redis.ts`, `runtime.ts` if only the server used them)
 
-- [ ] `next.config.ts`: `rewrites()` sends `/api/:path*` to `${process.env.FMS_API_URL}/api/:path*`; `compress: false` so SSE is not buffered. Env read at server start, not inlined (Review Focus 5).
-- [ ] Run `pnpm check && pnpm build`. Grep `@/server`, `@fms/db`, `postgres`, `ioredis` in `apps/web/src`: zero hits. **Gate 6C:** both true.
-- [ ] Commit `feat(web): remove api routes and server modules, proxy /api to fms-be`.
+- [x] `proxy.ts` rewrites `/api/*` to `FMS_API_URL` per request (not `rewrites()` in `next.config.ts`, which is frozen at build time; Review Focus 5); `next.config.ts` sets `compress: false` so SSE is not buffered.
+- [x] Run `pnpm check && pnpm build`. Grep `@/server`, `@fms/db`, `postgres`, `ioredis` in `apps/web/src`: zero hits. **Gate 6C:** both true. (`packages/shared` `redis.ts`, `runtime.ts` and `ioredis` removed 20 Dec.)
+- [x] Commit (as built: `81ccea7`, proxy and auth gate in `b007b0d`).
 
 ## Phase 6D: Login and live data
 
@@ -142,11 +141,11 @@
 **Files:**
 - Modify: `apps/web/src/proxy.ts`, `apps/web/src/lib/live/connector.tsx` (or wherever `EventSource` is opened), the tablet stream hook
 
-- [ ] `proxy.ts`: without `fms_session` cookie on control room routes → `/login`; without `fms_tablet` on tablet routes → tablet login. Cookie presence only; validity is checked by `/api/auth/me` in the layout.
-- [ ] Every `EventSource` error after a 401 response triggers `onUnauthorized()` (Review Focus 1).
-- [ ] Verify SSE: `curl -N -b fms_session=<token> localhost:3000/api/stream` shows the snapshot event at once and `: ping` within 20 s. If the Next rewrite buffers, replace it for `/api/stream` and `/api/tablet/stream` with a streaming pass-through in `proxy.ts` and document why.
-- [ ] Production note in `README.md`: in deploy, a reverse proxy (Caddy) sends `/api/*` straight to `fms-be` and `/` to `fms-fe`, same origin; the Next rewrite is the dev and fallback path.
-- [ ] **Gate 6D:** login works, live map moves, tablet receives its stream, session expiry sends to login.
+- [x] `proxy.ts`: without `fms_session` cookie on control room routes → `/login`; without `fms_tablet` on tablet routes → tablet login. Cookie presence only; validity is checked with `GET /api/ui/context` (in `proxy.ts` for pages, and in the layout). As built: `/tablet` is one page that shows its own login screen on 401 (unchanged from the old app), so `proxy.ts` leaves it public.
+- [x] Every `EventSource` error after a 401 response triggers `onUnauthorized()` (Review Focus 1). As built: `lib/live/connector.tsx` and the tablet stream already did this. fms-be checks the control room session only when the stream opens (12 Dec: an open stream stayed up 100 s after logout), so `api()` now sends any control room 401 to `/login?next=` (`loginRedirect`, unit test + e2e `smoke.spec.ts` "sesi dicabut").
+- [x] Verify SSE: `curl -N` through `:3300/api/stream` gets `retry: 3000` and the snapshot after 0.02 s, `: ping` within 20 s (fms-be sends one every 15 s), `kpi` within 25 s. The rewrite does not buffer; no pass-through needed.
+- [x] Production note in `README.md`: in deploy, a reverse proxy (Caddy) sends `/api/*` straight to `fms-be` and `/` to `fms-fe`, same origin; the Next rewrite is the dev and fallback path.
+- [x] **Gate 6D (12 Dec):** `smoke.spec.ts` 9/9 against fms-be + old simulator from source (live map moves), `tablet-guidance` + `shift-end` 5/5 (tablet stream), revoked session goes to login.
 - [ ] Commit `feat(web): auth gate and live stream via fms-be`.
 
 ### Task 9: e2e stack against fms-be
@@ -154,9 +153,9 @@
 **Files:**
 - Modify: `Makefile`, `e2e/db.ts`, `playwright.config.ts`, root `package.json` (devDependency `postgres` for e2e cleanup only)
 
-- [ ] `make e2e-stack`: needs `make dev` running in `../fms-be`; starts the old simulator image (`ghcr.io/perspective-team/perspective-fms-simulator`) with `DATABASE_URL` and `REDIS_URL` pointing at fms-be Postgres 5442 and Redis 6390, Demo Panel on; starts `pnpm dev` with `FMS_API_URL=http://127.0.0.1:4000`.
-- [ ] `e2e/db.ts`: same cleanup SQL, own `postgres` client from `E2E_DATABASE_URL` (fms-be database). Refuses hosts other than `127.0.0.1`/`localhost`.
-- [ ] Run `pnpm e2e e2e/smoke.spec.ts`. Expected: pass.
+- [x] `make e2e-stack`: needs `make dev` running in `../fms-be`; starts the old simulator image (`ghcr.io/perspective-team/perspective-fms-simulator`) with `DATABASE_URL` and `REDIS_URL` pointing at fms-be Postgres 5442 and Redis 6390, Demo Panel on; starts `pnpm dev` with `FMS_API_URL=http://127.0.0.1:4000`.
+- [x] `e2e/db.ts`: same cleanup SQL, own `postgres` client from `E2E_DATABASE_URL` (fms-be database). Refuses hosts other than `127.0.0.1`/`localhost`.
+- [x] Run `pnpm e2e e2e/smoke.spec.ts`. Expected: pass. (12 Dec: 9/9, simulator from source because the GHCR simulator image is not on the laptop. `fleet-setting.spec.ts` fails: fms-be parity is pinned to old `09a6923`, 10 backend commits behind `1b7ae31`, e.g. `/api/fleets/setting` still sends `loaders` instead of `fronts`.)
 - [ ] Commit `test(e2e): run suite against fms-be`.
 
 ## Phase 6E: Compare with the baseline
@@ -178,7 +177,7 @@
 
 **Files:**
 - Create: `apps/web/src/features/README.md` (the pattern), `apps/web/src/test/render-hook.tsx` (QueryClient wrapper for hook tests)
-- Modify: `biome.json` (override for `apps/web/src/components/**` and `apps/web/src/app/**`: `noRestrictedImports` for `@tanstack/react-query`, `@/lib/api/client`), root `package.json` (`@testing-library/react`, `jsdom`)
+- Modify: `biome.json` (override for `apps/web/src/components/**` and `apps/web/src/app/**`: `noRestrictedImports` for `@tanstack/react-query`, `@/lib/api`), root `package.json` (`@testing-library/react`, `jsdom`)
 
 **Pattern (decided):**
 

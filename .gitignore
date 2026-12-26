@@ -1,0 +1,46 @@
+# deps & build
+node_modules/
+.next/
+dist/
+build/
+out/
+.turbo/
+*.tsbuildinfo
+coverage/
+
+# env & local
+.env
+.env.*
+!.env.example
+.DS_Store
+
+# output demo
+output/
+test-results/
+playwright-report/
+
+# python
+__pycache__/
+*.pyc
+.venv/
+.remember/
+
+# aset hasil salinan (scripts/sync-assets.mjs)
+apps/web/public/map/
+apps/web/public/brand/
+apps/web/next-env.d.ts
+
+# skrip debug lokal
+.tmp/
+.playwright-mcp/
+
+# hasil tes vitest lokal
+.vitest/
+
+.superpowers/
+
+# Peta dasar upload (make dev): file besar hasil upload dan konversi
+data/local/
+
+# Raw client Excel (WBN). Cleaned JSON in data/profiles/ is committed instead.
+data/source/

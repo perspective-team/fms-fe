@@ -1,0 +1,173 @@
+{
+  "models": [
+    {
+      "id": "ADT",
+      "cls": "adt",
+      "brand": "Generik",
+      "model": "Articulated Dump Truck 45T",
+      "icon": "dump_truck_mid",
+      "type_unit": "ADT",
+      "tank_l": 550,
+      "fuel": {
+        "working_lph": 24.2,
+        "idle_lph": 4.8,
+        "max_lph": 36.4,
+        "return_ratio": 0.5
+      },
+      "fuel_basis": "liter Fuel / WH HM 29 Okt - 2026-11-25, 61 unit",
+      "rated_payload_t": 35.0,
+      "payload": {
+        "WASTE": 35.0,
+        "TOPSOIL": 35.0,
+        "QUARRY": 35.0,
+        "LIM": 35.0,
+        "SAP": 35.0,
+        "LAM": 35.0
+      },
+      "payload_unit": {
+        "WASTE": "TON",
+        "TOPSOIL": "TON",
+        "QUARRY": "TON",
+        "LIM": "TON",
+        "SAP": "TON",
+        "LAM": "TON"
+      },
+      "payload_source": "nominal",
+      "speed": {
+        "loaded_flat": 30,
+        "loaded_up8": 12,
+        "empty_flat": 40,
+        "empty_up8": 20,
+        "down_loaded_max": 25,
+        "down_empty_max": 35
+      },
+      "dump_s": 45
+    },
+    {
+      "id": "EXC",
+      "cls": "excavator",
+      "brand": "Generik",
+      "model": "Excavator (ukuran tidak tercatat)",
+      "icon": "excavator",
+      "type_unit": "EXC",
+      "tank_l": 600,
+      "fuel": {
+        "working_lph": 25.8,
+        "idle_lph": 5.2,
+        "max_lph": 38.6,
+        "return_ratio": 0.5
+      },
+      "fuel_basis": "liter Fuel / WH HM 29 Okt - 2026-11-25, 3 unit",
+      "bucket_m3": 1.6,
+      "cycle_s": 20,
+      "passes": {
+        "ADT": 13
+      }
+    },
+    {
+      "id": "EXC-20T",
+      "cls": "excavator",
+      "brand": "Generik",
+      "model": "Excavator 20T",
+      "icon": "excavator",
+      "type_unit": "EXC 20T",
+      "tank_l": 350,
+      "fuel": {
+        "working_lph": 16.0,
+        "idle_lph": 3.2,
+        "max_lph": 24.0,
+        "return_ratio": 0.5
+      },
+      "fuel_basis": "liter Fuel / WH HM 29 Okt - 2026-11-25, 15 unit",
+      "bucket_m3": 1.0,
+      "cycle_s": 18,
+      "passes": {
+        "ADT": 20
+      }
+    },
+    {
+      "id": "EXC-30T",
+      "cls": "excavator",
+      "brand": "Generik",
+      "model": "Excavator 30T",
+      "icon": "excavator",
+      "type_unit": "EXC 30T",
+      "tank_l": 650,
+      "fuel": {
+        "working_lph": 28.3,
+        "idle_lph": 5.7,
+        "max_lph": 42.5,
+        "return_ratio": 0.5
+      },
+      "fuel_basis": "liter Fuel / WH HM 29 Okt - 2026-11-25, 22 unit",
+      "bucket_m3": 1.6,
+      "cycle_s": 20,
+      "passes": {
+        "ADT": 13
+      }
+    },
+    {
+      "id": "EXC-30T-RB",
+      "cls": "excavator",
+      "brand": "Generik",
+      "model": "Excavator Breaker 30T",
+      "icon": "excavator",
+      "type_unit": "EXC 30T RB",
+      "tank_l": 450,
+      "fuel": {
+        "working_lph": 18.7,
+        "idle_lph": 3.7,
+        "max_lph": 28.0,
+        "return_ratio": 0.5
+      },
+      "fuel_basis": "liter Fuel / WH HM 29 Okt - 2026-11-25, 3 unit",
+      "bucket_m3": 1.6,
+      "cycle_s": 20,
+      "passes": {
+        "ADT": 13
+      }
+    },
+    {
+      "id": "EXC-40T",
+      "cls": "excavator",
+      "brand": "Generik",
+      "model": "Excavator 40T",
+      "icon": "excavator",
+      "type_unit": "EXC 40T",
+      "tank_l": 600,
+      "fuel": {
+        "working_lph": 38.2,
+        "idle_lph": 7.6,
+        "max_lph": 57.3,
+        "return_ratio": 0.5
+      },
+      "fuel_basis": "liter Fuel / WH HM 29 Okt - 2026-11-25, 4 unit",
+      "bucket_m3": 2.2,
+      "cycle_s": 22,
+      "passes": {
+        "ADT": 9
+      }
+    },
+    {
+      "id": "EXC-50T",
+      "cls": "excavator",
+      "brand": "Generik",
+      "model": "Excavator 50T",
+      "icon": "excavator",
+      "type_unit": "EXC 50T",
+      "tank_l": 600,
+      "fuel": {
+        "working_lph": 39.7,
+        "idle_lph": 7.9,
+        "max_lph": 59.6,
+        "return_ratio": 0.5
+      },
+      "fuel_basis": "liter Fuel / WH HM 29 Okt - 2026-11-25, 14 unit",
+      "bucket_m3": 2.8,
+      "cycle_s": 24,
+      "passes": {
+        "ADT": 7
+      }
+    }
+  ]
+}

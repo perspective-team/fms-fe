@@ -1,0 +1,141 @@
+{
+  "password_demo": "demo1234",
+  "users": [
+    {
+      "username": "dispatcher",
+      "name": "Rizky Pratama",
+      "role": "dispatcher",
+      "title": "Dispatcher / Controller"
+    },
+    {
+      "username": "safety",
+      "name": "Dewi Anggraini",
+      "role": "safety",
+      "title": "Safety Officer"
+    },
+    {
+      "username": "manager",
+      "name": "Hendra Wijaya",
+      "role": "manager",
+      "title": "Site Manager"
+    },
+    {
+      "username": "maintenance",
+      "name": "Yoga Pradana",
+      "role": "maintenance",
+      "title": "Planner Maintenance"
+    },
+    {
+      "username": "admin",
+      "name": "Admin Sistem",
+      "role": "admin",
+      "title": "Administrator"
+    },
+    {
+      "username": "developer",
+      "name": "Developer",
+      "role": "developer",
+      "title": "Developer sistem",
+      "quick_login": false,
+      "password_env": "DEVELOPER_PASSWORD"
+    }
+  ],
+  "role_access": {
+    "dispatcher": {
+      "home": "live",
+      "keys": [
+        "live",
+        "units",
+        "overview",
+        "alerts",
+        "attendance",
+        "operators",
+        "cameras",
+        "dispatch",
+        "chat",
+        "geofences",
+        "site_editor",
+        "maintenance",
+        "production",
+        "fuel",
+        "safety",
+        "playback",
+        "reports",
+        "master"
+      ]
+    },
+    "safety": {
+      "home": "live",
+      "keys": [
+        "live",
+        "units",
+        "alerts",
+        "attendance",
+        "operators",
+        "cameras",
+        "chat",
+        "safety",
+        "playback",
+        "reports"
+      ]
+    },
+    "manager": {
+      "home": "overview",
+      "keys": [
+        "live",
+        "units",
+        "overview",
+        "attendance",
+        "operators",
+        "maintenance",
+        "production",
+        "fuel",
+        "safety",
+        "reports",
+        "master"
+      ]
+    },
+    "maintenance": {
+      "home": "maintenance",
+      "keys": [
+        "live",
+        "units",
+        "alerts",
+        "maintenance",
+        "fuel",
+        "reports",
+        "master"
+      ]
+    },
+    "admin": {
+      "home": "live",
+      "keys": [
+        "live",
+        "units",
+        "overview",
+        "alerts",
+        "attendance",
+        "operators",
+        "cameras",
+        "dispatch",
+        "chat",
+        "geofences",
+        "site_editor",
+        "maintenance",
+        "production",
+        "fuel",
+        "safety",
+        "playback",
+        "reports",
+        "master",
+        "settings",
+        "shifts",
+        "access"
+      ]
+    },
+    "developer": {
+      "full_access": true,
+      "home": "live"
+    }
+  }
+}
