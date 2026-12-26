@@ -49,3 +49,32 @@ Catatan untuk fms-be, belum diperbaiki:
 - `internal/i18n/data.go`: pola `^Pindahkan (.+) dari (\S+) ke (\S+)` punya bug yang sama untuk nama fleet berisi spasi.
 - Request yang dibatalkan browser dicatat sebagai `ERROR` dan status 500 (`context canceled`), misalnya
   `GET /api/site/geofences` dan `GET /api/site/trail`.
+
+## Perbandingan tampilan dengan app lama
+
+`e2e/visual/pages.spec.ts` mengambil gambar semua halaman, `e2e/visual/compare.mjs` membandingkan dua folder gambar dan
+membuat laporan HTML. Tanpa `SCREENS_DIR` spec ini dilewati, jadi `pnpm e2e` biasa tidak terpengaruh.
+
+Dua app harus memakai data yang sama dan jam yang dikunci, tanpa worker dan simulator:
+
+1. Dua database baru: seed satu dengan `fmsctl seed --profile bka --now 2026-12-03T02:00:00Z` (jalankan dari folder fms-be),
+   lalu salin dengan `CREATE DATABASE ... TEMPLATE ...`. Jangan pakai database yang sudah ada, seed menghapus isinya.
+2. Redis: `sim:clock` berisi `simTime` yang sama dengan `paused 1`, dan `live:*` dari `parity/live-fixture.json` fms-be.
+   Satu db Redis per app. Isi sesudah seed, karena seed membersihkan state live di Redis.
+3. App lama: image `fms-parity-old-web:<commit>` dari `make parity-build-old` di fms-be. App baru: api fms-be dan hasil
+   `pnpm build`.
+
+```bash
+SCREENS_DIR=output/visual/old BASE_URL=http://localhost:3391 pnpm e2e e2e/visual
+SCREENS_DIR=output/visual/new BASE_URL=http://localhost:3301 pnpm e2e e2e/visual
+node e2e/visual/compare.mjs output/visual/old output/visual/new
+```
+
+Batasnya 0,5% piksel per halaman. Kanvas peta dan video kamera disembunyikan karena selalu berubah, jadi isinya tidak dibandingkan di sini.
+
+Isi juga `DEVELOPER_PASSWORD` kalau akun developer ada di kedua database, karena halaman `activity` khusus developer.
+
+Hasil 27 Des 2026, app lama `2258cc9e` dan fms-fe `fc534e8` dengan api fms-be `2a4ac12`: 25 halaman, semuanya di bawah batas.
+23 halaman 0,000%. `activity` 0,019% karena jam login tesnya memang beda, `units` 0,003% karena teks judul dua kolom bergeser
+kurang dari satu piksel. Yang tidak tercakup: isi peta, dialog, tab selain tab pertama, tema terang, bahasa Inggris, layar
+kecil, dan layar tablet sesudah unit dipilih.
