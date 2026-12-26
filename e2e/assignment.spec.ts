@@ -1,6 +1,14 @@
 import { type Browser, type BrowserContext, expect, type Page, test } from '@playwright/test'
 import { BASE_URL, PASSWORD } from './helpers'
-import { releaseTablet, startTabletShift, tabletState, waitLive, waitTabletMain } from './tablet-helpers'
+import {
+  pairAndLogin,
+  releaseTablet,
+  startTabletShift,
+  submitP2h,
+  tabletState,
+  waitLive,
+  waitTabletMain,
+} from './tablet-helpers'
 
 // Ready + Arahan penugasan: setelah P2H unit Standby S06 dengan kartu penugasan, Mulai kerja = Operasi.
 // Papan Dispatch (1280) menampilkan lencana Siap + Belum diterima untuk truk yang dipegang operator tablet.
@@ -53,7 +61,13 @@ for (const vp of VIEWPORTS) {
       const unit = 'DT-103'
       let board: BrowserContext | null = null
       try {
-        await startTabletShift(page, unit)
+        await pairAndLogin(page, unit)
+        await expect(page.getByRole('button', { name: 'Semua aman' })).toBeVisible({ timeout: 30_000 })
+        // Demo reset melepas unit (S07) lewat simulator sekitar 1 detik kemudian; P2H sebelum itu statusnya tertimpa
+        await expect.poll(async () => (await tabletState(page)).live?.rs, { timeout: 30_000 }).not.toBe('S07')
+        // waktu status dan sesi disimpan per detik: di detik yang sama tombolnya jadi "Lanjut kerja"
+        await page.waitForTimeout(1100)
+        await submitP2h(page)
         await waitTabletMain(page, 'Shift selesai')
         const s = await waitLive(page, 'standby', 'S06')
         expect(s.assignment.kind).toBe('fleet')

@@ -3,7 +3,7 @@
 Front end Perspective FMS: Control Room (web, laptop/TV) dan Tablet Operator (`/tablet`), Next.js.
 Semua data datang dari backend Go [`fms-be`](https://github.com/perspective-team/fms-be).
 
-Status: 6A (fondasi) dan 6C (lepas dari server: tanpa route API, tanpa akses DB) selesai; 6D (login + data live terhadap fms-be) selesai; 6B: baseline e2e selesai (2 run), screenshot belum. Front end sudah disusulkan ke `perspective-fms` `2258cc9e` (25 Des), e2e terhadap fms-be lulus 26 Des ([hasil](docs/e2e-baseline.md)). Rencana lengkap: [`docs/superpowers/plans/2026-12-11-phase-6-fms-fe.md`](docs/superpowers/plans/2026-12-11-phase-6-fms-fe.md).
+Status: 6A (fondasi) dan 6C (lepas dari server: tanpa route API, tanpa akses DB) selesai; 6D (login + data live terhadap fms-be) selesai; 6B: baseline e2e selesai (2 run); 6E: e2e terhadap fms-be dan perbandingan tampilan 25 halaman selesai (27 Des), laporan belum dilihat Abel. Front end sudah disusulkan ke `perspective-fms` `2258cc9e` (25 Des), hasil e2e dan tampilan di [docs/e2e-baseline.md](docs/e2e-baseline.md). Rencana lengkap: [`docs/superpowers/plans/2026-12-11-phase-6-fms-fe.md`](docs/superpowers/plans/2026-12-11-phase-6-fms-fe.md).
 
 ## Jalankan di laptop
 

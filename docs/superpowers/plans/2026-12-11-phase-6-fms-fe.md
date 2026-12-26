@@ -71,7 +71,7 @@
 - Produces: `e2e/visual/pages.spec.ts` that, for each route in `lib/nav.ts` plus `/tablet` and `/units/<first unit id>`, waits for network idle, masks the map canvas and clocks, and saves `<route>.png` to `SCREENS_DIR`.
 
 - [x] Run the existing suite against the old demo, twice: `E2E_DATABASE_URL=postgres://fms:fms_dev_pw@127.0.0.1:5433/fms?sslmode=disable BASE_URL=http://localhost:3200 pnpm e2e` (cleanup in `e2e/db.ts` defaults to the fms-be database, so the old one must be named). Record per spec: pass, fail, flaky (differs between runs).
-- [ ] Run `SCREENS_DIR=baseline/screens BASE_URL=http://localhost:3200 pnpm exec playwright test e2e/visual`.
+- [x] Run `SCREENS_DIR=baseline/screens BASE_URL=http://localhost:3200 pnpm exec playwright test e2e/visual`. (As built 27 Dec: fixed page list, unit DT-101, pinned clock, shots in git-ignored `output/visual/{old,new}` without a manifest, old app from its Docker image; steps in [`docs/e2e-baseline.md`](../../e2e-baseline.md).)
 - [x] Write [`docs/e2e-baseline.md`](../../e2e-baseline.md) (run 1 and run 2 done, 12 Dec): table spec, run 1, run 2, verdict. **Gate 6B:** table complete; flaky specs named.
 - [ ] Commit `test: e2e and screenshot baseline from perspective-fms`.
 
@@ -165,9 +165,9 @@
 **Files:**
 - Modify: `docs/e2e-baseline.md` (add fms-be columns), `e2e/visual/compare.mjs` (side-by-side HTML report `output/visual/report.html` with pixel diff per page)
 
-- [ ] Run the full suite twice against fms-be. Every spec that passed in the baseline must pass; flaky ones must pass at least once in three runs.
-- [ ] Screenshots of fms-be; `compare.mjs` lists pages with more than 0.5% changed pixels outside masks.
-- [ ] Each difference: FE bug → fix here; `fms-be` bug → issue in `perspective-team/fms-be` with steps, and the gate waits for the fix.
+- [x] Run the full suite twice against fms-be. Every spec that passed in the baseline must pass; flaky ones must pass at least once in three runs.
+- [x] Screenshots of fms-be; `compare.mjs` lists pages with more than 0.5% changed pixels outside masks.
+- [x] Each difference: FE bug → fix here; `fms-be` bug → issue in `perspective-team/fms-be` with steps, and the gate waits for the fix.
 - [ ] **Gate 6E:** baseline table matches, visual report has no unexplained difference, Abel looks at the report.
 - [ ] Commit, PR, merge after review.
 

@@ -61,8 +61,9 @@ test.describe
       await expect(current).toContainText(/18[.:]00/)
       await page.screenshot({ path: `${SHOTS}/e2e-shifts-1-jadwal-sekarang.png` })
 
-      const ds = page.getByLabel('Mulai Shift Siang', { exact: true })
-      const ns = page.getByLabel('Mulai Shift Malam', { exact: true })
+      // label isian wajib berakhir dengan "*", jadi bukan exact
+      const ds = page.getByLabel(/^Mulai Shift Siang/)
+      const ns = page.getByLabel(/^Mulai Shift Malam/)
       const save = page.getByRole('button', { name: 'Simpan', exact: true })
 
       await ds.fill('07:10')
