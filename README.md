@@ -3,7 +3,7 @@
 Front end Perspective FMS: Control Room (web, laptop/TV) dan Tablet Operator (`/tablet`), Next.js.
 Semua data datang dari backend Go [`fms-be`](https://github.com/perspective-team/fms-be).
 
-Status: 6A (fondasi) dan 6C (lepas dari server: tanpa route API, tanpa akses DB) selesai; 6D (login + data live terhadap fms-be) selesai; 6B: baseline e2e selesai (2 run), screenshot belum. Front end sudah disusulkan ke `perspective-fms` `2258cc9e` (25 Des), e2e terhadap fms-be belum diulang sesudah itu. Rencana lengkap: [`docs/superpowers/plans/2026-12-11-phase-6-fms-fe.md`](docs/superpowers/plans/2026-12-11-phase-6-fms-fe.md).
+Status: 6A (fondasi) dan 6C (lepas dari server: tanpa route API, tanpa akses DB) selesai; 6D (login + data live terhadap fms-be) selesai; 6B: baseline e2e selesai (2 run), screenshot belum. Front end sudah disusulkan ke `perspective-fms` `2258cc9e` (25 Des), e2e terhadap fms-be lulus 26 Des ([hasil](docs/e2e-baseline.md)). Rencana lengkap: [`docs/superpowers/plans/2026-12-11-phase-6-fms-fe.md`](docs/superpowers/plans/2026-12-11-phase-6-fms-fe.md).
 
 ## Jalankan di laptop
 
@@ -39,16 +39,16 @@ saat build). Versi di menu profil diisi saat build: `--build-arg APP_VERSION=<co
 
 ## Perintah
 
-| Perintah                                | Isi                                                     |
-| --------------------------------------- | ------------------------------------------------------- |
-| `pnpm dev`                              | Dev server dengan hot reload di port 3300               |
-| `pnpm check`                            | Typecheck, lint, unit test (wajib hijau sebelum commit) |
-| `pnpm build`                            | Build produksi (Next.js standalone)                     |
-| `pnpm e2e`                              | Tes Playwright, app harus sudah jalan                   |
-| `make e2e-stack`                        | Simulator lama ke fms-be lalu `pnpm dev` (untuk e2e)    |
-| `make e2e-stack-down`                   | Hapus container simulator e2e (`fms-fe-e2e-sim`)        |
+| Perintah                                | Isi                                                                                                          |
+| --------------------------------------- | ------------------------------------------------------------------------------------------------------------ |
+| `pnpm dev`                              | Dev server dengan hot reload di port 3300                                                                    |
+| `pnpm check`                            | Typecheck, lint, unit test (wajib hijau sebelum commit)                                                      |
+| `pnpm build`                            | Build produksi (Next.js standalone)                                                                          |
+| `pnpm e2e`                              | Tes Playwright, app harus sudah jalan                                                                        |
+| `make e2e-stack`                        | Simulator lama ke fms-be lalu `pnpm dev` (untuk e2e)                                                         |
+| `make e2e-stack-down`                   | Hapus container simulator e2e (`fms-fe-e2e-sim`)                                                             |
 | `pnpm gen:api`                          | Buat ulang tipe API dari `../fms-be/docs/api/openapi.json` (path lain: `FMS_BE_OPENAPI=<path> pnpm gen:api`) |
-| `docker build -f apps/web/Dockerfile .` | Image produksi                                          |
+| `docker build -f apps/web/Dockerfile .` | Image produksi                                                                                               |
 
 ### Tes e2e terhadap fms-be
 
@@ -56,6 +56,10 @@ Jalankan `make dev` di `../fms-be` dulu, lalu `make e2e-stack` di sini, lalu `pn
 `make e2e-stack` menjalankan simulator lama (image `SIM_IMAGE`, bawaan
 `ghcr.io/perspective-team/perspective-fms-simulator:latest`) ke Postgres 5442 dan Redis 6390 milik fms-be.
 Pembersihan data tes (`e2e/db.ts`) memakai `E2E_DATABASE_URL` dan cuma mau ke `127.0.0.1`/`localhost`.
+
+`site-map-import.spec.ts` juga butuh `make mapconv` di `../fms-be`. Kalau api memakai database lain, isi
+`SIM_DATABASE_URL`, `E2E_DATABASE_URL`, dan `MAPCONV_DATABASE_URL` ke database yang sama. Jangan jalankan bareng tes berat
+lain: laptop yang kelebihan beban bikin tes gagal palsu.
 
 Tanpa image: jalankan simulator langsung dari repo lama, di `perspective-fms/apps/simulator`:
 
