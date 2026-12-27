@@ -67,7 +67,7 @@ pnpm dev
 
 Buka `http://localhost:3300` untuk Control Room, `http://localhost:3300/tablet` untuk tablet. Akun data contoh ada di `data/master/users.json`.
 
-Supaya unit bergerak, jalankan `make e2e-stack` sebagai ganti `pnpm dev`: simulator menyala dulu, lalu dev server. Matikan simulatornya dengan `make e2e-stack-down`.
+Supaya unit bergerak, jalankan `make e2e-stack` sebagai ganti `pnpm dev`: simulator menyala dulu, lalu dev server. Unit baru bergerak sesudah pemanasan simulator, beberapa menit. Matikan simulatornya dengan `make e2e-stack-down`.
 
 ## Konfigurasi
 
