@@ -63,7 +63,7 @@ Tidak ada putaran yang hijau semua sekaligus, tapi setiap tes lulus minimal seka
 - `tablet-signs.spec.ts:32`: masih flaky. Tes butuh DT-103 di rutenya, padahal tes lain sebelumnya bisa mengirimnya ke
   workshop. Diulang di database yang sama tanpa Demo reset gagal 5x, karena truk tetap ditahan di luar rute.
 
-Catatan untuk fms-be, perbaikannya di PR draft fms-be #48 (27 Des, belum ikut dites di sini):
+Catatan untuk fms-be, sudah diperbaiki di fms-be #48 (27 Des, belum ikut dites di sini):
 
 - `internal/i18n/data.go`: pola `^Pindahkan (.+) dari (\S+) ke (\S+)` punya bug yang sama untuk nama fleet berisi spasi.
 - Request yang dibatalkan browser dicatat sebagai `ERROR` dan status 500 (`context canceled`), misalnya
