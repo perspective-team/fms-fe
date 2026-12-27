@@ -43,3 +43,7 @@ DATABASE_URL=postgres://fms:fms_dev_pw@127.0.0.1:5442/fms?sslmode=disable REDIS_
 ```
 
 lalu `FMS_API_URL=http://127.0.0.1:4000 DEMO_PANEL_ENABLED=true pnpm dev` di sini.
+
+## Banding tampilan dengan app lama
+
+`e2e/visual` mengambil gambar 25 halaman dan membandingkannya dengan app lama. Cara menyiapkan data, menjalankan, dan batasnya ada di [e2e-baseline.md](e2e-baseline.md#perbandingan-tampilan-dengan-app-lama).

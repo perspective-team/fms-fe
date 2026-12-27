@@ -8,16 +8,16 @@ Web Perspective FMS (sistem manajemen armada tambang) dalam Next.js: Control Roo
 
 Tampilan dan perilakunya disalin dari `perspective-fms` (sampai commit `2258cc9e`), lalu semua akses database dilepas dan diganti `fms-be`.
 
-| Fase | Isi                                             | Status       |
-| ---- | ----------------------------------------------- | ------------ |
-| 6A   | Fondasi: workspace, CI, image Docker            | selesai      |
-| 6B   | Patokan tes e2e dan tampilan dari app lama      | e2e selesai  |
-| 6C   | Lepas dari server: tanpa route API dan database | selesai      |
-| 6D   | Login dan data live lewat `fms-be`              | selesai      |
-| 6E   | Tes e2e dan banding tampilan terhadap `fms-be`  | sedang jalan |
-| 6F   | Pisahkan tampilan dan logika per domain         | belum mulai  |
+| Fase | Isi                                             | Status      |
+| ---- | ----------------------------------------------- | ----------- |
+| 6A   | Fondasi: workspace, CI, image Docker            | selesai     |
+| 6B   | Patokan tes e2e dan tampilan dari app lama      | selesai     |
+| 6C   | Lepas dari server: tanpa route API dan database | selesai     |
+| 6D   | Login dan data live lewat `fms-be`              | selesai     |
+| 6E   | Tes e2e dan banding tampilan terhadap `fms-be`  | selesai     |
+| 6F   | Pisahkan tampilan dan logika per domain         | belum mulai |
 
-Hasil e2e: [docs/e2e-baseline.md](docs/e2e-baseline.md). Rencana tiap fase: [docs/superpowers/plans/2026-12-11-phase-6-fms-fe.md](docs/superpowers/plans/2026-12-11-phase-6-fms-fe.md).
+Hasil e2e dan banding tampilan: [docs/e2e-baseline.md](docs/e2e-baseline.md). Rencana tiap fase: [docs/superpowers/plans/2026-12-11-phase-6-fms-fe.md](docs/superpowers/plans/2026-12-11-phase-6-fms-fe.md).
 
 ## Arsitektur
 
