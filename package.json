@@ -21,6 +21,7 @@
     "@biomejs/biome": "2.6.4",
     "@playwright/test": "1.64.1",
     "@types/node": "^24",
+    "bcryptjs": "3.0.3",
     "esbuild": "0.28.2",
     "postgres": "4.0.0",
     "tsx": "4.23.15",

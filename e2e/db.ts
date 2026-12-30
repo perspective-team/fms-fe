@@ -1,14 +1,16 @@
-import postgres from 'postgres'
-import './helpers'
+import postgres, { type Sql } from 'postgres'
+import { E2E_SITE } from './helpers'
 
-/** Database fms-be dari `make dev` di ../fms-be. Baseline app lama: isi E2E_DATABASE_URL dengan Postgres 5433. */
+/** Database fms-be dari `make dev` di ../fms-be: schema `core` dan satu schema per site. */
 const DEFAULT_URL = 'postgres://fms:fms_dev_pw@127.0.0.1:5442/fms?sslmode=disable'
 
+export type Db = Sql<Record<string, unknown>>
+
 /**
- * Client khusus pembersihan e2e, cuma dari `E2E_DATABASE_URL` (bukan `DATABASE_URL`). Menolak host selain
+ * Client khusus tes e2e, cuma dari `E2E_DATABASE_URL` (bukan `DATABASE_URL`). Menolak host selain
  * 127.0.0.1/localhost supaya tes tidak pernah menghapus data di server.
  */
-function e2eDb() {
+function connect(schema: string): Db {
   const url = process.env.E2E_DATABASE_URL || DEFAULT_URL
   const host = new URL(url).hostname
   if (host !== '127.0.0.1' && host !== 'localhost') {
@@ -18,11 +20,17 @@ function e2eDb() {
     max: 1,
     connect_timeout: 10,
     onnotice: () => {},
-    // RETURNING from_node dibaca sebagai fromNode, sama dengan client lama
+    // nama kolom jadi camelCase, sama dengan client lama
     transform: { column: { from: postgres.toCamel } },
-    connection: { application_name: 'e2e-cleanup' },
-  })
+    connection: { application_name: 'e2e', search_path: `${schema}, public` },
+  }) as unknown as Db
 }
+
+/** Data satu site, bawaan site yang dites. */
+export const siteDb = (site = E2E_SITE): Db => connect(site)
+
+/** Akun dan daftar site. */
+export const coreDb = (): Db => connect('core')
 
 /** Nama fleet buatan tes e2e. Semua fleet dengan awalan ini dihapus oleh `purgeE2eFleets`. */
 export const E2E_FLEET_PREFIX = 'Fleet E2E '
@@ -32,7 +40,7 @@ export const E2E_FLEET_PREFIX = 'Fleet E2E '
  * menonaktifkan fleet, dan API hapus menolak fleet yang punya riwayat, jadi tes membersihkan langsung di DB.
  */
 export async function purgeE2eFleets(): Promise<void> {
-  const sql = e2eDb()
+  const sql = siteDb()
   try {
     await sql.begin(async (tx) => {
       const ids = (
@@ -62,7 +70,7 @@ export const E2E_ROAD_PREFIX = 'E2E'
 /** Hapus titik di jalan (rambu/STA) per ID, mis. hasil import DXF tes. */
 export async function purgeRoadPoints(ids: string[]): Promise<void> {
   if (ids.length === 0) return
-  const sql = e2eDb()
+  const sql = siteDb()
   try {
     await sql`DELETE FROM road_point WHERE id = ANY(${ids})`
   } finally {
@@ -72,7 +80,7 @@ export async function purgeRoadPoints(ids: string[]): Promise<void> {
 
 /** Hapus jalan editor buatan e2e (ruas, titik di jalan, simpul editor yatim) dan STA manual uji. */
 export async function purgeE2eRoads(): Promise<void> {
-  const sql = e2eDb()
+  const sql = siteDb()
   try {
     await sql.begin(async (tx) => {
       await tx`DELETE FROM road_point WHERE label LIKE 'STA Uji%' OR label LIKE 'E2E%'
@@ -85,6 +93,34 @@ export async function purgeE2eRoads(): Promise<void> {
         AND NOT EXISTS (SELECT 1 FROM road_segment s WHERE s.from_node = n.id OR s.to_node = n.id)
         AND NOT EXISTS (SELECT 1 FROM route r WHERE r.from_node = n.id OR r.to_node = n.id)`
     })
+  } finally {
+    await sql.end({ timeout: 5 })
+  }
+}
+
+/**
+ * Truk F2 yang sekarang ada di rutenya dan masih punya sisa rute. Truk tetap (misal DT-201) bisa sedang isi BBM di luar rute.
+ * F2: "Cari pengganti" di fleet-setting.spec mengambil truk dari luar F2.
+ */
+export async function truckOnRoute(): Promise<string> {
+  const sql = siteDb()
+  try {
+    for (let i = 0; i < 60; i++) {
+      const [row] = await sql<{ id: string }[]>`
+        SELECT a.unit_id AS id FROM fleet_assignment a JOIN fleet f ON f.id = a.fleet_id
+        CROSS JOIN LATERAL (SELECT geom, payload FROM telemetry t WHERE t.unit_id = a.unit_id ORDER BY ts DESC LIMIT 1) t
+        JOIN route r ON r.id = CASE WHEN t.payload > 1 THEN f.haul_route_id ELSE f.return_route_id END
+        WHERE a.fleet_id = 'F2' AND a.ended_at IS NULL AND a.dump_geofence_id IS NULL
+          AND ST_DWithin(t.geom::geography, r.geom::geography, 30)
+          AND ST_LineLocatePoint(r.geom, t.geom) BETWEEN 0.05 AND 0.6
+          AND NOT EXISTS (SELECT 1 FROM dispatch_order o WHERE o.unit_id = a.unit_id
+            AND o.status IN ('sent', 'acknowledged', 'in_progress'))
+          AND NOT EXISTS (SELECT 1 FROM breakdown b WHERE b.unit_id = a.unit_id AND b.status <> 'resolved')
+        ORDER BY a.unit_id LIMIT 1`
+      if (row) return row.id
+      await new Promise((r) => setTimeout(r, 2_000))
+    }
+    throw new Error('tidak ada truk F2 di rutenya selama 2 menit')
   } finally {
     await sql.end({ timeout: 5 })
   }
