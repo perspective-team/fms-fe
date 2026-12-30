@@ -12,7 +12,7 @@
 
 ## Global Constraints
 
-- Sources: web app from `perspective-fms` `main` (`1b7ae31`, front end caught up to `2258cc9e` on 25 Dec); API contract from `fms-be/docs/api/openapi.json` (172 old handlers at `2258cc9e` plus the new `GET /api/ui/context`; 168 when this plan was written).
+- Sources: web app from `perspective-fms` `main` (`1b7ae31`, front end caught up to `2258cc9e` on 25 Dec and to `6c092b59` on 30 Dec, see [2026-12-30-catchup-6c092b5.md](2026-12-30-catchup-6c092b5.md)); API contract from `fms-be/docs/api/openapi.json` (172 old handlers at `2258cc9e` plus the new `GET /api/ui/context`; 168 when this plan was written).
 - Same look and behaviour as the old app: no UI change in 6A to 6E. Refactor only in 6F.
 - No mixed backends: `fms-fe` never talks to the old Next backend or to Postgres/Redis at runtime. Only `fms-be`.
 - fms-be dev ports: api `127.0.0.1:4000`, Postgres `127.0.0.1:5442`, Redis `127.0.0.1:6390`. Old demo: web 3200, Postgres 5433, Redis 6380. Do not stop or restart the old demo stack.

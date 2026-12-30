@@ -91,7 +91,7 @@ node e2e/visual/compare.mjs output/visual/old output/visual/new
 
 Batasnya 0,5% piksel per halaman. Kanvas peta dan video kamera disembunyikan karena selalu berubah, jadi isinya tidak dibandingkan di sini.
 
-Isi juga `DEVELOPER_PASSWORD` kalau akun developer ada di kedua database, karena halaman `activity` khusus developer.
+Isi juga `DEVELOPER_PASSWORD` kalau akun developer ada di kedua database, karena halaman `activity`, `sites`, `users`, dan `tv` dibuka sebagai developer.
 `SCREENS_NOW` (bawaan `2026-12-03T02:00:00Z`, harus sama dengan `--now` dan `sim:clock`) dan `SCREENS_UNIT` (bawaan `DT-101`) bisa diganti.
 
 Hasil 27 Des 2026, app lama `2258cc9e` dan fms-fe `fc534e8` dengan api fms-be `2a4ac12`: 25 halaman, semuanya di bawah batas.

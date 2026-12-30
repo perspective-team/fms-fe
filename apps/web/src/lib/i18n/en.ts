@@ -268,7 +268,7 @@ export const EN: Record<string, string> = {
   'Data {0} baru diubah pengguna lain. Muat ulang lalu ulangi perubahan.':
     '{0} was just changed by another user. Reload, then redo your change.',
 
-  // role yang cuma melihat (server/auth/session.ts)
+  // role yang cuma melihat (pesan dari fms-be)
   'Role Owner hanya bisa melihat. Minta admin kalau ada data yang perlu diubah.':
     'The Owner role is view only. Ask an admin if any data needs to change.',
 

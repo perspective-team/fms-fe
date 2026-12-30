@@ -6,7 +6,7 @@ Web Perspective FMS (sistem manajemen armada tambang) dalam Next.js: Control Roo
 
 ## Status
 
-Tampilan dan perilakunya disalin dari `perspective-fms` (sampai commit `2258cc9e`), lalu semua akses database dilepas dan diganti `fms-be`.
+Tampilan dan perilakunya disalin dari `perspective-fms` (sampai commit `6c092b59`), lalu semua akses database dilepas dan diganti `fms-be`.
 
 | Fase | Isi                                             | Status      |
 | ---- | ----------------------------------------------- | ----------- |
@@ -17,6 +17,8 @@ Tampilan dan perilakunya disalin dari `perspective-fms` (sampai commit `2258cc9e
 | 6E   | Tes e2e dan banding tampilan terhadap `fms-be`  | selesai     |
 | 6F   | Pisahkan tampilan dan logika per domain         | belum mulai |
 
+Fase 6E di atas untuk isi sampai `2258cc9e`. Isi baru dari `6c092b59` (multi-site, pengguna, cutover) belum dites e2e, lihat [docs/superpowers/plans/2026-12-30-catchup-6c092b5.md](docs/superpowers/plans/2026-12-30-catchup-6c092b5.md).
+
 Hasil e2e dan banding tampilan: [docs/e2e-baseline.md](docs/e2e-baseline.md). Rencana tiap fase: [docs/superpowers/plans/2026-12-11-phase-6-fms-fe.md](docs/superpowers/plans/2026-12-11-phase-6-fms-fe.md).
 
 ## Arsitektur
@@ -25,20 +27,21 @@ Hasil e2e dan banding tampilan: [docs/e2e-baseline.md](docs/e2e-baseline.md). Re
 flowchart LR
   subgraph laptop["Di laptop"]
     b1["Browser"] -->|"semua alamat"| fe1["fms-fe :3300"]
-    fe1 -->|"/api/* lewat proxy.ts"| be1["fms-be :4000"]
+    fe1 -->|"/api/* dan /site/api/* lewat proxy.ts"| be1["fms-be :4000"]
   end
   subgraph server["Di server"]
     b2["Browser"] --> caddy["Reverse proxy"]
-    caddy -->|"/api/*"| be2["fms-be"]
+    caddy -->|"/api/* dan /site/api/*"| be2["fms-be"]
     caddy -->|"sisanya"| fe2["fms-fe :3200"]
     fe2 -->|"data halaman"| be2
   end
 ```
 
-- Browser selalu memanggil `/api/*` di alamat web yang sama, supaya cookie login ikut terkirim. `apps/web/src/proxy.ts` meneruskannya ke `fms-be`.
+- Tiap site punya awalan alamat: `/mbma/live`, `/mbma/tablet`, `/mbma/api/units`. Halaman `/login`, `/sites`, `/users`, `/tv`, dan `/password` milik semua site. Alamat tanpa awalan (`/live`) dialihkan ke site yang terakhir dibuka.
+- Browser selalu memanggil `/api/*` dan `/<site>/api/*` di alamat web yang sama, supaya cookie login ikut terkirim. `apps/web/src/proxy.ts` meneruskannya ke `fms-be`.
 - Data live (`/api/stream`, `/api/tablet/stream`) memakai SSE di jalur yang sama. Kompresi Next.js dimatikan supaya event tidak tertahan.
 - Sesi habis: control room pindah ke `/login` begitu panggilan `/api` berikutnya dijawab 401 (`loginRedirect` di `apps/web/src/lib/api.ts`). Tablet punya layar login sendiri.
-- Site dan merek (nama, logo) diatur di `fms-be` lewat `DATABASE_URL`, `FMS_SITE`, dan `FMS_BRAND`, bukan di sini.
+- Daftar site, akun, dan merek (nama, logo) diatur di `fms-be`, bukan di sini.
 
 ## Kebutuhan
 
@@ -65,19 +68,19 @@ pnpm install
 pnpm dev
 ```
 
-Buka `http://localhost:3300` untuk Control Room, `http://localhost:3300/tablet` untuk tablet. Akun data contoh ada di `data/master/users.json`.
+Buka `http://localhost:3300` untuk Control Room, `http://localhost:3300/<site>/tablet` untuk tablet. Akun data contoh ada di `data/master/users.json`.
 
-Supaya unit bergerak, jalankan `make e2e-stack` sebagai ganti `pnpm dev`: simulator menyala dulu, lalu dev server. Unit baru bergerak sesudah pemanasan simulator, beberapa menit. Matikan simulatornya dengan `make e2e-stack-down`.
+Supaya unit bergerak, jalankan `make e2e-stack` sebagai ganti `pnpm dev`: simulator menyala dulu, lalu dev server. Unit baru bergerak sesudah pemanasan simulator, beberapa menit. Matikan simulatornya dengan `make e2e-stack-down`. Simulator ini masih satu site, belum disesuaikan untuk multi-site.
 
 ## Konfigurasi
 
 Setelan ada di `.env` di root repo (salinan [.env.example](.env.example), tidak ikut di-commit). Dibaca saat server jalan, jadi satu image bisa diarahkan ke server mana pun.
 
-| Variabel             | Bawaan                              | Fungsi                                                                 |
-| -------------------- | ----------------------------------- | ---------------------------------------------------------------------- |
-| `FMS_API_URL`        | wajib diisi                         | Alamat `fms-be`, contoh `http://127.0.0.1:4000`                        |
-| `DEMO_PANEL_ENABLED` | `true`                              | Tampilkan Demo Panel. Isi `true` atau `false`, samakan dengan `fms-be` |
-| `E2E_DATABASE_URL`   | Postgres fms-be di `127.0.0.1:5442` | Khusus pembersihan data tes e2e, hanya boleh ke laptop sendiri         |
+| Variabel             | Bawaan                              | Fungsi                                                                       |
+| -------------------- | ----------------------------------- | ---------------------------------------------------------------------------- |
+| `FMS_API_URL`        | wajib diisi                         | Alamat `fms-be`, contoh `http://127.0.0.1:4000`                              |
+| `DEMO_PANEL_ENABLED` | `true`                              | Tampilkan Demo Panel. Isi `true` atau `false`, samakan dengan `fms-be`       |
+| `E2E_DATABASE_URL`   | Postgres fms-be di `127.0.0.1:5442` | Khusus tes e2e: akun uji dan pembersihan data, hanya boleh ke laptop sendiri |
 
 Port dev tidak bisa diisi di `.env`, tulis di depan perintahnya: `WEB_PORT=3301 pnpm dev`.
 
@@ -129,9 +132,9 @@ docker build -f apps/web/Dockerfile --build-arg APP_VERSION=<commit> --build-arg
 docker run -p 3200:3200 -e FMS_API_URL=<alamat fms-be> fms-fe
 ```
 
-- Image jalan di port 3200. `FMS_API_URL` wajib diisi saat container start.
+- Image jalan di port 3200. Biarkan `HOSTNAME=0.0.0.0`: dengan `127.0.0.1`, halaman site dialihkan ke dirinya sendiri terus-menerus. `FMS_API_URL` wajib diisi saat container start.
 - `APP_VERSION` dan `BUILD_TIME` tampil di menu profil. Tanpa itu tertulis "dev".
-- Di server, reverse proxy (Caddy) mengirim `/api/*` langsung ke `fms-be` dan sisanya ke `fms-fe`, di satu alamat. Jalur `proxy.ts` jadi cadangan.
+- Di server, reverse proxy (Caddy) mengirim `/api/*` dan `/<site>/api/*` langsung ke `fms-be` dan sisanya ke `fms-fe`, di satu alamat. Jalur `proxy.ts` jadi cadangan.
 - Naikkan bersama `fms-be` kalau bentuk jawaban API berubah.
 - CI menguji build image di setiap PR, tetapi belum mengirimnya ke registry dan belum ada deploy otomatis.
 
