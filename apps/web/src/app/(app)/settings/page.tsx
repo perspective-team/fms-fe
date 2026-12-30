@@ -3,17 +3,17 @@ import { SettingsView } from '@/components/settings/settings-view'
 import { localized } from '@/lib/i18n'
 import { env } from '@/lib/server/env'
 import { pageTitle } from '@/lib/server/i18n'
-import { uiContext } from '@/lib/server/ui-context'
+import { enterSite } from '@/lib/server/session'
 
 export const generateMetadata = localized(localized(pageTitle('Pengaturan')))
 
 export default async function SettingsPage() {
-  const user = (await uiContext()).session?.user
+  const { user } = await enterSite()
   return (
     <SettingsView
       nav={<SettingsNav />}
       demo={env().DEMO_PANEL_ENABLED}
-      developer={user?.role === 'developer'}
+      developer={user.role === 'developer'}
     />
   )
 }

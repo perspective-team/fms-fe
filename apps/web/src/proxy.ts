@@ -3,41 +3,93 @@ import { type NextRequest, NextResponse } from 'next/server'
 import { localeFromCookieHeader, translate } from '@/lib/i18n'
 import { menuForPath } from '@/lib/nav'
 import { env } from '@/lib/server/env'
+import { FmsApiError, fmsGet, SITE_HEADER } from '@/lib/server/fms-api'
+import { CONTROL_COOKIE, LAST_SITE_COOKIE, landingPath, landingSite } from '@/lib/server/session'
 import { accessMapOf, type UiContext } from '@/lib/server/ui-context'
+import { isGlobalPath, splitSite, withSite } from '@/lib/site-path'
 
-/** Halaman tanpa login control room. Tablet punya sesi sendiri (fms_tablet). */
-const PUBLIC_PREFIXES = ['/login', '/tablet']
+const MANIFEST = '/manifest.webmanifest'
+const TABLET_PAGE = /^\/tablet(?:\/|$)/
 
-function isPublic(pathname: string): boolean {
-  return PUBLIC_PREFIXES.some((p) => pathname === p || pathname.startsWith(`${p}/`))
+/** Next mencocokkan route sesudah decode (`/%61ccess` = `/access`), jadi keputusan di sini juga. */
+function decode(path: string): string {
+  try {
+    return decodeURIComponent(path)
+  } catch {
+    return path
+  }
 }
 
-function toLogin(request: NextRequest): NextResponse {
+/**
+ * Alamat per site: halaman `/mbma/live` diteruskan ke `/live` dengan header `x-fms-site`, API `/mbma/api/...` dan
+ * `/api/...` ke fms-be apa adanya (fms-be yang mengecek site, sesi, dan hak akses). Halaman site yang tidak ada dan
+ * site tanpa akses sama-sama jadi halaman 404. Halaman mengecek akses sekali lagi (`enterSite`).
+ */
+export async function proxy(request: NextRequest): Promise<NextResponse> {
   const { pathname, search } = request.nextUrl
-  const url = new URL('/login', request.url)
-  if (pathname !== '/') url.searchParams.set('next', pathname + search)
-  return NextResponse.redirect(url)
-}
+  const { site: id, path } = splitSite(pathname)
+  const route = decode(path)
 
-export async function proxy(request: NextRequest) {
-  const { pathname, search } = request.nextUrl
-  // /api/* ke fms-be, same-origin supaya cookie ikut; fms-be sendiri yang menjawab 401/403. Di sini, bukan di
-  // rewrites() next.config, karena alamat fms-be dibaca saat jalan (rewrites() dibekukan saat build).
-  if (pathname.startsWith('/api/')) return NextResponse.rewrite(new URL(pathname + search, env().FMS_API_URL))
-  if (isPublic(pathname)) return NextResponse.next()
+  // header kiriman klien selalu dibuang: komponen server percaya x-fms-site
+  const headers = new Headers(request.headers)
+  headers.delete(SITE_HEADER)
+  const next = () => NextResponse.next({ request: { headers } })
+  const toSite = (site: string) => {
+    headers.set(SITE_HEADER, site)
+    const url = request.nextUrl.clone()
+    url.pathname = path
+    return NextResponse.rewrite(url, { request: { headers } })
+  }
+  const redirect = (to: string) => NextResponse.redirect(new URL(to, request.url))
+  /** Tanpa rewrite tidak ada route yang cocok, jadi Next menampilkan halaman 404-nya. */
+  const notFound = next
+
+  // Di sini, bukan di rewrites() next.config: alamat fms-be dibaca saat jalan (rewrites() dibekukan saat build).
+  // Ditempel ke origin, bukan `new URL(pathname, base)`: `//host/...` akan dibaca sebagai host lain.
+  if (/^\/api(?:\/|$)/.test(route)) {
+    const url = new URL(env().FMS_API_URL)
+    url.pathname = withSite(id, path)
+    url.search = search
+    return NextResponse.rewrite(url, { request: { headers } })
+  }
 
   const cookie = request.headers.get('cookie') ?? ''
-  if (!request.cookies.has('fms_session')) return toLogin(request)
+  /** null = site ini tidak ada atau nonaktif */
+  const context = (site: string | null) =>
+    fmsGet<UiContext>(withSite(site, '/api/ui/context'), { cookie }).catch((err: unknown) => {
+      if (site && err instanceof FmsApiError && err.status === 404) return null
+      throw err
+    })
 
-  const res = await fetch(`${env().FMS_API_URL}/api/ui/context`, {
-    headers: { cookie },
-    cache: 'no-store',
-    signal: AbortSignal.timeout(10_000),
-  })
-  if (!res.ok) throw new Error(`fms-be GET /api/ui/context: HTTP ${res.status}`)
-  const session = ((await res.json()) as { data: UiContext }).data.session
-  if (!session) return toLogin(request) // cookie kedaluwarsa atau dicabut
+  if (id) {
+    if (isGlobalPath(route)) return notFound()
+    if (TABLET_PAGE.test(route) || route === MANIFEST) return (await context(id)) ? toSite(id) : notFound()
+  } else {
+    if (isGlobalPath(route) || route === MANIFEST) return next()
+    if (TABLET_PAGE.test(route)) {
+      // aplikasi Android yang alamat servernya belum diberi nama site
+      const legacy = (await context(null))?.legacyTabletSite
+      return legacy ? redirect(withSite(legacy, path) + search) : notFound()
+    }
+  }
 
+  const toLogin = () =>
+    redirect(pathname === '/' ? '/login' : `/login?next=${encodeURIComponent(pathname + search)}`)
+  if (!request.cookies.has(CONTROL_COOKIE)) return toLogin()
+
+  const inSite = await context(id)
+  // site yang tidak ada: akunnya tetap dilihat, supaya jawabannya sama dengan site tanpa akses
+  const account = (inSite ?? (await context(null)))?.account
+  if (!account) return toLogin() // cookie kedaluwarsa atau dicabut
+  if (account.mustChangePassword) return redirect('/password')
+
+  if (!id) {
+    const last = landingSite(account.sites, request.cookies.get(LAST_SITE_COOKIE)?.value)
+    return redirect(last && route !== '/' ? withSite(last, path) + search : landingPath(account))
+  }
+
+  const session = inSite?.session
+  if (!session) return notFound()
   if (!session.home) {
     // role tanpa satu pun halaman: jangan redirect (cegah redirect berulang)
     return new NextResponse(
@@ -48,17 +100,24 @@ export async function proxy(request: NextRequest) {
       { status: 403, headers: { 'content-type': 'text/plain; charset=utf-8' } },
     )
   }
-  if (pathname === '/') return NextResponse.redirect(new URL(session.home, request.url))
+  if (route === '/') return redirect(withSite(id, session.home))
 
-  const item = menuForPath(pathname)
-  if (item && !canAccess(accessMapOf(session), session.user.role, item.key)) {
-    const url = new URL(session.home, request.url)
-    url.searchParams.set('denied', item.key)
-    return NextResponse.redirect(url)
-  }
-  return NextResponse.next()
+  const item = menuForPath(route)
+  if (item && !canAccess(accessMapOf(session), session.user.role, item.key))
+    return redirect(withSite(id, `${session.home}?denied=${item.key}`))
+  const response = toSite(id)
+  if (item)
+    response.cookies.set(LAST_SITE_COOKIE, id, {
+      httpOnly: true,
+      sameSite: 'lax',
+      secure: (request.headers.get('x-forwarded-proto') ?? request.nextUrl.protocol).startsWith('https'),
+      path: '/',
+      maxAge: 365 * 24 * 60 * 60,
+    })
+  return response
 }
 
+/** Yang dikecualikan cuma file statis: tidak ada kode server yang bisa menerima `x-fms-site` palsu. */
 export const config = {
-  matcher: ['/((?!_next/static|_next/image|map/|brand/|media/|favicon.ico|icon.svg|manifest.webmanifest).*)'],
+  matcher: ['/((?!_next/static|_next/image|map/|brand/|media/|favicon.ico|icon.svg).*)'],
 }

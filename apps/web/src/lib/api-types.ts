@@ -4,6 +4,7 @@ import type {
   BasemapStatus,
   MaterialUnit,
   OverlayFeatureCollection,
+  ShiftCode,
   SignType,
   TabletAssignment,
   UnitStatus,
@@ -21,7 +22,7 @@ export type ApiGet<P extends keyof paths> = Data200<paths[P]['get']>
 /** `data` dari jawaban 200 sebuah POST fms-be. */
 export type ApiPost<P extends keyof paths> = Data200<paths[P]['post']>
 
-// shortcut: tipe di bawah disalin dari backend Next lama (perspective-fms 2258cc9e). JSON fms-be sama,
+// shortcut: tipe di bawah disalin dari backend Next lama (perspective-fms 6c092b59). JSON fms-be sama,
 // tapi tipe hasil generate lebih longgar (string bukan union, array bisa null, sebagian unknown)
 // dan memicu ratusan error. Pindah ke ApiGet/ApiPost di Fase 6F, sesudah schema fms-be diperketat.
 
@@ -116,7 +117,7 @@ export type UnitPerformance = {
   volume: number
   ritPerHour: number | null
   avgCycleS: number | null
-  model: Pick<TimeModel, 'PA' | 'MA' | 'UA' | 'EU' | 'EWH'>
+  model: Pick<TimeModel, 'PA' | 'UA' | 'EU' | 'EWH'>
   hours: { operating: number; delay: number; standby: number; breakdown: number }
   phases: {
     queueLoadS: number | null
@@ -216,7 +217,7 @@ export type CorrectiveActionDto = {
   createdAt: string
   updatedAt: string
   doneAt: string | null
-  /** jam kendala saat dibuat (periode Ringkasan saat itu) */
+  /** jam kendala saat dibuat (periode Performance saat itu) */
   baselineHours: number
   baselineWindowH: number
   /** jam kendala sejak tindakan dibuat sampai sekarang (atau sampai selesai) */
@@ -264,3 +265,79 @@ export type DxfPreview = {
   skipped: number
   outside: boolean
 }
+
+export type CutoverTrip = {
+  id: number
+  unitId: string
+  operatorId: string | null
+  operatorName: string | null
+  dumpEndAt: string
+  payload: number
+  materialCode: string
+  materialName: string
+  materialUnit: string
+  loadGeofenceId: string | null
+  loadName: string | null
+  dumpGeofenceId: string | null
+  dumpName: string | null
+  status: 'valid' | 'suspect' | 'manual'
+  suspectReason: string | null
+}
+
+export type CutoverOverview = {
+  units: {
+    unitId: string
+    cls: string
+    fuelL: number
+    operatingS: number
+    idleS: number
+    breakdownS: number
+  }[]
+  trips: CutoverTrip[]
+  sessions: {
+    id: number
+    unitId: string
+    operatorId: string
+    operatorName: string
+    loginAt: string
+    logoutAt: string | null
+    hmLogin: number | null
+    hmLogout: number | null
+  }[]
+  history: { id: number; at: string; actor: string; action: string; data: Record<string, unknown> }[]
+}
+
+export type CutoverState = {
+  id: number
+  status: UnitStatus
+  reasonCode: string | null
+  startedAt: string
+  endedAt: string | null
+  source: string
+  operatorName: string | null
+}
+
+type CutoverTripInput = {
+  operatorId: string | null
+  materialCode: string
+  payload: number
+  loadGeofenceId: string | null
+  dumpGeofenceId: string | null
+}
+
+/** Isi `POST /api/cutover/corrections`. */
+export type CutoverCorrection = { shiftDate: string; shiftCode: ShiftCode; reason?: string } & (
+  | ({ type: 'cycle_edit'; id: number } & CutoverTripInput)
+  | ({ type: 'cycle_add'; unitId: string; dumpEndAt: string } & CutoverTripInput)
+  | { type: 'cycle_void' | 'cycle_accept'; id: number }
+  | { type: 'fuel'; unitId: string; liters: number }
+  | { type: 'session_hm'; id: number; hmLogin: number | null; hmLogout: number | null }
+  | {
+      type: 'status'
+      unitId: string
+      from: string
+      to: string
+      status: 'operating' | 'delay' | 'standby' | 'breakdown'
+      reasonCode: string | null
+    }
+)

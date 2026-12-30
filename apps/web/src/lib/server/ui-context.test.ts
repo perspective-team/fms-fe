@@ -12,14 +12,14 @@ const { serverGet } = await import('./fms-api')
 describe('accessMapOf', () => {
   it('kunci dari fms-be jadi peta satu role; kunci lain dan role lain ditolak', () => {
     const map = accessMapOf({
-      user: { id: 'u1', name: 'Rizky', role: 'dispatcher' },
+      user: { id: 'u1', name: 'Rizky', role: 'dispatcher', baseRole: 'dispatcher', roleName: 'Dispatcher' },
       access: ['live', 'dispatch'],
       home: '/dispatch',
     })
     expect(canAccess(map, 'dispatcher', 'dispatch')).toBe(true)
     expect(canAccess(map, 'dispatcher', 'access')).toBe(false)
     expect(canAccess(map, 'admin', 'live')).toBe(false)
-    expect(map.dispatcher.homeKey).toBe('dispatch')
+    expect(map.dispatcher?.homeKey).toBe('dispatch')
   })
 })
 

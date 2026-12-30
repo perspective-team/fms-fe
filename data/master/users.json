@@ -56,6 +56,8 @@
         "geofences",
         "site_editor",
         "maintenance",
+        "cutover",
+        "performance",
         "production",
         "fuel",
         "safety",
@@ -88,6 +90,7 @@
         "attendance",
         "operators",
         "maintenance",
+        "performance",
         "production",
         "fuel",
         "safety",
@@ -122,6 +125,36 @@
         "geofences",
         "site_editor",
         "maintenance",
+        "cutover",
+        "performance",
+        "production",
+        "fuel",
+        "safety",
+        "playback",
+        "reports",
+        "master",
+        "settings",
+        "shifts",
+        "access"
+      ]
+    },
+    "central_admin": {
+      "home": "live",
+      "keys": [
+        "live",
+        "units",
+        "overview",
+        "alerts",
+        "attendance",
+        "operators",
+        "cameras",
+        "dispatch",
+        "chat",
+        "geofences",
+        "site_editor",
+        "maintenance",
+        "cutover",
+        "performance",
         "production",
         "fuel",
         "safety",
@@ -136,6 +169,26 @@
     "developer": {
       "full_access": true,
       "home": "live"
+    },
+    "owner": {
+      "home": "overview",
+      "keys": [
+        "live",
+        "units",
+        "overview",
+        "alerts",
+        "attendance",
+        "operators",
+        "cameras",
+        "geofences",
+        "maintenance",
+        "performance",
+        "production",
+        "fuel",
+        "safety",
+        "playback",
+        "reports"
+      ]
     }
   }
 }

@@ -18,6 +18,8 @@ const nextConfig: NextConfig = {
   // gzip Next menahan event SSE (/api/stream) sampai buffer penuh; kompresi urusan reverse proxy di depan
   compress: false,
   allowedDevOrigins: ['*.local', '192.168.*.*', '10.*.*.*', '172.*.*.*'],
+  // proxy.ts memotong body di 10 MB tanpa error: DXF desain boleh 20 MB (overlay.schema.ts) ditambah ruang multipart
+  experimental: { proxyClientMaxBodySize: '22mb' },
   async headers() {
     return [
       {
