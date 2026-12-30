@@ -1104,7 +1104,7 @@ export interface paths {
       path?: never
       cookie?: never
     }
-    /** One WebP tile of a base map (control room or tablet cookie; empty 401, 404, 204) */
+    /** One WebP tile of a base map (control room login of the site, or its tablet cookie; else 404; empty 404 and 204 without a tile) */
     get: operations['map-tile']
     put?: never
     post?: never
@@ -3229,7 +3229,7 @@ export interface components {
       data: unknown
       entity: string | null
       entityId: string | null
-      /** @description a<audit id>, s<session id>i (tablet in) or s<session id>o (tablet out). */
+      /** @description a<audit id>, c<id in the audit of all sites>, s<session id>i (tablet in) or s<session id>o (tablet out). */
       id: string
       ip: string | null
       /** @enum {string} */
@@ -5811,8 +5811,7 @@ export interface components {
       [key: string]: unknown
     }
     QuickLoginBody: {
-      /** @description Required. */
-      enabled?: boolean
+      enabled: boolean
     } & {
       [key: string]: unknown
     }
@@ -6693,11 +6692,11 @@ export interface components {
       [key: string]: unknown
     }
     SaveBody: {
-      /** @description Required. 1 to 6 roles; only the roles sent are changed. */
+      /** @description Required. 1 to 100 roles; only the roles sent are changed. */
       roles?: components['schemas']['SaveRoleBody'][] | null
       /**
        * Format: double
-       * @description Required. The version the user saw: a whole number from 0, the id of the last access_update audit row. A different one now means someone else saved: 409.
+       * @description Required. The version the user saw: a whole number from 0, the id of the last access or role audit row. A different one now means someone else saved: 409.
        */
       version?: number
     } & {
@@ -6706,7 +6705,7 @@ export interface components {
     SaveRoleBody: {
       /** @description Required. A key of the catalog, one of the checked keys. */
       homeKey?: string
-      /** @description Required. One of dispatcher, safety, manager, maintenance, admin, developer. */
+      /** @description Required. Id of a role. */
       id?: string
       /** @description Required. Menu keys of the catalog, at most 24. */
       keys?: string[] | null
@@ -7784,7 +7783,7 @@ export interface components {
     UIContextDTO: {
       /** @description The control room account of the request, null without a valid session. */
       account: components['schemas']['UIAccountDTO']
-      /** @description Active brand id (FMS_BRAND, else the brand of the site profile, else btp), the same as GET /api/brand/brand.json. */
+      /** @description Active brand id (FMS_BRAND, else btp), the same as GET /api/brand/brand.json. */
       brand: string
       /** @description The site splits hauling into internal and external. */
       hasHaulGroups?: boolean

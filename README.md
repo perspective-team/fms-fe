@@ -70,7 +70,7 @@ pnpm dev
 
 Buka `http://localhost:3300` untuk Control Room, `http://localhost:3300/<site>/tablet` untuk tablet. Akun data contoh ada di `data/master/users.json`.
 
-Supaya unit bergerak, jalankan `make e2e-stack` sebagai ganti `pnpm dev`: simulator menyala dulu, lalu dev server. Unit baru bergerak sesudah pemanasan simulator, beberapa menit. Matikan simulatornya dengan `make e2e-stack-down`. Simulator ini masih satu site, belum disesuaikan untuk multi-site.
+Supaya unit bergerak, jalankan `make e2e-stack` sebagai ganti `pnpm dev`: simulator menyala dulu, lalu dev server. Unit baru bergerak sesudah pemanasan simulator, beberapa menit. Matikan simulatornya dengan `make e2e-stack-down`. Bawaannya `SIM_SITES="mbma:1 wbn:2"`. Cocokkan dengan `make site-list` di `../fms-be` (sesudah `make setup` yang baru, pakai `SIM_SITES="bka:1"`), lihat [docs/TESTING.md](docs/TESTING.md).
 
 ## Konfigurasi
 
@@ -93,7 +93,7 @@ Port dev tidak bisa diisi di `.env`, tulis di depan perintahnya: `WEB_PORT=3301 
 | `pnpm lint:fix`       | Rapikan format dan perbaiki lint otomatis                                                                |
 | `pnpm build`          | Build produksi (Next.js standalone)                                                                      |
 | `pnpm e2e`            | Tes Playwright, aplikasi harus sudah jalan                                                               |
-| `make e2e-stack`      | Simulator ke `fms-be`, lalu `pnpm dev`                                                                   |
+| `make e2e-stack`      | Satu simulator per site ke `fms-be`, lalu `pnpm dev`                                                     |
 | `make e2e-stack-down` | Hapus container simulator                                                                                |
 | `pnpm gen:api`        | Buat ulang tipe API dari `../fms-be/docs/api/openapi.json` (path lain: `FMS_BE_OPENAPI=<path>` di depan) |
 
@@ -119,7 +119,7 @@ docs/             dokumentasi
 Tes e2e butuh `make dev` di `../fms-be`, lalu:
 
 ```bash
-make e2e-stack
+SIM_SITES="bka:1" make e2e-stack   # nomor Redis bka: cek make site-list di ../fms-be
 pnpm e2e        # di terminal lain
 ```
 

@@ -2,7 +2,7 @@ import postgres, { type Sql } from 'postgres'
 import { E2E_SITE } from './helpers'
 
 /** Database fms-be dari `make dev` di ../fms-be: schema `core` dan satu schema per site. */
-const DEFAULT_URL = 'postgres://fms:fms_dev_pw@127.0.0.1:5442/fms?sslmode=disable'
+const DEFAULT_URL = 'postgres://fms:fms_dev_pw@127.0.0.1:5442/fms_app?sslmode=disable'
 
 export type Db = Sql<Record<string, unknown>>
 
