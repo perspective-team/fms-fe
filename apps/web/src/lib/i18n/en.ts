@@ -248,6 +248,8 @@ export const EN: Record<string, string> = {
   'Menu yang boleh dibuka tiap role': 'Menus each role may open',
   'Akun ini belum punya menu. Hubungi developer untuk menambah akses.':
     'This account has no menus yet. Ask a developer to grant access.',
+  'Server belum bisa dihubungi. Tunggu sebentar lalu muat ulang halaman.':
+    'The server cannot be reached yet. Wait a moment, then reload the page.',
 
   // perubahan dan pesan hak akses (lib/access-text.ts, modul access)
   'tambah {0}': 'add {0}',

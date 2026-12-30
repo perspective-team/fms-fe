@@ -22,8 +22,9 @@ Aturan UI (token warna, `tr()`, format angka, state memuat/kosong/error, peta 20
 - Satu alamat per site: `/mbma/live`, `/mbma/api/units`. Halaman lintas site (`/login`, `/sites`, `/users`, `/tv`, `/password`) dan API global
   tanpa awalan. Di klien jangan pakai `next/link`, `useRouter`, `usePathname`, atau `fetch('/api/...')` langsung: pakai `SiteLink`,
   `useSiteRouter()`, `useSitePathname()`, `api()`, `sitePath()`, dan `useSitePath()` untuk `href`/`src` (dijaga `lib/site-links.test.ts`).
-- Halaman di `app/(app)` yang membaca data site mulai dengan `await enterSite()`, halaman `app/(core)` dengan `await pageAccount()`
-  (`src/lib/server/session.ts`): layout bisa dilewati Next. Tulis `x-fms-site` cuma di `proxy.ts`.
+- Server component yang membaca data site memanggil `await enterSite()` atau `await applyRequestSite()`; halaman `app/(app)` selalu
+  `enterSite()` (`applyRequestSite()` tidak mengecek akses akun). Layout dan halaman `app/(core)` mulai dengan `await pageAccount()`.
+  Semuanya di `src/lib/server/session.ts` dan dijaga `site-entry.test.ts`: layout bisa dilewati Next. Tulis `x-fms-site` cuma di `proxy.ts`.
 - Komponen server memanggil fms-be lewat `serverGet` (`src/lib/server/fms-api.ts`); sesi, hak akses, profil site,
   zona waktu site (satu zona, tanpa konversi), dan jadwal shift dari `uiContext()`
   (`src/lib/server/ui-context.ts`, `GET /api/ui/context`, di dalam site `GET /<site>/api/ui/context`), dipasang per request, tidak pernah per proses. Browser memanggil `/api/*` same-origin; `src/proxy.ts` meneruskannya ke `FMS_API_URL` (dibaca saat jalan, bukan saat build).

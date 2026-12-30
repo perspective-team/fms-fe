@@ -140,14 +140,14 @@ docker run -p 3200:3200 -e FMS_API_URL=<alamat fms-be> fms-fe
 
 ## Troubleshooting
 
-| Gejala                                                         | Penyebab dan solusi                                                                  |
-| -------------------------------------------------------------- | ------------------------------------------------------------------------------------ |
-| `Konfigurasi .env tidak valid`                                 | `.env` belum dibuat atau `FMS_API_URL` kosong. Salin dari `.env.example`             |
-| Halaman error, log berisi `ECONNREFUSED` atau `fms-be GET ...` | `fms-be` belum siap, mati, atau menjawab error. Cek `curl localhost:4000/api/health` |
-| Port 3300 sudah dipakai                                        | `WEB_PORT=3301 pnpm dev`. `WEB_PORT` di `.env` tidak terbaca                         |
-| Peta tampil, tetapi unit tidak bergerak                        | Simulator belum jalan: pakai `make e2e-stack`                                        |
-| Tipe API tidak cocok sesudah `fms-be` berubah                  | `pnpm gen:api`                                                                       |
-| Tes e2e gagal acak                                             | Biasanya laptop kelebihan beban. Tutup proses berat, ulangi file yang gagal saja     |
+| Gejala                                                                                            | Penyebab dan solusi                                                                  |
+| ------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------ |
+| `Konfigurasi .env tidak valid`                                                                    | `.env` belum dibuat atau `FMS_API_URL` kosong. Salin dari `.env.example`             |
+| "Server belum bisa dihubungi" atau halaman error, log berisi `ECONNREFUSED` atau `fms-be GET ...` | `fms-be` belum siap, mati, atau menjawab error. Cek `curl localhost:4000/api/health` |
+| Port 3300 sudah dipakai                                                                           | `WEB_PORT=3301 pnpm dev`. `WEB_PORT` di `.env` tidak terbaca                         |
+| Peta tampil, tetapi unit tidak bergerak                                                           | Simulator belum jalan: pakai `make e2e-stack`                                        |
+| Tipe API tidak cocok sesudah `fms-be` berubah                                                     | `pnpm gen:api`                                                                       |
+| Tes e2e gagal acak                                                                                | Biasanya laptop kelebihan beban. Tutup proses berat, ulangi file yang gagal saja     |
 
 ## Dokumentasi
 

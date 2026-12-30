@@ -52,6 +52,7 @@ describe('API ke fms-be', () => {
     ['/mbma/api/units?a=1', 'http://be.test/mbma/api/units?a=1'],
     ['/api/auth/me', 'http://be.test/api/auth/me'],
     ['/api/tablet/state', 'http://be.test/api/tablet/state'],
+    ['/mbma/api/auth/me', 'http://be.test/mbma/api/auth/me'],
     ['/mbma/%61pi/units', 'http://be.test/mbma/%61pi/units'],
     ['//evil.com/api/x', 'http://x/login?next='],
   ])('%s', async (path, to) => {
@@ -155,12 +156,19 @@ describe('site di alamat', () => {
     expect((await go('/wbn/tabletx')).status).toBe(307)
   })
 
-  it('fms-be error selain 404: throw, bukan 404 atau login', async () => {
-    vi.stubGlobal(
-      'fetch',
-      vi.fn(async () => new Response('x', { status: 500 })),
-    )
-    await expect(go('/mbma/live')).rejects.toThrow('HTTP 500')
+  it('fms-be mati atau error selain 404: 503 dengan pesan, bukan 404 atau login', async () => {
+    const log = vi.spyOn(console, 'error').mockImplementation(() => {})
+    for (const reply of [
+      async () => new Response('x', { status: 500 }),
+      () => Promise.reject(new Error('mati')),
+    ]) {
+      vi.stubGlobal('fetch', vi.fn(reply))
+      const res = await go('/mbma/live')
+      expect([res.status, res.headers.get('retry-after')]).toEqual([503, '5'])
+      expect(await res.text()).toContain('muat ulang')
+    }
+    expect(log).toHaveBeenCalledTimes(2)
+    log.mockRestore()
   })
 })
 

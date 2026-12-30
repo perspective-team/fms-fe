@@ -25,7 +25,7 @@ function decode(path: string): string {
  * `/api/...` ke fms-be apa adanya (fms-be yang mengecek site, sesi, dan hak akses). Halaman site yang tidak ada dan
  * site tanpa akses sama-sama jadi halaman 404. Halaman mengecek akses sekali lagi (`enterSite`).
  */
-export async function proxy(request: NextRequest): Promise<NextResponse> {
+async function decide(request: NextRequest): Promise<NextResponse> {
   const { pathname, search } = request.nextUrl
   const { site: id, path } = splitSite(pathname)
   const route = decode(path)
@@ -48,7 +48,8 @@ export async function proxy(request: NextRequest): Promise<NextResponse> {
   // Ditempel ke origin, bukan `new URL(pathname, base)`: `//host/...` akan dibaca sebagai host lain.
   if (/^\/api(?:\/|$)/.test(route)) {
     const url = new URL(env().FMS_API_URL)
-    url.pathname = withSite(id, path)
+    // bukan withSite(): route global di bawah site (`/mbma/api/auth/me`) harus tetap 404 di fms-be
+    url.pathname = id ? `/${id}${path}` : path
     url.search = search
     return NextResponse.rewrite(url, { request: { headers } })
   }
@@ -115,6 +116,22 @@ export async function proxy(request: NextRequest): Promise<NextResponse> {
       maxAge: 365 * 24 * 60 * 60,
     })
   return response
+}
+
+/** Error di proxy tidak sampai ke `app/error.tsx`, jadi fms-be yang mati atau lambat dijawab di sini. */
+export async function proxy(request: NextRequest): Promise<NextResponse> {
+  try {
+    return await decide(request)
+  } catch (err) {
+    console.error(err)
+    return new NextResponse(
+      translate(
+        localeFromCookieHeader(request.headers.get('cookie')),
+        'Server belum bisa dihubungi. Tunggu sebentar lalu muat ulang halaman.',
+      ),
+      { status: 503, headers: { 'content-type': 'text/plain; charset=utf-8', 'retry-after': '5' } },
+    )
+  }
 }
 
 /** Yang dikecualikan cuma file statis: tidak ada kode server yang bisa menerima `x-fms-site` palsu. */

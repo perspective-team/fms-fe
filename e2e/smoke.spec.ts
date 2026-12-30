@@ -71,7 +71,9 @@ test('sesi dicabut saat halaman terbuka: panggilan API berikutnya ke login', asy
   await other.post('/api/auth/logout')
   await other.dispose()
   await fleet.getByRole('button', { name: /DT-101/ }).click()
-  await expect(page).toHaveURL(/\/login\?next=%2Flive/, { timeout: 15_000 })
+  await expect(page).toHaveURL(new RegExp(`/login\\?next=${encodeURIComponent(s('/live'))}`), {
+    timeout: 15_000,
+  })
 })
 
 type LabelMap = {

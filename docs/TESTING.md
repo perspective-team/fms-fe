@@ -4,11 +4,12 @@ Kembali ke [README](../README.md). Hasil yang sudah pernah dijalankan ada di [e2
 
 Tes Playwright di `e2e/` membuka aplikasi sungguhan, jadi `fms-be`, simulator, dan `fms-fe` harus sudah jalan.
 
-> Isi multi-site (`6c092b59`) belum dites e2e. `make e2e-stack` sudah menyalakan satu simulator per site, tetapi belum pernah dijalankan. Hampir semua spec memakai unit site `bka` (`DT-103`, `DT-204`), jadi `bka` harus aktif di fms-be dan ikut di `SIM_SITES` (bawaan `mbma:1 wbn:2` tidak memuatnya).
+> Isi multi-site (`6c092b59`) belum dites e2e. `make e2e-stack` sudah menyalakan satu simulator per site, tetapi belum pernah dijalankan. Langkah lengkap dengan database sendiri ada di [rencana catch-up](superpowers/plans/2026-12-30-catchup-6c092b5.md#rencana-e2e-belum-pernah-dijalankan). Hampir semua spec memakai unit site `bka` (`DT-103`, `DT-204`), jadi `bka` harus aktif di fms-be dan ikut di `SIM_SITES` (bawaan `mbma:1 wbn:2` tidak memuatnya).
 
 ## Cara jalan
 
-1. Di `../fms-be`: `make dev`.
+1. Di `../fms-be`: `make dev`. Jangan dari worktree kedua: Postgres dan Redis bersama bisa dibuat ulang.
+   Database baru: Masuk cepat harus dinyalakan dulu (`core.app_setting.quick_login_enabled`), kalau tidak semua akun demo ditolak.
 2. Di sini: `make e2e-stack` (satu simulator per site, lalu `pnpm dev` dengan Demo Panel).
 3. Di terminal lain: `pnpm e2e`. Satu file saja: `pnpm e2e e2e/smoke.spec.ts`.
 4. Selesai: `make e2e-stack-down` menghapus container simulator (`fms-fe-e2e-sim-<site>`) untuk site di `SIM_SITES`. `fms-be` dan demo lama tidak disentuh.
@@ -37,6 +38,9 @@ Jangan jalankan bareng tes berat lain: laptop yang kelebihan beban bikin tes gag
 
 Kalau api memakai database lain, isi `SIM_DB_NAME`, `E2E_DATABASE_URL`, dan `MAPCONV_DB_NAME` (yang terakhir di fms-be)
 ke database yang sama.
+
+`site-rewrite.spec.ts` membaca file yang disimpan api. Jalankan dengan `SITE_MAPS_DIR=<path absolut fms-be>/data/local/site-maps pnpm e2e`,
+supaya foldernya sama dengan folder api.
 
 `site-map-import.spec.ts` juga butuh `make mapconv SITE=<id>` di `../fms-be`.
 

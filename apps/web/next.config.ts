@@ -19,7 +19,8 @@ const nextConfig: NextConfig = {
   compress: false,
   allowedDevOrigins: ['*.local', '192.168.*.*', '10.*.*.*', '172.*.*.*'],
   // proxy.ts memotong body di 10 MB tanpa error: DXF desain boleh 20 MB (overlay.schema.ts) ditambah ruang multipart
-  experimental: { proxyClientMaxBodySize: '22mb' },
+  // proxyTimeout (bawaan 30 detik): menggabung potongan peta besar di fms-be boleh sampai 10 menit
+  experimental: { proxyClientMaxBodySize: '22mb', proxyTimeout: 11 * 60_000 },
   async headers() {
     return [
       {

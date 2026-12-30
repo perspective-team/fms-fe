@@ -35,9 +35,9 @@ type TzHolder = typeof globalThis & { __fmsSiteTz?: string }
 let resolveSiteTz: (() => string) | null = null
 
 /**
- * Zona waktu operasi site dari profil aktif (`site.json > site.timezone`). Dipasang per request saat konteks
- * dimuat (`applyContext` di `apps/web/src/lib/server/ui-context.ts`, dari `GET /api/ui/context`; browser lewat
- * `SiteTimeZoneSync`). Semua jam, tanggal, jam shift, dan hari kalender laporan pakai zona ini, tanpa konversi
+ * Zona waktu operasi site dari profil aktif (`site.json > site.timezone`). Browser memasangnya
+ * lewat `SiteTimeZoneSync`; server web per request, lewat `setSiteTimeZoneResolver` di
+ * `apps/web/src/lib/server/ui-context.ts`. Semua jam, tanggal, jam shift, dan hari kalender laporan pakai zona ini, tanpa konversi
  * (meeting 11 Des).
  */
 export function setSiteTimeZone(tz: string): void {
@@ -228,7 +228,7 @@ export function fmtMonthYear(d: Date | string | number): string {
   return df('monthYear').format(toDate(d))
 }
 
-/** Nama hari (zona tampilan): `Minggu` / `Sunday` */
+/** Nama hari (zona site): `Minggu` / `Sunday` */
 export function fmtWeekday(d: Date | string | number): string {
   return df('weekday').format(toDate(d))
 }

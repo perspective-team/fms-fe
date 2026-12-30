@@ -63,8 +63,8 @@ type ProfileHolder = typeof globalThis & {
 }
 
 /**
- * Pasang profil site proses ini. Web memasangnya lewat `applyContext` di `apps/web/src/lib/server/ui-context.ts`
- * (dari `GET /api/ui/context`), yang juga memasang zona waktu site.
+ * Pasang profil site proses ini. Web tidak memakainya: profilnya per request, lewat `setSiteProfileResolver` di
+ * `apps/web/src/lib/server/ui-context.ts`.
  */
 export function setActiveSiteProfile(id: SiteProfileId): void {
   ;(globalThis as ProfileHolder).__fmsSiteProfile = id
