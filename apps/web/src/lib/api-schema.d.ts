@@ -136,7 +136,7 @@ export interface paths {
     put?: never
     /**
      * Acknowledge, assign, note, resolve or dismiss an alert
-     * @description action is ack, assign, note, resolve or dismiss. The optional JSON body {"note": up to 500 characters, "assignee": up to 80} is trimmed; a body that does not fit is ignored. A breakdown alert is acknowledged, assigned (to a mechanic) and resolved through its breakdown.
+     * @description action is ack, assign, note, resolve or dismiss. The optional JSON body {"note": up to 500 characters, "assignee": up to 80} is trimmed; a body that does not fit is 400. A breakdown alert is acknowledged, assigned (to a mechanic) and resolved through its breakdown.
      */
     post: operations['alerts-action']
     delete?: never
@@ -965,7 +965,7 @@ export interface paths {
     put?: never
     /**
      * Activate or deactivate a fleet
-     * @description action is activate or deactivate. The body of activate is optional: {"unitIds": [up to 12 unit codes]} gives each truck an assign_fleet order; a body that does not fit is ignored.
+     * @description action is activate or deactivate. The body of activate is optional: {"unitIds": [up to 200 unit codes]} gives each truck an assign_fleet order; more trucks than the fleet limit of the site is 400 FLEET_LIMIT.
      */
     post: operations['fleet-action']
     delete?: never
@@ -1277,7 +1277,7 @@ export interface paths {
     put?: never
     /**
      * Add a unit
-     * @description JSON body, checked field by field in this order; [id (create only; trimmed, upper case, like DT-110 or ADT 108),] modelId (an equipment model), year (integer 1990 to 2100 or null), hmStart (0 to 999999), gpsImei, fuelFlowMeter, dashcam, tablet (text of at most 40 characters or null; every one is required), isActive.
+     * @description JSON body, checked field by field in this order; [id (create only; trimmed, upper case, like DT-110 or ADT 108),] modelId (an equipment model), year (integer 1990 to 2100 or null), hmStart (0 to 999999), haulGroup (optional: internal, external or null; left out on an update it stays), gpsImei, fuelFlowMeter, dashcam, tablet (text of at most 40 characters or null; every one is required), isActive.
      */
     post: operations['master-units-create']
     delete?: never
@@ -1305,7 +1305,7 @@ export interface paths {
     head?: never
     /**
      * Change a unit
-     * @description The key in the URL is upper-cased and must be 2 to 20 characters of letters, digits, hyphens, single spaces. JSON body, checked field by field in this order; [id (create only; trimmed, upper case, like DT-110 or ADT 108),] modelId (an equipment model), year (integer 1990 to 2100 or null), hmStart (0 to 999999), gpsImei, fuelFlowMeter, dashcam, tablet (text of at most 40 characters or null; every one is required), isActive. expectUpdatedAt (optional ISO date-time with Z or an offset): the updatedAt the form was opened with, a different one is 409 MASTER_STALE.
+     * @description The key in the URL is upper-cased and must be 2 to 20 characters of letters, digits, hyphens, single spaces. JSON body, checked field by field in this order; [id (create only; trimmed, upper case, like DT-110 or ADT 108),] modelId (an equipment model), year (integer 1990 to 2100 or null), hmStart (0 to 999999), haulGroup (optional: internal, external or null; left out on an update it stays), gpsImei, fuelFlowMeter, dashcam, tablet (text of at most 40 characters or null; every one is required), isActive. expectUpdatedAt (optional ISO date-time with Z or an offset): the updatedAt the form was opened with, a different one is 409 MASTER_STALE.
      */
     patch: operations['master-units-update']
     trace?: never
@@ -2251,7 +2251,7 @@ export interface paths {
     }
     /**
      * Live events of the control room (SSE)
-     * @description Server-Sent Events. The session is checked before the stream opens: without one the answer is the JSON error (the message is always Indonesian). The stream starts with `retry: 3000`. Every event is one `data:` line holding `{"type": ..., "data": ...}` (there is no `event:` field). A `: ping` comment comes every 15 s. A client that falls more than 1 MiB behind is dropped; reconnect and refetch. First `snapshot` and `clock`, then every `ui:events` event the role may see (units, clock, kpi, alerts, orders, messages, site changes). The access is checked again every 30 s: `site_changed` `{kind: "access"}` when the role changed, the end of the stream when the account may no longer open the site.
+     * @description Server-Sent Events. The session is checked before the stream opens: without one the answer is the JSON error. The stream starts with `retry: 3000`. Every event is one `data:` line holding `{"type": ..., "data": ...}` (there is no `event:` field). A `: ping` comment comes every 15 s. A client that falls more than 1 MiB behind is dropped; reconnect and refetch. First `snapshot` and `clock`, then every `ui:events` event the role may see (units, clock, kpi, alerts, orders, messages, site changes). The access is checked again every 30 s: `site_changed` `{kind: "access"}` when the role changed, the end of the stream when the account may no longer open the site.
      */
     get: operations['control-stream']
     put?: never
@@ -2273,7 +2273,7 @@ export interface paths {
     put?: never
     /**
      * Report a breakdown of the unit
-     * @description Report a breakdown of the unit (201). B09 (Lainnya) needs a note of at least 3 characters. A second report while one is open answers 409.
+     * @description Report a breakdown of the unit (201). B09 (Lainnya) needs a note of at least 3 characters. A second report while one is open answers 409. Send a `clientId` made once per tap: a resend with the same id changes nothing and gets the answer of the call that took effect. `data` is null when that breakdown is resolved by now.
      */
     post: operations['tablet-breakdown']
     delete?: never
@@ -2333,7 +2333,7 @@ export interface paths {
     put?: never
     /**
      * Operator login with PIN (sets the fms_tablet cookie)
-     * @description Operator login with the PIN. Closes older open sessions of the unit and of the operator, puts the unit on Standby (S04) unless it is in breakdown, and sets the fms_tablet cookie (13 h). With header `X-FMS-Client: android` the body also carries `token`: send it as `Authorization: Bearer <token>` on every later call. After 5 wrong PINs the operator waits 30 seconds (PIN_COOLDOWN).
+     * @description Operator login with the PIN. Closes older open sessions of the unit and of the operator, puts the unit on Standby (S04) unless it is in breakdown, and sets the fms_tablet cookie (13 h; renewed by the later calls, at most once an hour, up to 2 hours after the end of the next shift, then the PIN is needed again). With header `X-FMS-Client: android` the body also carries `token`: send it as `Authorization: Bearer <token>` on every later call. After 5 wrong PINs the operator waits 30 seconds (PIN_COOLDOWN).
      */
     post: operations['tablet-login']
     delete?: never
@@ -2353,7 +2353,7 @@ export interface paths {
     put?: never
     /**
      * Technical logout: closes the session and holds the unit
-     * @description Technical logout (not Shift end): closes the session of the token, if still open, without HM end, holds the unit and revokes the token. Always answers `loggedOut: true`, also without a session, so a retry is safe.
+     * @description Technical logout (not Shift end): closes the session of the token, if still open, without HM end, holds the unit and revokes the token. Always answers `loggedOut: true`, also without a session, so a retry is safe. A token of another site is left alone and the cookie stays.
      */
     post: operations['tablet-logout']
     delete?: never
@@ -2531,7 +2531,7 @@ export interface paths {
     }
     /**
      * Operators who may log in on a unit now
-     * @description The login list of a unit: operators of the crew on shift (both crews in the 60 minutes before the next shift) and crew members working on other units. No session needed.
+     * @description The login list of a unit: operators of the crew on shift (both crews in the 60 minutes before the next shift) and crew members working on other units. `expected` is the operator the control room picked for this unit: first in the list, also from another crew. No session needed.
      */
     get: operations['tablet-roster']
     put?: never
@@ -2633,7 +2633,7 @@ export interface paths {
     put?: never
     /**
      * Set the unit status from the tablet
-     * @description Set the unit status from the tablet. Standby and delay need a `reasonCode` of that category; offline and breakdown cannot be chosen. `operating` is Mulai kerja (same checks as start-work, the answer then has `acknowledgedAt`), or nothing when the unit already operates.
+     * @description Set the unit status from the tablet. Standby and delay need a `reasonCode` of that category; offline and breakdown cannot be chosen. `operating` is Mulai kerja (same checks as start-work, the answer then has `acknowledgedAt`), or nothing when the unit already operates. Send a `clientId` made once per tap: a resend with the same id changes nothing and gets the answer of the call that took effect.
      */
     post: operations['tablet-status']
     delete?: never
@@ -2651,7 +2651,7 @@ export interface paths {
     }
     /**
      * Live events of the logged-in unit (SSE)
-     * @description Server-Sent Events. The session is checked before the stream opens: without one the answer is the JSON error (the message is always Indonesian). The stream starts with `retry: 3000`. Every event is one `data:` line holding `{"type": ..., "data": ...}` (there is no `event:` field). A `: ping` comment comes every 15 s. A client that falls more than 1 MiB behind is dropped; reconnect and refetch. First `snapshot` `{units: UnitLive[], kpi: null}` (when the live snapshot exists) and `clock` `{simTime, speed, paused, weather?}`, then:
+     * @description Server-Sent Events. The session is checked before the stream opens: without one the answer is the JSON error. The stream starts with `retry: 3000`. Every event is one `data:` line holding `{"type": ..., "data": ...}` (there is no `event:` field). A `: ping` comment comes every 15 s. A client that falls more than 1 MiB behind is dropped; reconnect and refetch. First `snapshot` `{units: UnitLive[], kpi: null}` (when the live snapshot exists) and `clock` `{simTime, speed, paused, weather?}`, then:
      *
      *     - `units`: UnitLite[] of the own unit and units within 500 m on every tick, farther units every 5th tick
      *     - `clock`: the site clock
@@ -2662,9 +2662,9 @@ export interface paths {
      *     - `zone`: `{unitId, geofenceId, kind: enter|exit, ts}`
      *     - `alert`, `alert_updated`: alerts of the unit
      *     - `site_changed`: `{kind: road|basemap|overlay|cutover}` (refetch the roads, the map, or the state)
-     *     - `heartbeat`: `{}` every 5 s; none for 15 s means the connection is dead
+     *     - `heartbeat`: `{at}` (server time) every 5 s; none for 15 s means the connection is dead
      *
-     *     Ignore unknown types. The server checks the session every minute and ends the stream once it is closed (Shift end, another login, timeout): the reconnect then gets 401 TABLET_LOGIN_REQUIRED. Nothing missed while disconnected is replayed: refetch `/api/tablet/state` and `/api/tablet/roads` after every reconnect.
+     *     Ignore unknown types. The server checks the session every minute and ends the stream once it is closed (Shift end, another login, timeout), past its longest time, or the site is switched off: the reconnect then gets 401 TABLET_LOGIN_REQUIRED, or 404 for the site. Nothing missed while disconnected is replayed: refetch `/api/tablet/state` and `/api/tablet/roads` after every reconnect.
      */
     get: operations['tablet-stream']
     put?: never
@@ -3734,6 +3734,7 @@ export interface components {
       [key: string]: unknown
     }
     BreakdownOutputBody: {
+      /** @description The breakdown of the unit. Null: a resend of a report whose breakdown is resolved by now. */
       data: components['schemas']['BreakdownDTO']
     } & {
       [key: string]: unknown
@@ -6511,7 +6512,7 @@ export interface components {
     }
     RosterDTO: {
       crew: string
-      /** @description Id of the operator the roster puts on the unit this shift, null when nobody or not on the list. */
+      /** @description Id of the operator the control room picked for this unit: the first row of operators, select it on the login screen. Null when nobody was picked. */
       expected: string | null
       operators: components['schemas']['RosterOperatorDTO'][] | null
       others: components['schemas']['RosterOtherDTO'][] | null
@@ -7252,7 +7253,7 @@ export interface components {
       quickMessages: components['schemas']['QuickMessage'][] | null
       /**
        * Format: int32
-       * @description Valid trips of this operator in the shift of the session. live.rit stays the count of the unit.
+       * @description Trips of this operator in the shift of ritaseToday, on any unit. live.rit stays the count of the unit.
        */
       ritase: number
       ritaseToday: components['schemas']['StateRitaseTodayDTO']
@@ -7355,7 +7356,7 @@ export interface components {
       operatorShift: number
       /**
        * Format: date-time
-       * @description When the day count starts again: the next day shift.
+       * @description End of this shift: fetch the state again then, the counts move to the next shift.
        */
       resetAt: string
       /** @enum {string} */
@@ -8231,7 +8232,7 @@ export interface components {
       avgCycleS: number
       /** Format: double */
       avgQueueS: number
-      /** @description Operator the roster puts on the unit this shift. */
+      /** @description Operator the control room picked for the unit, not logged in on the tablet yet. */
       expectedOperatorId: string | null
       /** Format: double */
       fuelUsedL: number
@@ -8955,7 +8956,7 @@ export interface operations {
         toAt?: string
         /** @description Comma list of open, acknowledged, in_progress, resolved, dismissed. */
         status?: string
-        /** @description Comma list of alert types (breakdown, overspeed, fuel_anomaly, geofence_violation, idle, offline, dispatch_suggestion, hm_missing, fatigue, fit_to_work, left_dump_loaded, system). */
+        /** @description Comma list of alert types (breakdown, overspeed, fuel_anomaly, geofence_violation, idle, offline, dispatch_suggestion, hm_missing, fatigue, fit_to_work, left_dump_loaded, standby_moving, system). */
         type?: string
         /** @description Comma list of info, warning, critical. */
         severity?: string
@@ -12546,6 +12547,8 @@ export interface operations {
         fromAt?: string
         /** @description End of the free range, ISO datetime with offset, after fromAt and at most 92 days later; cut to now. Needs fromAt. */
         toAt?: string
+        /** @description internal, external or all (default; also for an unknown value). Ignored on a site without haul groups. */
+        haul?: string
         /** @description xlsx gives the Excel file, csv the CSV file; any other value gives the JSON preview (the same sheets). */
         format?: string
       }
@@ -16446,7 +16449,7 @@ export interface operations {
       /**
        * @description Conflict. `error.code`:
        *
-       *     - `CONFLICT`: the unit is in breakdown
+       *     - `CONFLICT`: the unit is in breakdown; or this `clientId` was only recorded because a newer status applies
        *     - `P2H_REQUIRED`: `operating` before the P2H
        *     - `NO_ASSIGNMENT`: `operating` without an assignment
        *     - `ALREADY_OPERATING`: `operating` while another request just started work (a race): treat it as success
