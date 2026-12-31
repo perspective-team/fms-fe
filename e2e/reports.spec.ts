@@ -53,6 +53,10 @@ test('tabel laporan: 50 baris di layar, semua baris saat cetak', async ({ page }
     .filter({ has: page.getByRole('heading', { name: 'Kejadian overspeed' }) })
   const rows = section.locator('tbody tr')
   await expect(rows.first()).toBeVisible({ timeout: 30_000 })
+  // baris periode sebelumnya masih tampil sampai data 30 hari datang
+  await expect(rows.nth(50))
+    .toBeAttached({ timeout: 10_000 })
+    .catch(() => {})
   const total = await rows.count()
   test.skip(total <= 50, `butuh > 50 event overspeed di seed 30 hari, ada ${total}`)
 

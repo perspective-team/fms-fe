@@ -155,8 +155,11 @@ test('router ke site lain tanpa muat ulang: halaman dimuat ulang penuh', async (
     }, href)
 
   // pembanding: di site yang sama router memang tidak memuat ulang
-  await push('/mbma/units')
-  await expect(page).toHaveURL(/\/mbma\/units$/)
+  // diulang: push sebelum React siap (mode dev) hilang begitu saja
+  await expect(async () => {
+    await push('/mbma/units')
+    await expect(page).toHaveURL(/\/mbma\/units$/, { timeout: 2_000 })
+  }).toPass({ timeout: 30_000 })
   await expect(page.getByRole('heading', { name: 'Unit', exact: true, level: 1 })).toBeVisible()
   expect(await marked()).toBe(true)
 
@@ -301,6 +304,8 @@ test('/live membuka site terakhir, dan next kembali ke halaman yang diminta', as
   await page.goto('/wbn/live')
   await page.goto('/live')
   await expect(page).toHaveURL(/\/wbn\/live$/)
+  // halaman ditinggal dulu: sesudah logout ia pindah sendiri ke /login dan membatalkan goto di bawah
+  await page.goto('about:blank')
   expect((await ctx.request.post('/api/auth/logout')).ok()).toBe(true)
   await page.goto('/mbma/alerts')
   await expect(page).toHaveURL(/\/login\?next=%2Fmbma%2Falerts$/)

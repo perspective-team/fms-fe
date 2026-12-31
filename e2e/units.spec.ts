@@ -88,7 +88,8 @@ test('detail: kolom kiri, tab, peta mini ke Site Monitor', async ({ page }) => {
   await page.getByRole('button', { name: 'Rentang tanggal' }).click()
   await page.getByRole('button', { name: 'Kemarin', exact: true }).click()
   await expect(page).toHaveURL(/period=custom&fromAt=.+&toAt=/)
-  await expect(page.getByRole('button', { name: /sampai/ })).toHaveAttribute('aria-pressed', 'true')
+  // angka di depan: isian "Tanggal sampai" di popover yang sedang menutup tidak ikut cocok
+  await expect(page.getByRole('button', { name: /\d sampai \d/ })).toHaveAttribute('aria-pressed', 'true')
   await page.getByRole('button', { name: 'Hari ini', exact: true }).click()
   await expect(page).toHaveURL(/period=today/)
   await expect(page).not.toHaveURL(/fromAt/)

@@ -4,7 +4,7 @@ Kembali ke [README](../README.md). Hasil yang sudah pernah dijalankan ada di [e2
 
 Tes Playwright di `e2e/` membuka aplikasi sungguhan, jadi `fms-be`, simulator, dan `fms-fe` harus sudah jalan.
 
-> Isi multi-site (`6c092b59`) belum dites e2e. `make e2e-stack` sudah menyalakan satu simulator per site, tetapi belum pernah dijalankan. Langkah lengkap dengan database sendiri ada di [rencana catch-up](superpowers/plans/2026-12-30-catchup-6c092b5.md#rencana-e2e-belum-pernah-dijalankan). Hampir semua spec memakai unit site `bka` (`DT-103`, `DT-204`), jadi `bka` harus aktif di fms-be dan ikut di `SIM_SITES` (bawaan `mbma:1 wbn:2` tidak memuatnya).
+> Multi-site (`6c092b59`) lulus e2e penuh pada 31 Des 2026, hasilnya di [e2e-baseline.md](e2e-baseline.md#multi-site-31-des-2026). Langkah dengan database dan Redis sendiri, supaya data `make dev` tidak tersentuh, ada di [rencana catch-up](superpowers/plans/2026-12-30-catchup-6c092b5.md#e2e-dengan-database-sendiri). Hampir semua spec memakai unit site `bka` (`DT-103`, `DT-204`), jadi `bka` harus aktif di fms-be dan ikut di `SIM_SITES` (bawaan `mbma:1 wbn:2` tidak memuatnya).
 
 ## Cara jalan
 
@@ -42,7 +42,8 @@ ke database yang sama.
 `site-rewrite.spec.ts` membaca file yang disimpan api. Jalankan dengan `SITE_MAPS_DIR=<path absolut fms-be>/data/local/site-maps pnpm e2e`,
 supaya foldernya sama dengan folder api.
 
-`site-map-import.spec.ts` juga butuh `make mapconv SITE=<id>` di `../fms-be`.
+`site-map-import.spec.ts` juga butuh `make mapconv SITE=<id>` di `../fms-be`, dengan image yang sudah multi-site
+(`MAPCONV_IMAGE=ghcr.io/perspective-team/perspective-fms-worker:sha-6c092b5`). Tanpa itu statusnya tetap "Menunggu" dan tesnya gagal.
 
 ## Simulator tanpa image
 
