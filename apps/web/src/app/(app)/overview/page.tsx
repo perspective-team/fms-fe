@@ -5,5 +5,5 @@ import { pageTitle } from '@/lib/server/i18n'
 export const generateMetadata = localized(localized(pageTitle('Ringkasan')))
 
 export default function OverviewPage() {
-  return <OverviewView />
+  return <OverviewView mode="shift" />
 }

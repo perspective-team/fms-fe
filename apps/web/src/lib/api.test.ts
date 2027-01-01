@@ -1,18 +1,37 @@
-import { describe, expect, it } from 'vitest'
-import { ApiError, loginRedirect, shouldRetry } from './api'
+import { afterEach, describe, expect, it, vi } from 'vitest'
+import { ApiError, api, loginRedirect, shouldRetry } from './api'
+
+afterEach(() => vi.unstubAllGlobals())
+
+describe('api', () => {
+  it('memanggil API site di alamat tab, API global tanpa awalan', async () => {
+    const fetchMock = vi.fn(async (_url: string) => Response.json({ data: 1 }))
+    vi.stubGlobal('fetch', fetchMock)
+    vi.stubGlobal('window', { location: { pathname: '/mbma/live' } })
+    await api('/api/units')
+    await api('/api/auth/logout')
+    vi.stubGlobal('window', { location: { pathname: '/live' } })
+    await api('/api/units')
+    expect(fetchMock.mock.calls.map(([url]) => url)).toEqual([
+      '/mbma/api/units',
+      '/api/auth/logout',
+      '/api/units',
+    ])
+  })
+})
 
 describe('loginRedirect', () => {
-  const live = { pathname: '/live', search: '?unit=DT-101' }
+  const live = { pathname: '/mbma/live', search: '?unit=DT-101' }
 
   it('401 di control room ke login, halaman asal ikut di next', () => {
-    expect(loginRedirect(401, '/api/units', live)).toBe('/login?next=%2Flive%3Funit%3DDT-101')
+    expect(loginRedirect(401, '/api/units', live)).toBe('/login?next=%2Fmbma%2Flive%3Funit%3DDT-101')
   })
 
   it('selain 401, form login, API tablet, dan halaman tablet atau login tidak dialihkan', () => {
     expect(loginRedirect(403, '/api/units', live)).toBeNull()
     expect(loginRedirect(401, '/api/auth/login', live)).toBeNull()
     expect(loginRedirect(401, '/api/tablet/state', live)).toBeNull()
-    expect(loginRedirect(401, '/api/units', { pathname: '/tablet', search: '' })).toBeNull()
+    expect(loginRedirect(401, '/api/units', { pathname: '/mbma/tablet', search: '' })).toBeNull()
     expect(loginRedirect(401, '/api/units', { pathname: '/login', search: '' })).toBeNull()
   })
 })

@@ -69,8 +69,19 @@ export const UNIT_ID_RE = /^[A-Z0-9]{1,10}(?:[ -][A-Z0-9]{1,8}){1,3}$/
 /** Kode operator: batubara `OPR-0001`, nikel per site `OPR-W0001` (WBN) / `OPR-M0001` (MBMA), staf `STF-01`. */
 export const OPERATOR_ID_RE = /^(?:OPR-[A-Z]?\d{4}|STF-\d{2})$/
 
-export const ROLES = ['dispatcher', 'safety', 'manager', 'maintenance', 'admin', 'developer'] as const
-export type Role = (typeof ROLES)[number]
+export const BUILTIN_ROLES = [
+  'dispatcher',
+  'safety',
+  'manager',
+  'maintenance',
+  'admin',
+  'central_admin',
+  'developer',
+  'owner',
+] as const
+export type BuiltinRole = (typeof BUILTIN_ROLES)[number]
+/** Id baris `core.role`: role bawaan atau role buatan sendiri. */
+export type RoleId = string
 
 export const SHIFT_CODES = ['DS', 'NS'] as const
 export type ShiftCode = (typeof SHIFT_CODES)[number]
@@ -102,12 +113,18 @@ export const ALERT_TYPES = [
   'fit_to_work',
   /** truk bermuatan masuk area buang lalu keluar sebelum selesai buang (C-2) */
   'left_dump_loaded',
+  /** unit bergerak padahal Standby diset control room */
+  'standby_moving',
   'system',
 ] as const
 export type AlertType = (typeof ALERT_TYPES)[number]
 
 export const ALERT_SEVERITIES = ['info', 'warning', 'critical'] as const
 export type AlertSeverity = (typeof ALERT_SEVERITIES)[number]
+
+/** Kelompok hauling site (MBMA): internal = pit ke titik antara, eksternal = titik antara ke pabrik. */
+export const HAUL_GROUPS = ['internal', 'external'] as const
+export type HaulGroup = (typeof HAUL_GROUPS)[number]
 
 export const WEATHER_CONDITIONS = ['cerah', 'berawan', 'hujan_ringan', 'hujan_lebat', 'kabut'] as const
 export type WeatherCondition = (typeof WEATHER_CONDITIONS)[number]

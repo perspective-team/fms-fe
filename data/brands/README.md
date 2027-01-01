@@ -7,8 +7,8 @@ Ganti merek: isi `FMS_BRAND=enigma` di `.env` fms-be, lalu restart fms-be. fms-f
 aktif diambil dari fms-be (`brand` di `GET /api/ui/context`), `brand.json` dibaca dari folder ini, file logonya
 disajikan fms-be (`GET /api/brand/<file>`), jadi isi folder merek harus sama di kedua repo.
 
-Urutan pilihan (diputuskan fms-be): env `FMS_BRAND` > `brand.profile` di `site.json` profil site aktif > `btp`. fms-fe
-memakai `btp` kalau folder merek itu tidak ada di sini atau fms-be sedang mati.
+Urutan pilihan: env `FMS_BRAND` di `.env` (berlaku untuk server itu, semua site) > `btp`. Folder yang tidak ada
+jatuh ke `btp`.
 
 `brand.json`:
 

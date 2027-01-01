@@ -30,10 +30,14 @@ const TZ_LABELS: Record<string, string> = {
 // globalThis: Next bisa memuat modul ini lebih dari sekali dalam satu proses (sama dengan jadwal shift)
 type TzHolder = typeof globalThis & { __fmsSiteTz?: string }
 
+// Sengaja bukan globalThis: komponen klien saat SSR memakai salinan modul ini sendiri dan berjalan di luar konteks
+// request, jadi resolver server tidak boleh sampai ke sana (di web jam komponen klien menunggu `useMounted()`).
+let resolveSiteTz: (() => string) | null = null
+
 /**
- * Zona waktu operasi site dari profil aktif (`site.json > site.timezone`). Dipasang per request saat konteks
- * dimuat (`applyContext` di `apps/web/src/lib/server/ui-context.ts`, dari `GET /api/ui/context`; browser lewat
- * `SiteTimeZoneSync`). Semua jam, tanggal, jam shift, dan hari kalender laporan pakai zona ini, tanpa konversi
+ * Zona waktu operasi site dari profil aktif (`site.json > site.timezone`). Browser memasangnya
+ * lewat `SiteTimeZoneSync`; server web per request, lewat `setSiteTimeZoneResolver` di
+ * `apps/web/src/lib/server/ui-context.ts`. Semua jam, tanggal, jam shift, dan hari kalender laporan pakai zona ini, tanpa konversi
  * (meeting 11 Des).
  */
 export function setSiteTimeZone(tz: string): void {
@@ -41,7 +45,12 @@ export function setSiteTimeZone(tz: string): void {
 }
 
 export function siteTimeZone(): string {
-  return (globalThis as TzHolder).__fmsSiteTz ?? DEFAULT_SITE_TZ
+  return resolveSiteTz?.() ?? (globalThis as TzHolder).__fmsSiteTz ?? DEFAULT_SITE_TZ
+}
+
+/** Zona per request (web multi site). null = balik ke `setSiteTimeZone` (worker, simulator, browser, tes). */
+export function setSiteTimeZoneResolver(r: (() => string) | null): void {
+  resolveSiteTz = r
 }
 
 /** Label zona: `WITA`, `WIB`, `WIT`. Default zona site aktif. */
@@ -172,6 +181,7 @@ const DATE_OPTIONS = {
   timeSec: { hour: '2-digit', minute: '2-digit', second: '2-digit', hourCycle: 'h23' },
   date: { day: 'numeric', month: 'short', year: 'numeric' },
   dateShort: { day: 'numeric', month: 'short' },
+  monthYear: { month: 'short', year: 'numeric' },
   weekday: { weekday: 'long' },
 } satisfies Record<string, Intl.DateTimeFormatOptions>
 
@@ -211,6 +221,11 @@ export function fmtDate(d: Date | string | number): string {
 /** Tanggal pendek tanpa tahun: `5 Nov` */
 export function fmtDateShort(d: Date | string | number): string {
   return df('dateShort').format(toDate(d))
+}
+
+/** Bulan dan tahun: `Nov 2026` */
+export function fmtMonthYear(d: Date | string | number): string {
+  return df('monthYear').format(toDate(d))
 }
 
 /** Nama hari (zona site): `Minggu` / `Sunday` */

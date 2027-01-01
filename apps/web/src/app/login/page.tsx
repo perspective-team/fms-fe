@@ -1,10 +1,10 @@
-import { masterFiles } from '@fms/shared/master'
+import type { Route } from 'next'
 import { redirect } from 'next/navigation'
 import { FullLogo } from '@/components/brand/logo'
 import { LanguageSwitch } from '@/components/shell/language-switch'
 import { localized, tr } from '@/lib/i18n'
-import { env } from '@/lib/server/env'
 import { applyRequestLocale, pageTitle } from '@/lib/server/i18n'
+import { landingPath } from '@/lib/server/session'
 import { uiContext } from '@/lib/server/ui-context'
 import { LoginForm } from './login-form'
 
@@ -13,31 +13,22 @@ export const dynamic = 'force-dynamic'
 
 export default async function LoginPage({ searchParams }: PageProps<'/login'>) {
   await applyRequestLocale()
-  // profil site aktif (nama site, akun demo) ikut terpasang dari konteks ini
-  const home = (await uiContext()).session?.home
-  if (home) redirect(home)
+  const { account, quickLogin } = await uiContext()
+  if (account) redirect(landingPath(account) as Route)
 
-  const sp = await searchParams
-  const next =
-    typeof sp.next === 'string' && sp.next.startsWith('/') && !sp.next.startsWith('//') ? sp.next : null
-  const users = masterFiles.users()
-  const demo = env().DEMO_PANEL_ENABLED
-  const cfg = await import('@fms/shared/config').then((m) => m.loadSiteConfig())
+  // dinilai server saat login; lebih dari 300 huruf ditolak skema, jadi dibuang supaya login tetap bisa
+  const { next } = await searchParams
 
   return (
     <main className="relative grid min-h-dvh lg:grid-cols-[1fr_480px]">
-      {/* Peta site sebagai latar: terasa produk tambang, bukan template login */}
+      {/* Peta site contoh sebagai latar: terasa produk tambang, bukan template login */}
       <div aria-hidden className="relative hidden overflow-hidden lg:block">
         <img
-          src="/api/map/site/basemap-dark.webp"
+          src="/map/basemap-dark.webp"
           alt=""
           className="absolute inset-0 size-full object-cover opacity-70"
         />
         <div className="absolute inset-0 bg-gradient-to-r from-transparent to-bg" />
-        <div className="absolute bottom-10 left-10 flex max-w-md flex-col gap-2">
-          <p className="stretch-condensed text-kpi font-semibold text-ink">{cfg.site.name}</p>
-          <p className="text-ui text-ink-2">{cfg.site.region}</p>
-        </div>
       </div>
 
       <div className="flex flex-col justify-center gap-10 border-l border-line bg-surface-1 px-8 py-12 sm:px-12">
@@ -51,20 +42,15 @@ export default async function LoginPage({ searchParams }: PageProps<'/login'>) {
 
         <LanguageSwitch className="self-start" />
         <LoginForm
-          next={next}
-          quickUsers={
-            demo
-              ? users.users
-                  .filter((u) => u.quick_login !== false)
-                  .map((u) => ({ username: u.username, name: u.name, title: u.title }))
-              : []
-          }
-          demoPassword={demo ? users.password_demo : null}
+          next={typeof next === 'string' && next.length <= 300 ? next : undefined}
+          quickUsers={quickLogin?.users ?? []}
+          demoPassword={quickLogin?.password ?? null}
         />
 
         <p className="text-label text-ink-3">
-          {tr('Tablet operator dibuka di alamat')} <span className="font-medium text-ink-2">/tablet</span>{' '}
-          {tr('pada perangkat di unit.')}
+          {tr('Tablet operator dibuka di alamat')}{' '}
+          <span className="font-medium text-ink-2">{'/<site>/tablet'}</span>{' '}
+          {tr('pada perangkat di unit. Ganti <site> dengan kode site.')}
         </p>
       </div>
     </main>

@@ -1,3 +1,5 @@
+import { HAUL_GROUPS, type HaulGroup } from '@fms/shared'
+import { HAUL_LABEL } from '@/lib/haul-plan'
 import { tr } from '@/lib/i18n'
 import {
   delayCodeCreateSchema,
@@ -19,6 +21,7 @@ export type UnitRow = {
   modelId: string
   year: number | null
   hmStart: number
+  haulGroup: HaulGroup | null
   devices: Record<string, string | null>
   fleetId: string | null
   isActive: boolean
@@ -93,10 +96,19 @@ export const unitConfig = {
       hint: tr('Kelas unit ikut model.'),
     },
     { key: 'year', label: tr('Tahun'), type: 'number', placeholder: '2022' },
-    { key: 'hmStart', label: tr('HM awal'), type: 'number', required: true },
-    { key: 'gpsImei', label: 'GPS IMEI', type: 'text', maxLength: 40 },
-    { key: 'fuelFlowMeter', label: 'Flow meter', type: 'text', maxLength: 40 },
-    { key: 'dashcam', label: 'Dashcam', type: 'text', maxLength: 40 },
+    { key: 'hmStart', label: tr('HM awal'), type: 'number', required: true, placeholder: '12345' },
+    {
+      key: 'haulGroup',
+      label: tr('Kelompok hauling'),
+      type: 'select',
+      options: HAUL_GROUPS.map((g) => ({ value: g, label: HAUL_LABEL[g] })),
+      hint: tr(
+        'Dipakai laporan saat truk belum punya ritase atau fleet. Kosongkan kalau site tidak membagi.',
+      ),
+    },
+    { key: 'gpsImei', label: 'GPS IMEI', type: 'text', maxLength: 40, placeholder: '356938035643809' },
+    { key: 'fuelFlowMeter', label: 'Flow meter', type: 'text', maxLength: 40, placeholder: 'FM-110' },
+    { key: 'dashcam', label: 'Dashcam', type: 'text', maxLength: 40, placeholder: 'DC-110' },
     {
       key: 'tablet',
       label: 'Tablet',
@@ -110,6 +122,7 @@ export const unitConfig = {
     modelId: u.modelId,
     year: s(u.year),
     hmStart: s(u.hmStart),
+    haulGroup: s(u.haulGroup),
     gpsImei: s(u.devices.gps_imei),
     fuelFlowMeter: s(u.devices.fuel_flow_meter),
     dashcam: s(u.devices.dashcam),
@@ -134,8 +147,15 @@ export const operatorConfig = {
       maxLength: 9,
       placeholder: 'OPR-1050',
     },
-    { key: 'name', label: tr('Nama'), type: 'text', required: true, maxLength: 80 },
-    { key: 'employeeNo', label: 'NIK', type: 'text', maxLength: 30 },
+    {
+      key: 'name',
+      label: tr('Nama'),
+      type: 'text',
+      required: true,
+      maxLength: 80,
+      placeholder: tr('Contoh: Budi Santoso'),
+    },
+    { key: 'employeeNo', label: 'NIK', type: 'text', maxLength: 30, placeholder: 'BKA-192803' },
     {
       key: 'crew',
       label: 'Crew',
@@ -156,8 +176,14 @@ export const operatorConfig = {
         label: roleLabel(r),
       })),
     },
-    { key: 'title', label: tr('Jabatan'), type: 'text', maxLength: 60 },
-    { key: 'simperNumber', label: tr('Nomor SIMPER'), type: 'text', maxLength: 40 },
+    {
+      key: 'title',
+      label: tr('Jabatan'),
+      type: 'text',
+      maxLength: 60,
+      placeholder: tr('Contoh: Operator dump truck'),
+    },
+    { key: 'simperNumber', label: tr('Nomor SIMPER'), type: 'text', maxLength: 40, placeholder: 'SMP-01050' },
     { key: 'simperExpiry', label: tr('Berlaku sampai'), type: 'date' },
     {
       key: 'simperPermits',
@@ -208,7 +234,7 @@ export const delayCodeConfig = {
       upper: true,
       maxLength: 3,
       placeholder: 'S14',
-      hint: tr('Awalan F, R, P masuk grup Idle di tablet (Front, Road, Disposal).'),
+      hint: tr('Awalan F, R, P masuk grup Idle di tablet (Front, Jalan, Disposal).'),
     },
     {
       key: 'category',
@@ -217,7 +243,14 @@ export const delayCodeConfig = {
       required: true,
       options: ['standby', 'delay', 'maintenance'].map((c) => ({ value: c, label: categoryLabel(c) })),
     },
-    { key: 'name', label: tr('Nama'), type: 'text', required: true, maxLength: 60 },
+    {
+      key: 'name',
+      label: tr('Nama'),
+      type: 'text',
+      required: true,
+      maxLength: 60,
+      placeholder: tr('Contoh: Tunggu hujan reda'),
+    },
     {
       key: 'pinned',
       label: tr('Paling atas di tablet'),
@@ -272,7 +305,7 @@ export const quickMessageConfig = {
       maxLength: 160,
       hint: tr('Boleh pakai isian {loader}, {lokasi}, atau {jam}.'),
     },
-    { key: 'sort', label: tr('Urutan'), type: 'number', required: true },
+    { key: 'sort', label: tr('Urutan'), type: 'number', required: true, placeholder: '10' },
   ],
   values: (q: QuickMessageRow): FormValues => ({ code: q.code, kind: q.kind, text: q.text, sort: s(q.sort) }),
   empty: { kind: 'operator_to_dispatcher', sort: '10' } as FormValues,

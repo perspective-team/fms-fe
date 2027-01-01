@@ -22,9 +22,10 @@ test('filter waktu Rentang tanggal: validasi dan jalan pintas', async ({ page })
   await page.getByRole('button', { name: 'Rentang tanggal', exact: true }).click()
   const dialog = page.getByRole('dialog')
   // akhir = awal: tidak boleh
-  await dialog.getByLabel('Tanggal sampai').fill(await dialog.getByLabel('Tanggal dari').inputValue())
+  // awal bawaan = hari ini 00.00, akhir = sekarang (tanggalnya sama)
   await dialog.getByLabel('Jam sampai').fill(await dialog.getByLabel('Jam dari').inputValue())
-  await expect(dialog.getByRole('alert')).toHaveText('Waktu akhir harus sesudah waktu awal')
+  await dialog.getByLabel('Jam sampai').blur()
+  await expect(dialog.getByRole('alert')).toHaveText('Waktu akhir harus setelah waktu awal')
   await expect(dialog.getByRole('button', { name: 'Terapkan' })).toBeDisabled()
 
   const loaded = page.waitForResponse((r) => r.url().includes('period=custom') && r.status() === 200)
@@ -52,6 +53,10 @@ test('tabel laporan: 50 baris di layar, semua baris saat cetak', async ({ page }
     .filter({ has: page.getByRole('heading', { name: 'Kejadian overspeed' }) })
   const rows = section.locator('tbody tr')
   await expect(rows.first()).toBeVisible({ timeout: 30_000 })
+  // baris periode sebelumnya masih tampil sampai data 30 hari datang
+  await expect(rows.nth(50))
+    .toBeAttached({ timeout: 10_000 })
+    .catch(() => {})
   const total = await rows.count()
   test.skip(total <= 50, `butuh > 50 event overspeed di seed 30 hari, ada ${total}`)
 

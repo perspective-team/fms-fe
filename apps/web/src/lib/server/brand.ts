@@ -39,5 +39,5 @@ export async function brandLite(): Promise<BrandLite> {
 /** URL favicon dan ikon aplikasi merek aktif (metadata dan manifest). */
 export async function brandIcons() {
   const b = await activeBrand()
-  return { name: b.name, favicon: url(b, b.favicon), appIcon: url(b, b.app_icon) }
+  return { name: b.name, short: b.short, favicon: url(b, b.favicon), appIcon: url(b, b.app_icon) }
 }

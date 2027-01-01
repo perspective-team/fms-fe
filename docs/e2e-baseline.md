@@ -69,6 +69,24 @@ Catatan untuk fms-be, sudah diperbaiki di fms-be #48 (27 Des, belum ikut dites d
 - Request yang dibatalkan browser dicatat sebagai `ERROR` dan status 500 (`context canceled`), misalnya
   `GET /api/site/geofences` dan `GET /api/site/trail`.
 
+## Multi-site, 31 Des 2026
+
+fms-fe `feat/catchup-6c092b5` lewat `pnpm dev`, database baru `fms_e2e_6c09` (bka, mbma, wbn), simulator `sha-6c092b5` per
+site. 30 yang selalu dilewati = `e2e/visual` (dijalankan terpisah, lihat bawah).
+
+| Run | fms-be    | Lulus | Gagal | Dilewati | Catatan                                                            |
+| --- | --------- | ----- | ----- | -------- | ------------------------------------------------------------------ |
+| 1   | `2c1acb7` | 159   | 6     | 30       | 22,1 menit                                                         |
+| 2   | `9c02c65` | 164   | 0     | 31       | 18,2 menit, database yang sama; `reports.spec.ts:45` ikut dilewati |
+
+Gagal di run 1:
+
+- `tv.spec.ts:76`: fms-be tidak memperpanjang sesi di bacaan pertama sesudah login, diperbaiki di fms-be `9c02c65`.
+- `site-map-import.spec.ts` (2): `mapconv` belum jalan.
+- `multi-site.spec.ts` (2) dan `units.spec.ts:75`: tes bertindak sebelum halaman siap. Tes dibetulkan, ulang 4x lulus.
+
+`reports.spec.ts:45` di run 2 menghitung baris sebelum data 30 hari datang lalu melewati dirinya sendiri. Tes dibetulkan.
+
 ## Perbandingan tampilan dengan app lama
 
 `e2e/visual/pages.spec.ts` mengambil gambar semua halaman, `e2e/visual/compare.mjs` membandingkan dua folder gambar dan
@@ -76,11 +94,11 @@ membuat laporan HTML. Tanpa `SCREENS_DIR` spec ini dilewati, jadi `pnpm e2e` bia
 
 Dua app harus memakai data yang sama dan jam yang dikunci, tanpa worker dan simulator:
 
-1. Dua database baru: seed satu dengan `fmsctl seed --profile bka --now 2026-12-03T02:00:00Z` (jalankan dari folder fms-be),
-   lalu salin dengan `CREATE DATABASE ... TEMPLATE ...`. Jangan pakai database yang sudah ada, seed menghapus isinya.
+1. Dua database baru, masing-masing `fmsctl site add <id> --now 2026-12-03T02:00:00Z` (jalankan dari folder fms-be). Jangan pakai
+   database yang sudah ada. Nyalakan Masuk cepat (`core.app_setting.quick_login_enabled`) di keduanya, kalau tidak login ditolak.
 2. Redis: `sim:clock` berisi `simTime` yang sama dengan `paused 1`, dan `live:*` dari `parity/live-fixture.json` fms-be.
-   Satu db Redis per app. Isi sesudah seed, karena seed membersihkan state live di Redis.
-3. App lama: image `fms-parity-old-web:<commit>` dari `make parity-build-old` di fms-be. App baru: api fms-be dan hasil
+   Satu server Redis per app (nomor di dalamnya milik site). Isi sesudah seed, karena seed membersihkan state live di Redis.
+3. App lama: image `ghcr.io/perspective-team/perspective-fms-web:sha-6c092b5`. App baru: api fms-be dan hasil
    `pnpm build`.
 
 ```bash
@@ -91,8 +109,11 @@ node e2e/visual/compare.mjs output/visual/old output/visual/new
 
 Batasnya 0,5% piksel per halaman. Kanvas peta dan video kamera disembunyikan karena selalu berubah, jadi isinya tidak dibandingkan di sini.
 
-Isi juga `DEVELOPER_PASSWORD` kalau akun developer ada di kedua database, karena halaman `activity` khusus developer.
+Isi juga `DEVELOPER_PASSWORD` kalau akun developer ada di kedua database, karena halaman `activity`, `sites`, `users`, dan `tv` dibuka sebagai developer.
 `SCREENS_NOW` (bawaan `2026-12-03T02:00:00Z`, harus sama dengan `--now` dan `sim:clock`) dan `SCREENS_UNIT` (bawaan `DT-101`) bisa diganti.
+
+Hasil 31 Des 2026, app lama `6c092b59` dan fms-fe `3fb446ea` dengan api fms-be `9c02c65`, site bka dan mbma: 30 halaman, semuanya
+di bawah batas. `fuel` 0,042%, `activity` 0,002%, 28 lainnya 0,000%. Kartu `/tv` kosong di dua sisi karena tidak ada simulator.
 
 Hasil 27 Des 2026, app lama `2258cc9e` dan fms-fe `fc534e8` dengan api fms-be `2a4ac12`: 25 halaman, semuanya di bawah batas.
 23 halaman 0,000%. `activity` 0,019% karena jam login tesnya memang beda, `units` 0,003% karena teks judul dua kolom bergeser

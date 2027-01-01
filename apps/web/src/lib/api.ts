@@ -1,4 +1,6 @@
 import { localizeData, tr } from '@/lib/i18n'
+import { sitePath, stripSite } from '@/lib/site-path'
+
 /** Fetch JSON ke API sendiri dengan format `{ data } | { error }`. Dipakai di klien. */
 export class ApiError extends Error {
   constructor(
@@ -28,7 +30,7 @@ export function shouldRetry(count: number, err: unknown): boolean {
  */
 export function loginRedirect(status: number, path: string, here: { pathname: string; search: string }) {
   if (status !== 401 || path.startsWith('/api/auth/') || path.startsWith('/api/tablet')) return null
-  if (here.pathname === '/login' || here.pathname.startsWith('/tablet')) return null
+  if (here.pathname === '/login' || stripSite(here.pathname).startsWith('/tablet')) return null
   return `/login?next=${encodeURIComponent(here.pathname + here.search)}`
 }
 
@@ -36,7 +38,7 @@ export async function api<T>(path: string, init: RequestInit & { json?: unknown 
   const { json, headers, ...rest } = init
   let res: Response
   try {
-    res = await fetch(path, {
+    res = await fetch(sitePath(path), {
       ...rest,
       headers: { ...(json !== undefined ? { 'Content-Type': 'application/json' } : {}), ...headers },
       body: json !== undefined ? JSON.stringify(json) : rest.body,

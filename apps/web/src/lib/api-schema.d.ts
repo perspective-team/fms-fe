@@ -39,6 +39,41 @@ export interface paths {
     patch?: never
     trace?: never
   }
+  '/api/access/roles': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    get?: never
+    put?: never
+    /** Add a custom role (central_admin and developer only) */
+    post: operations['access-role-create']
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/api/access/roles/{id}': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    get?: never
+    put?: never
+    post?: never
+    /** Delete a custom role no account uses (central_admin and developer only) */
+    delete: operations['access-role-delete']
+    options?: never
+    head?: never
+    /** Change the name or the base role of a custom role, with a version check (central_admin and developer only) */
+    patch: operations['access-role-update']
+    trace?: never
+  }
   '/api/activity': {
     parameters: {
       query?: never
@@ -101,7 +136,7 @@ export interface paths {
     put?: never
     /**
      * Acknowledge, assign, note, resolve or dismiss an alert
-     * @description action is ack, assign, note, resolve or dismiss. The optional JSON body {"note": up to 500 characters, "assignee": up to 80} is trimmed; a body that does not fit is ignored. A breakdown alert is acknowledged, assigned (to a mechanic) and resolved through its breakdown.
+     * @description action is ack, assign, note, resolve or dismiss. The optional JSON body {"note": up to 500 characters, "assignee": up to 80} is trimmed; a body that does not fit is 400. A breakdown alert is acknowledged, assigned (to a mechanic) and resolved through its breakdown.
      */
     post: operations['alerts-action']
     delete?: never
@@ -202,10 +237,27 @@ export interface paths {
       path?: never
       cookie?: never
     }
-    /** The logged-in user and the menu keys of the role */
+    /** The logged-in account and the sites it may open */
     get: operations['auth-me']
     put?: never
     post?: never
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/api/auth/password': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    get?: never
+    put?: never
+    /** Change the own password; also the only thing an account with a temporary password may do */
+    post: operations['auth-password']
     delete?: never
     options?: never
     head?: never
@@ -406,6 +458,125 @@ export interface paths {
      * @description JSON body with at least one of title, description ("" clears it), pic, dueDate, status (open, in_progress or done). Done sets the done time once; reopening clears it.
      */
     patch: operations['corrective-actions-update']
+    trace?: never
+  }
+  '/api/cutover': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    /** Units, trips, sessions and corrections of one shift */
+    get: operations['cutover-overview']
+    put?: never
+    post?: never
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/api/cutover/close': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    get?: never
+    put?: never
+    /** Close a shift that is over */
+    post: operations['cutover-close']
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/api/cutover/corrections': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    get?: never
+    put?: never
+    /** Correct one trip, fuel total, HM or status range; refused once the shift is closed */
+    post: operations['cutover-correct']
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/api/cutover/reopen': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    get?: never
+    put?: never
+    /** Open a closed shift again (roles admin, central_admin, developer) */
+    post: operations['cutover-reopen']
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/api/cutover/shifts': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    /** The shifts of the last 31 days and who closed them */
+    get: operations['cutover-shifts']
+    put?: never
+    post?: never
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/api/cutover/states': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    /** Status intervals of one unit in a shift */
+    get: operations['cutover-states']
+    put?: never
+    post?: never
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/api/cutover/trips': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    /** Trips of one unit in a shift */
+    get: operations['cutover-trips']
+    put?: never
+    post?: never
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
     trace?: never
   }
   '/api/demo/reset': {
@@ -794,7 +965,7 @@ export interface paths {
     put?: never
     /**
      * Activate or deactivate a fleet
-     * @description action is activate or deactivate. The body of activate is optional: {"unitIds": [up to 12 unit codes]} gives each truck an assign_fleet order; a body that does not fit is ignored.
+     * @description action is activate or deactivate. The body of activate is optional: {"unitIds": [up to 200 unit codes]} gives each truck an assign_fleet order; more trucks than the fleet limit of the site is 400 FLEET_LIMIT.
      */
     post: operations['fleet-action']
     delete?: never
@@ -837,6 +1008,44 @@ export interface paths {
     patch?: never
     trace?: never
   }
+  '/api/haul-plans': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    /** Monthly hauling plans per group */
+    get: operations['haul-plans-list']
+    put?: never
+    /** Save the plans of one group; a stored month is replaced */
+    post: operations['haul-plans-save']
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/api/haul-plans/preview': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    get?: never
+    put?: never
+    /**
+     * Check an Excel file of plans (writes nothing)
+     * @description Multipart body with the fields file (an .xlsx up to 2 MB) and group (internal or external).
+     */
+    post: operations['haul-plans-preview']
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
   '/api/health': {
     parameters: {
       query?: never
@@ -861,7 +1070,7 @@ export interface paths {
       path?: never
       cookie?: never
     }
-    /** Map layer of the active site profile (pit, disposal, label) as GeoJSON, open without a session */
+    /** Map layer of the active site profile (pit, disposal, label) as GeoJSON (control room login of the site, or its tablet cookie; else 404) */
     get: operations['map-layout']
     put?: never
     post?: never
@@ -878,7 +1087,7 @@ export interface paths {
       path?: never
       cookie?: never
     }
-    /** Map file of the active site profile (site meta, roads, KM markers, cameras, contours, base map image), open without a session */
+    /** Map file of the active site profile (site meta, roads, KM markers, cameras, contours, base map image; control room login of the site, or its tablet cookie; else 404) */
     get: operations['map-site-file']
     put?: never
     post?: never
@@ -895,7 +1104,7 @@ export interface paths {
       path?: never
       cookie?: never
     }
-    /** One WebP tile of a base map (control room or tablet cookie; empty 401, 404, 204) */
+    /** One WebP tile of a base map (control room login of the site, or its tablet cookie; else 404; empty 404 and 204 without a tile) */
     get: operations['map-tile']
     put?: never
     post?: never
@@ -1068,7 +1277,7 @@ export interface paths {
     put?: never
     /**
      * Add a unit
-     * @description JSON body, checked field by field in this order; [id (create only; trimmed, upper case, like DT-110 or ADT 108),] modelId (an equipment model), year (integer 1990 to 2100 or null), hmStart (0 to 999999), gpsImei, fuelFlowMeter, dashcam, tablet (text of at most 40 characters or null; every one is required), isActive.
+     * @description JSON body, checked field by field in this order; [id (create only; trimmed, upper case, like DT-110 or ADT 108),] modelId (an equipment model), year (integer 1990 to 2100 or null), hmStart (0 to 999999), haulGroup (optional: internal, external or null; left out on an update it stays), gpsImei, fuelFlowMeter, dashcam, tablet (text of at most 40 characters or null; every one is required), isActive.
      */
     post: operations['master-units-create']
     delete?: never
@@ -1096,7 +1305,7 @@ export interface paths {
     head?: never
     /**
      * Change a unit
-     * @description The key in the URL is upper-cased and must be 2 to 20 characters of letters, digits, hyphens, single spaces. JSON body, checked field by field in this order; [id (create only; trimmed, upper case, like DT-110 or ADT 108),] modelId (an equipment model), year (integer 1990 to 2100 or null), hmStart (0 to 999999), gpsImei, fuelFlowMeter, dashcam, tablet (text of at most 40 characters or null; every one is required), isActive. expectUpdatedAt (optional ISO date-time with Z or an offset): the updatedAt the form was opened with, a different one is 409 MASTER_STALE.
+     * @description The key in the URL is upper-cased and must be 2 to 20 characters of letters, digits, hyphens, single spaces. JSON body, checked field by field in this order; [id (create only; trimmed, upper case, like DT-110 or ADT 108),] modelId (an equipment model), year (integer 1990 to 2100 or null), hmStart (0 to 999999), haulGroup (optional: internal, external or null; left out on an update it stays), gpsImei, fuelFlowMeter, dashcam, tablet (text of at most 40 characters or null; every one is required), isActive. expectUpdatedAt (optional ISO date-time with Z or an offset): the updatedAt the form was opened with, a different one is 409 MASTER_STALE.
      */
     patch: operations['master-units-update']
     trace?: never
@@ -1333,18 +1542,36 @@ export interface paths {
     patch?: never
     trace?: never
   }
-  '/api/settings/site-profile': {
+  '/api/settings/fleet-limit': {
     parameters: {
       query?: never
       header?: never
       path?: never
       cookie?: never
     }
-    /** Active site profile, the choices and the last switch job (developer only) */
-    get: operations['site-profile-get']
-    put?: never
-    /** Locked: always 409 SITE_PROFILE_LOCKED (SITE_PROFILE_ACTIVE for the active one). A site is changed on the server, each site has its own database (developer only) */
-    post: operations['site-profile-switch']
+    /** The most haulers one fleet of this site may have (developer only) */
+    get: operations['settings-fleet-limit-get']
+    /** Set the most haulers one fleet may have (developer only) */
+    put: operations['settings-fleet-limit-save']
+    post?: never
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/api/settings/quick-login': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    /** The quick login switch of the demo accounts, for every site (developer only) */
+    get: operations['settings-quick-login-get']
+    /** Switch the quick login on or off; off also blocks the demo accounts (developer only) */
+    put: operations['settings-quick-login-save']
+    post?: never
     delete?: never
     options?: never
     head?: never
@@ -1645,6 +1872,23 @@ export interface paths {
      * @description JSON body { isVisible: boolean }.
      */
     patch: operations['site-overlays-update']
+    trace?: never
+  }
+  '/api/site/preview': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    /** Roads and work areas of the site as small SVG paths (any login; cached 5 minutes) */
+    get: operations['site-preview']
+    put?: never
+    post?: never
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
     trace?: never
   }
   '/api/site/road-nodes': {
@@ -1964,6 +2208,40 @@ export interface paths {
     patch?: never
     trace?: never
   }
+  '/api/sites': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    /** One card per site the account may open */
+    get: operations['sites-list']
+    put?: never
+    post?: never
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/api/sites/tv': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    /** The Sites overview wall: the cards with map, hourly production and alerts */
+    get: operations['sites-tv']
+    put?: never
+    post?: never
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
   '/api/stream': {
     parameters: {
       query?: never
@@ -1973,7 +2251,7 @@ export interface paths {
     }
     /**
      * Live events of the control room (SSE)
-     * @description Server-Sent Events. The session is checked before the stream opens: without one the answer is the JSON error (the message is always Indonesian). The stream starts with `retry: 3000`. Every event is one `data:` line holding `{"type": ..., "data": ...}` (there is no `event:` field). A `: ping` comment comes every 15 s. A client that falls more than 1 MiB behind is dropped; reconnect and refetch. First `snapshot` and `clock`, then every `ui:events` event the role may see (units, clock, kpi, alerts, orders, messages, site changes). Control room only.
+     * @description Server-Sent Events. The session is checked before the stream opens: without one the answer is the JSON error. The stream starts with `retry: 3000`. Every event is one `data:` line holding `{"type": ..., "data": ...}` (there is no `event:` field). A `: ping` comment comes every 15 s. A client that falls more than 1 MiB behind is dropped; reconnect and refetch. First `snapshot` and `clock`, then every `ui:events` event the role may see (units, clock, kpi, alerts, orders, messages, site changes). The access is checked again every 30 s: `site_changed` `{kind: "access"}` when the role changed, the end of the stream when the account may no longer open the site.
      */
     get: operations['control-stream']
     put?: never
@@ -1995,7 +2273,7 @@ export interface paths {
     put?: never
     /**
      * Report a breakdown of the unit
-     * @description Report a breakdown of the unit (201). B09 (Lainnya) needs a note of at least 3 characters. A second report while one is open answers 409.
+     * @description Report a breakdown of the unit (201). B09 (Lainnya) needs a note of at least 3 characters. A second report while one is open answers 409. Send a `clientId` made once per tap: a resend with the same id changes nothing and gets the answer of the call that took effect. `data` is null when that breakdown is resolved by now.
      */
     post: operations['tablet-breakdown']
     delete?: never
@@ -2055,7 +2333,7 @@ export interface paths {
     put?: never
     /**
      * Operator login with PIN (sets the fms_tablet cookie)
-     * @description Operator login with the PIN. Closes older open sessions of the unit and of the operator, puts the unit on Standby (S04) unless it is in breakdown, and sets the fms_tablet cookie (13 h). With header `X-FMS-Client: android` the body also carries `token`: send it as `Authorization: Bearer <token>` on every later call. After 5 wrong PINs the operator waits 30 seconds (PIN_COOLDOWN).
+     * @description Operator login with the PIN. Closes older open sessions of the unit and of the operator, puts the unit on Standby (S04) unless it is in breakdown, and sets the fms_tablet cookie (13 h; renewed by the later calls, at most once an hour, up to 2 hours after the end of the next shift, then the PIN is needed again). With header `X-FMS-Client: android` the body also carries `token`: send it as `Authorization: Bearer <token>` on every later call. After 5 wrong PINs the operator waits 30 seconds (PIN_COOLDOWN).
      */
     post: operations['tablet-login']
     delete?: never
@@ -2075,7 +2353,7 @@ export interface paths {
     put?: never
     /**
      * Technical logout: closes the session and holds the unit
-     * @description Technical logout (not Shift end): closes the session of the token, if still open, without HM end, holds the unit and revokes the token. Always answers `loggedOut: true`, also without a session, so a retry is safe.
+     * @description Technical logout (not Shift end): closes the session of the token, if still open, without HM end, holds the unit and revokes the token. Always answers `loggedOut: true`, also without a session, so a retry is safe. A token of another site is left alone and the cookie stays.
      */
     post: operations['tablet-logout']
     delete?: never
@@ -2253,7 +2531,7 @@ export interface paths {
     }
     /**
      * Operators who may log in on a unit now
-     * @description The login list of a unit: operators of the crew on shift (both crews in the 60 minutes before the next shift) and crew members working on other units. No session needed.
+     * @description The login list of a unit: operators of the crew on shift (both crews in the 60 minutes before the next shift) and crew members working on other units. `expected` is the operator the control room picked for this unit: first in the list, also from another crew. No session needed.
      */
     get: operations['tablet-roster']
     put?: never
@@ -2355,7 +2633,7 @@ export interface paths {
     put?: never
     /**
      * Set the unit status from the tablet
-     * @description Set the unit status from the tablet. Standby and delay need a `reasonCode` of that category; offline and breakdown cannot be chosen. `operating` is Mulai kerja (same checks as start-work, the answer then has `acknowledgedAt`), or nothing when the unit already operates.
+     * @description Set the unit status from the tablet. Standby and delay need a `reasonCode` of that category; offline and breakdown cannot be chosen. `operating` is Mulai kerja (same checks as start-work, the answer then has `acknowledgedAt`), or nothing when the unit already operates. Send a `clientId` made once per tap: a resend with the same id changes nothing and gets the answer of the call that took effect.
      */
     post: operations['tablet-status']
     delete?: never
@@ -2373,23 +2651,44 @@ export interface paths {
     }
     /**
      * Live events of the logged-in unit (SSE)
-     * @description Server-Sent Events. The session is checked before the stream opens: without one the answer is the JSON error (the message is always Indonesian). The stream starts with `retry: 3000`. Every event is one `data:` line holding `{"type": ..., "data": ...}` (there is no `event:` field). A `: ping` comment comes every 15 s. A client that falls more than 1 MiB behind is dropped; reconnect and refetch. First `snapshot` `{units: UnitLive[], kpi: null}` (when the live snapshot exists) and `clock` `{simTime, speed, paused, weather?}`, then:
+     * @description Server-Sent Events. The session is checked before the stream opens: without one the answer is the JSON error. The stream starts with `retry: 3000`. Every event is one `data:` line holding `{"type": ..., "data": ...}` (there is no `event:` field). A `: ping` comment comes every 15 s. A client that falls more than 1 MiB behind is dropped; reconnect and refetch. First `snapshot` `{units: UnitLive[], kpi: null}` (when the live snapshot exists) and `clock` `{simTime, speed, paused, weather?}`, then:
      *
      *     - `units`: UnitLite[] of the own unit and units within 500 m on every tick, farther units every 5th tick
      *     - `clock`: the site clock
      *     - `message`: a new message (MessageDTO; a `conversationId` starting `broadcast:` is a broadcast), or `{kind: "read", conversationId, ids, readAt, reader}`
      *     - `order`, `order_updated`: dispatcher orders of the unit (`order_updated` kind `assignment` or `fleet`: refetch the state)
      *     - `breakdown_updated`: the unit's breakdown changed; status `resolved` means log in again
-     *     - `cycle`: a ritase was recorded `{unitId, rit, operatorId, operatorRit, status}` (`operatorRit`: the trips of that operator this shift, or null)
+     *     - `cycle`: a ritase was recorded `{unitId, rit, operatorId, operatorRit, status, shiftDate, shiftCode, operatorDayRit, unitDayRit}` (`operatorRit`: the trips of that operator this shift, or null; `*DayRit`: the trips of the production day)
      *     - `zone`: `{unitId, geofenceId, kind: enter|exit, ts}`
      *     - `alert`, `alert_updated`: alerts of the unit
-     *     - `site_changed`: `{kind: road|basemap|overlay}` (refetch the roads, or the map)
+     *     - `site_changed`: `{kind: road|basemap|overlay|cutover}` (refetch the roads, the map, or the state)
+     *     - `heartbeat`: `{at}` (server time) every 5 s; none for 15 s means the connection is dead
      *
-     *     Ignore unknown types. The server checks the session every minute and ends the stream once it is closed (Shift end, another login, timeout): the reconnect then gets 401 TABLET_LOGIN_REQUIRED. Nothing missed while disconnected is replayed: refetch `/api/tablet/state` and `/api/tablet/roads` after every reconnect.
+     *     Ignore unknown types. The server checks the session every minute and ends the stream once it is closed (Shift end, another login, timeout), past its longest time, or the site is switched off: the reconnect then gets 401 TABLET_LOGIN_REQUIRED, or 404 for the site. Nothing missed while disconnected is replayed: refetch `/api/tablet/state` and `/api/tablet/roads` after every reconnect.
      */
     get: operations['tablet-stream']
     put?: never
     post?: never
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/api/tablet/sync': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    get?: never
+    put?: never
+    /**
+     * Send the taps that waited for the network
+     * @description Send the taps that waited for the network, newest first in effect: the newest valid status applies, older ones are only recorded. The cookie (or Bearer) names the operator; its session may be closed or expired by now, then the items are kept as a record. Drop every item that has a result; one without a result failed on the server, keep it and send it again. Safe to resend: a `clientId` is applied once.
+     */
+    post: operations['tablet-sync']
     delete?: never
     options?: never
     head?: never
@@ -2535,6 +2834,23 @@ export interface paths {
     patch?: never
     trace?: never
   }
+  '/api/units/{id}/hm': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    get?: never
+    put?: never
+    /** Correct the HM of a unit; the difference is added to every later reading */
+    post: operations['units-set-hm']
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
   '/api/units/{id}/maintenance': {
     parameters: {
       query?: never
@@ -2546,6 +2862,23 @@ export interface paths {
     get: operations['unit-maintenance']
     put?: never
     post?: never
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/api/units/{id}/operator': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    get?: never
+    put?: never
+    /** Choose the operator of a unit */
+    post: operations['units-set-operator']
     delete?: never
     options?: never
     head?: never
@@ -2586,6 +2919,23 @@ export interface paths {
     patch?: never
     trace?: never
   }
+  '/api/units/{id}/status': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    get?: never
+    put?: never
+    /** Set the unit status from the control room */
+    post: operations['units-set-status']
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
   '/api/units/{id}/track': {
     parameters: {
       query?: never
@@ -2596,6 +2946,92 @@ export interface paths {
     /** GPS track, markers and activity band of a period of at most 24 hours, for the playback */
     get: operations['unit-track']
     put?: never
+    post?: never
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/api/users': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    /** Accounts the caller may see, with the sites and roles that can be given */
+    get: operations['users-list']
+    put?: never
+    /** Add an account; the answer holds its temporary password once */
+    post: operations['users-create']
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/api/users/{id}/global-role': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    get?: never
+    /** Give or take the role that opens every site */
+    put: operations['users-global-role']
+    post?: never
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/api/users/{id}/password': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    get?: never
+    put?: never
+    /** Reset the password; every session of the account ends */
+    post: operations['users-password']
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/api/users/{id}/sites/{siteId}': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    get?: never
+    /** Set the role or the access of an account on one site */
+    put: operations['users-grant']
+    post?: never
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/api/users/{id}/status': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    get?: never
+    /** Switch an account on or off */
+    put: operations['users-status']
     post?: never
     delete?: never
     options?: never
@@ -2637,6 +3073,8 @@ export interface components {
       [key: string]: unknown
     }
     AccessDataDTO: {
+      /** @description Only central_admin and developer may save or change roles. */
+      canEdit: boolean
       catalog: components['schemas']['AccessCatalogItemDTO'][] | null
       roles: components['schemas']['AccessRoleDTO'][] | null
       /** Format: date-time */
@@ -2644,19 +3082,25 @@ export interface components {
       updatedBy: string | null
       /**
        * Format: int64
-       * @description Id of the last access_update audit row, 0 when never changed.
+       * @description Id of the last access or role audit row, 0 when never changed.
        */
       version: number
     } & {
       [key: string]: unknown
     }
     AccessHistoryItemDTO: {
+      /** @enum {string} */
+      action: 'access_update' | 'role_create' | 'role_update' | 'role_delete'
       /** Format: date-time */
       at: string
       by: string | null
       changes: components['schemas']['AccessRoleChangeDTO'][] | null
       /** Format: int64 */
       id: number
+      /** @description Only for role_update; null for old rows without the values before. */
+      roleEdit: components['schemas']['AccessRoleEditDTO']
+      /** @description The name of the role at the time; null for access_update. */
+      roleName: string | null
     } & {
       [key: string]: unknown
     }
@@ -2676,21 +3120,59 @@ export interface components {
       homeTo: string
       removed: string[] | null
       roleId: string
+      /** @description Only for a custom role: its name at the time. */
+      roleName?: string
+    } & {
+      [key: string]: unknown
+    }
+    AccessRoleCreateBody: {
+      /** @description Required. One of manager, dispatcher, safety, maintenance. */
+      baseRole?: string
+      /** @description Required. A key of the catalog, one of the checked keys. */
+      homeKey?: string
+      /** @description Required. Menu keys of the catalog, at most 24. */
+      keys?: string[] | null
+      /** @description Required. Spaces are collapsed and trimmed, 1 to 40 characters. */
+      name?: string
     } & {
       [key: string]: unknown
     }
     AccessRoleDTO: {
+      /** @description The built-in role a custom role is based on (which alerts it gets); its own id for a built-in role. */
+      baseRole: string
       fullAccess: boolean
       homeKey: string
       id: string
+      isBuiltin: boolean
       /** @description Every key the role may open, in catalog order. */
       keys: string[] | null
       name: string
       /**
        * Format: int32
-       * @description Active accounts with the role.
+       * @description Active accounts with active access to this site and this role.
        */
       userCount: number
+    } & {
+      [key: string]: unknown
+    }
+    AccessRoleEditDTO: {
+      baseRole: string
+      name: string
+      previousBaseRole: string
+      previousName: string
+    } & {
+      [key: string]: unknown
+    }
+    AccessRoleUpdateBody: {
+      /** @description Required. One of manager, dispatcher, safety, maintenance. */
+      baseRole?: string
+      /** @description Required. Spaces are collapsed and trimmed, 1 to 40 characters. */
+      name?: string
+      /**
+       * Format: double
+       * @description Required. The version the user saw; a different one now is 409 ACCESS_STALE.
+       */
+      version?: number
     } & {
       [key: string]: unknown
     }
@@ -2747,7 +3229,7 @@ export interface components {
       data: unknown
       entity: string | null
       entityId: string | null
-      /** @description a<audit id>, s<session id>i (tablet in) or s<session id>o (tablet out). */
+      /** @description a<audit id>, c<id in the audit of all sites>, s<session id>i (tablet in) or s<session id>o (tablet out). */
       id: string
       ip: string | null
       /** @enum {string} */
@@ -2773,7 +3255,8 @@ export interface components {
     ActivityUserDTO: {
       id: string
       name: string
-      role: string
+      /** @description Null for an account without a role on this site. */
+      role: string | null
     } & {
       [key: string]: unknown
     }
@@ -3023,6 +3506,26 @@ export interface components {
     } & {
       [key: string]: unknown
     }
+    AuthMeSiteDTO: {
+      id: string
+      name: string
+      roleId: string
+    } & {
+      [key: string]: unknown
+    }
+    AuthPasswordBody: {
+      /** @description Required, 1 to 128 characters. */
+      currentPassword?: string
+      /** @description Required, at least 12 characters and at most 72 bytes. */
+      newPassword?: string
+    } & {
+      [key: string]: unknown
+    }
+    AuthPasswordDTO: {
+      redirectTo: string
+    } & {
+      [key: string]: unknown
+    }
     BasemapCompleteOutputBody: {
       data: components['schemas']['BasemapQueuedDTO']
     } & {
@@ -3100,6 +3603,13 @@ export interface components {
     }
     BoardDTO: {
       fleets: components['schemas']['BoardFleetDTO'][] | null
+      /**
+       * Format: int64
+       * @description The most haulers one fleet of this site may have.
+       */
+      maxTrucks: number
+      /** @description Fleet moves that are ordered but not in force; they count for the limit. */
+      moves: components['schemas']['MoveDTO'][] | null
       /** Format: date-time */
       now: string
       orders: components['schemas']['OrderDTO'][] | null
@@ -3224,6 +3734,7 @@ export interface components {
       [key: string]: unknown
     }
     BreakdownOutputBody: {
+      /** @description The breakdown of the unit. Null: a resend of a report whose breakdown is resolved by now. */
       data: components['schemas']['BreakdownDTO']
     } & {
       [key: string]: unknown
@@ -3438,6 +3949,231 @@ export interface components {
     }
     CreateOrderOutputBody: {
       data: components['schemas']['OrderDTO']
+    } & {
+      [key: string]: unknown
+    }
+    CutoverClosedDTO: {
+      closed: boolean
+    } & {
+      [key: string]: unknown
+    }
+    CutoverClosedOutputBody: {
+      data: components['schemas']['CutoverClosedDTO']
+    } & {
+      [key: string]: unknown
+    }
+    CutoverCorrectedDTO: {
+      unitId: string
+    } & {
+      [key: string]: unknown
+    }
+    CutoverCorrectedOutputBody: {
+      data: components['schemas']['CutoverCorrectedDTO']
+    } & {
+      [key: string]: unknown
+    }
+    CutoverCorrectionBody: {
+      /** @description cycle_add: ISO instant with an offset, inside the shift and in the past. */
+      dumpEndAt?: string
+      /** @description cycle_edit, cycle_add: required, may be null. */
+      dumpGeofenceId?: string | null
+      /** @description status: ISO instant with an offset. */
+      from?: string
+      /**
+       * Format: double
+       * @description session_hm: required, 0 to 999999.9 or null.
+       */
+      hmLogin?: number | null
+      /**
+       * Format: double
+       * @description session_hm: required, 0 to 999999.9 or null.
+       */
+      hmLogout?: number | null
+      /**
+       * Format: int64
+       * @description cycle_edit, cycle_void, cycle_accept: the trip. session_hm: the session.
+       */
+      id?: number
+      /**
+       * Format: double
+       * @description fuel: 0 to 50000, the total of the shift.
+       */
+      liters?: number
+      /** @description cycle_edit, cycle_add: required, may be null. */
+      loadGeofenceId?: string | null
+      /** @description cycle_edit, cycle_add. */
+      materialCode?: string
+      /** @description cycle_edit, cycle_add: required, may be null. */
+      operatorId?: string | null
+      /**
+       * Format: double
+       * @description cycle_edit, cycle_add: over 0, at most 1000.
+       */
+      payload?: number
+      /** @description Optional, trimmed, at most 200 characters. */
+      reason?: string
+      /** @description status: required, a delay code for standby and delay, null otherwise. */
+      reasonCode?: string | null
+      /** @description Required. DS or NS. */
+      shiftCode?: string
+      /** @description Required. YYYY-MM-DD. */
+      shiftDate?: string
+      /** @description status: operating, delay, standby or breakdown. */
+      status?: string
+      /** @description status: ISO instant with an offset. */
+      to?: string
+      /** @description Required: cycle_edit, cycle_add, cycle_void, cycle_accept, fuel, session_hm or status. */
+      type?: string
+      /** @description cycle_add, fuel, status. */
+      unitId?: string
+    } & {
+      [key: string]: unknown
+    }
+    CutoverDTO: {
+      history: components['schemas']['CutoverHistoryDTO'][] | null
+      sessions: components['schemas']['CutoverSessionDTO'][] | null
+      trips: components['schemas']['CutoverTripDTO'][] | null
+      units: components['schemas']['CutoverUnitDTO'][] | null
+    } & {
+      [key: string]: unknown
+    }
+    CutoverHistoryDTO: {
+      action: string
+      actor: string
+      /** Format: date-time */
+      at: string
+      data: unknown
+      /** Format: int64 */
+      id: number
+    } & {
+      [key: string]: unknown
+    }
+    CutoverOutputBody: {
+      data: components['schemas']['CutoverDTO']
+    } & {
+      [key: string]: unknown
+    }
+    CutoverReopenBody: {
+      /** @description Optional, trimmed, at most 200 characters. */
+      reason?: string
+      /** @description Required. DS or NS. */
+      shiftCode?: string
+      /** @description Required. YYYY-MM-DD. */
+      shiftDate?: string
+    } & {
+      [key: string]: unknown
+    }
+    CutoverSessionDTO: {
+      /** Format: double */
+      hmLogin: number
+      /** Format: double */
+      hmLogout: number
+      /** Format: int64 */
+      id: number
+      /** Format: date-time */
+      loginAt: string
+      /** Format: date-time */
+      logoutAt: string
+      operatorId: string
+      operatorName: string
+      unitId: string
+    } & {
+      [key: string]: unknown
+    }
+    CutoverShiftBody: {
+      /** @description Required. DS or NS. */
+      shiftCode?: string
+      /** @description Required. YYYY-MM-DD. */
+      shiftDate?: string
+    } & {
+      [key: string]: unknown
+    }
+    CutoverShiftDTO: {
+      /** Format: date-time */
+      closedAt: string
+      closedBy: string | null
+      /** Format: date-time */
+      end: string
+      ended: boolean
+      name: string
+      /** @enum {string} */
+      shiftCode: 'DS' | 'NS'
+      shiftDate: string
+      /** Format: date-time */
+      start: string
+    } & {
+      [key: string]: unknown
+    }
+    CutoverShiftsDTO: {
+      /** @description The role may open a closed shift again. */
+      canReopen: boolean
+      shifts: components['schemas']['CutoverShiftDTO'][] | null
+    } & {
+      [key: string]: unknown
+    }
+    CutoverShiftsOutputBody: {
+      data: components['schemas']['CutoverShiftsDTO']
+    } & {
+      [key: string]: unknown
+    }
+    CutoverStateDTO: {
+      /** Format: date-time */
+      endedAt: string
+      /** Format: int64 */
+      id: number
+      operatorName: string | null
+      reasonCode: string | null
+      source: string
+      /** Format: date-time */
+      startedAt: string
+      status: string
+    } & {
+      [key: string]: unknown
+    }
+    CutoverStatesOutputBody: {
+      data: components['schemas']['CutoverStateDTO'][] | null
+    } & {
+      [key: string]: unknown
+    }
+    CutoverTripDTO: {
+      /** Format: date-time */
+      dumpEndAt: string
+      dumpGeofenceId: string | null
+      dumpName: string | null
+      /** Format: int64 */
+      id: number
+      loadGeofenceId: string | null
+      loadName: string | null
+      materialCode: string
+      materialName: string
+      materialUnit: string
+      operatorId: string | null
+      operatorName: string | null
+      /** Format: double */
+      payload: number
+      /** @enum {string} */
+      status: 'valid' | 'suspect' | 'manual'
+      suspectReason: string | null
+      unitId: string
+    } & {
+      [key: string]: unknown
+    }
+    CutoverTripsOutputBody: {
+      data: components['schemas']['CutoverTripDTO'][] | null
+    } & {
+      [key: string]: unknown
+    }
+    CutoverUnitDTO: {
+      /** Format: double */
+      breakdownS: number
+      cls: string
+      /** Format: double */
+      fuelL: number
+      /** Format: double */
+      idleS: number
+      /** Format: double */
+      operatingS: number
+      unitId: string
     } & {
       [key: string]: unknown
     }
@@ -3737,6 +4473,8 @@ export interface components {
       deleteBlock: string | null
       dumpGeofenceId: string | null
       dumpName: string | null
+      /** @enum {string|null} */
+      haulGroup: 'internal' | 'external' | null
       /** Format: double */
       haulKm: number
       id: string
@@ -3872,6 +4610,26 @@ export interface components {
     FleetJSON: {
       [key: string]: unknown
     }
+    FleetLimitBody: {
+      /**
+       * Format: double
+       * @description Required. Whole number 1 to 200.
+       */
+      maxTrucks?: number
+    } & {
+      [key: string]: unknown
+    }
+    FleetLimitDTO: {
+      /** Format: int64 */
+      maxTrucks: number
+    } & {
+      [key: string]: unknown
+    }
+    FleetLimitOutputBody: {
+      data: components['schemas']['FleetLimitDTO']
+    } & {
+      [key: string]: unknown
+    }
     FleetListOutputBody: {
       data: components['schemas']['FleetPlainDTO'][] | null
     } & {
@@ -3978,6 +4736,13 @@ export interface components {
       fleets: components['schemas']['FleetCardDTO'][] | null
       fronts: components['schemas']['FleetFrontDTO'][] | null
       materials: components['schemas']['FleetMaterialDTO'][] | null
+      /**
+       * Format: int64
+       * @description The most haulers one fleet of this site may have.
+       */
+      maxTrucks: number
+      /** @description Fleet moves that are ordered but not in force; they count for the limit. */
+      moves: components['schemas']['MoveDTO'][] | null
       trucks: components['schemas']['FleetTruckDTO'][] | null
     } & {
       [key: string]: unknown
@@ -4013,6 +4778,8 @@ export interface components {
     }
     FuelDTO: {
       fleets: components['schemas']['ReportFuelFleetDTO'][] | null
+      /** @description Null on a site without haul groups. */
+      haul: components['schemas']['HaulFuelDTO']
       period: components['schemas']['ReportPeriodDTO']
       refuels: components['schemas']['ReportRefuelDTO'][] | null
       /** Format: double */
@@ -4162,6 +4929,269 @@ export interface components {
     } & {
       [key: string]: unknown
     }
+    HaulFigureDTO: {
+      /** Format: double */
+      actual: number
+      plan: components['schemas']['HaulFigurePlanDTO']
+    } & {
+      [key: string]: unknown
+    }
+    HaulFigurePlanDTO: {
+      /** Format: double */
+      full: number
+      /** Format: double */
+      now: number
+    } & {
+      [key: string]: unknown
+    }
+    HaulFuelDTO: {
+      groups: components['schemas']['HaulGroupDTO'][] | null
+      /** @enum {string} */
+      view: 'internal' | 'external' | 'all'
+    } & {
+      [key: string]: unknown
+    }
+    HaulGroupDTO: {
+      /** @description Hours. */
+      ewh: components['schemas']['HaulFigureDTO']
+      /** @description Liters. */
+      fuel: components['schemas']['HaulFigureDTO']
+      fuelRatio: components['schemas']['HaulRatioDTO']
+      /** @enum {string} */
+      group: 'internal' | 'external'
+      /** @description Tons. */
+      production: components['schemas']['HaulFigureDTO']
+      /** Format: double */
+      ritase: number
+      /** Format: double */
+      tonKm: number
+      units: components['schemas']['HaulUnitsDTO']
+    } & {
+      [key: string]: unknown
+    }
+    HaulPlanDTO: {
+      /** Format: double */
+      distanceM: number
+      /** Format: double */
+      ewhH: number
+      /** Format: double */
+      fogH: number
+      /** Format: double */
+      fuelL: number
+      /**
+       * Format: double
+       * @description Liters per ton km.
+       */
+      fuelRatio: number
+      /** @enum {string} */
+      group: 'internal' | 'external'
+      /** @description YYYY-MM */
+      month: string
+      /**
+       * Format: double
+       * @description A number of units, not a percentage.
+       */
+      paUnits: number
+      /** Format: double */
+      productionTon: number
+      /** Format: double */
+      rainH: number
+      /**
+       * Format: double
+       * @description Actual of the month by the client's Excel, not counted by FMS.
+       */
+      reportedTon: number
+      /** Format: double */
+      slipperyH: number
+      /**
+       * Format: double
+       * @description A number of units, not a percentage.
+       */
+      uaUnits: number
+      /** Format: date-time */
+      updatedAt: string
+      updatedBy: string | null
+    } & {
+      [key: string]: unknown
+    }
+    HaulPlanPreviewDTO: {
+      /** @enum {string} */
+      group: 'internal' | 'external'
+      rows: components['schemas']['HaulPlanRowDTO'][] | null
+      /** @description Quarter and total rows that are not read. */
+      skipped: string[] | null
+    } & {
+      [key: string]: unknown
+    }
+    HaulPlanPreviewOutputBody: {
+      data: components['schemas']['HaulPlanPreviewDTO']
+    } & {
+      [key: string]: unknown
+    }
+    HaulPlanRowDTO: {
+      errors: string[] | null
+      label: string
+      /**
+       * Format: int64
+       * @description Row number in the Excel sheet.
+       */
+      n: number
+      /** @description null when the row is wrong. */
+      plan: components['schemas']['HaulPlanRowPlanDTO']
+      /** @enum {string} */
+      status: 'new' | 'replace' | 'same' | 'error'
+      /** @description May be imported, the figures need a look. */
+      warnings: string[] | null
+    } & {
+      [key: string]: unknown
+    }
+    HaulPlanRowPlanDTO: {
+      /** Format: double */
+      distanceM: number
+      /** Format: double */
+      ewhH: number
+      /** Format: double */
+      fogH: number
+      /** Format: double */
+      fuelL: number
+      /**
+       * Format: double
+       * @description Liters per ton km.
+       */
+      fuelRatio: number
+      /** @enum {string} */
+      group: 'internal' | 'external'
+      /** @description YYYY-MM */
+      month: string
+      /**
+       * Format: double
+       * @description A number of units, not a percentage.
+       */
+      paUnits: number
+      /** Format: double */
+      productionTon: number
+      /** Format: double */
+      rainH: number
+      /**
+       * Format: double
+       * @description Actual of the month by the client's Excel, not counted by FMS.
+       */
+      reportedTon: number
+      /** Format: double */
+      slipperyH: number
+      /**
+       * Format: double
+       * @description A number of units, not a percentage.
+       */
+      uaUnits: number
+    } & {
+      [key: string]: unknown
+    }
+    HaulPlanSaveBody: {
+      /** @description Required. internal or external. */
+      group?: string
+      /** @description Required. 1 to 200 plans, each month once; a stored month is replaced. */
+      plans?: components['schemas']['HaulPlanSaveItemBody'][] | null
+    } & {
+      [key: string]: unknown
+    }
+    HaulPlanSaveItemBody: {
+      /**
+       * Format: double
+       * @description Required, may be null (also the fields below).
+       */
+      distanceM?: number | null
+      /** Format: double */
+      ewhH?: number | null
+      /** Format: double */
+      fogH?: number | null
+      /** Format: double */
+      fuelL?: number | null
+      /** Format: double */
+      fuelRatio?: number | null
+      /** @description Required. YYYY-MM. */
+      month?: string
+      /** Format: double */
+      paUnits?: number | null
+      /**
+       * Format: double
+       * @description Required.
+       */
+      productionTon?: number
+      /** Format: double */
+      rainH?: number | null
+      /**
+       * Format: double
+       * @description Optional, default null.
+       */
+      reportedTon?: number | null
+      /** Format: double */
+      slipperyH?: number | null
+      /** Format: double */
+      uaUnits?: number | null
+    } & {
+      [key: string]: unknown
+    }
+    HaulPlanSavedDTO: {
+      /** Format: int64 */
+      saved: number
+    } & {
+      [key: string]: unknown
+    }
+    HaulPlanSavedOutputBody: {
+      data: components['schemas']['HaulPlanSavedDTO']
+    } & {
+      [key: string]: unknown
+    }
+    HaulPlansOutputBody: {
+      data: components['schemas']['HaulPlanDTO'][] | null
+    } & {
+      [key: string]: unknown
+    }
+    HaulPointDTO: {
+      /** Format: double */
+      actual: number
+      /** Format: double */
+      plan: number
+      /** Format: date-time */
+      t: string
+    } & {
+      [key: string]: unknown
+    }
+    HaulRatioDTO: {
+      /** Format: double */
+      actual: number
+      /** Format: double */
+      plan: number
+    } & {
+      [key: string]: unknown
+    }
+    HaulReportDTO: {
+      /** @description The points are production days, else hours. */
+      daily: boolean
+      groups: components['schemas']['HaulGroupDTO'][] | null
+      points: components['schemas']['HaulPointDTO'][] | null
+      /** @enum {string} */
+      view: 'internal' | 'external' | 'all'
+    } & {
+      [key: string]: unknown
+    }
+    HaulUnitsDTO: {
+      /** Format: double */
+      breakdown: number
+      /** Format: double */
+      running: number
+      /** Format: double */
+      standby: number
+    } & {
+      [key: string]: unknown
+    }
+    HaulViewDTO: {
+      /** @enum {string} */
+      view: 'internal' | 'external' | 'all'
+    } & {
+      [key: string]: unknown
+    }
     LoginDTO: {
       redirectTo: string
       user: components['schemas']['UserDTO']
@@ -4169,6 +5199,8 @@ export interface components {
       [key: string]: unknown
     }
     LoginInputBody: {
+      /** @description Page asked for before the login, at most 300 characters; used only when it is a page of a site the account may open. */
+      next?: string
       /** @description Password (required), 1 to 128 characters. */
       password?: string
       /** @description Username (required). Trimmed and lower-cased; 1 to 64 characters. */
@@ -4320,6 +5352,8 @@ export interface components {
       /** @description Object gps_imei, fuel_flow_meter, dashcam, tablet (text or null), and any other key the unit has. */
       devices: components['schemas']['StoredJSON']
       fleetId: string | null
+      /** @enum {string|null} */
+      haulGroup: 'internal' | 'external' | null
       /** Format: double */
       hmStart: number
       id: string
@@ -4383,7 +5417,9 @@ export interface components {
       [key: string]: unknown
     }
     MeDTO: {
-      access: string[] | null
+      mustChangePassword: boolean
+      /** @description The sites the account may open. */
+      sites: components['schemas']['AuthMeSiteDTO'][] | null
       user: components['schemas']['UserDTO']
     } & {
       [key: string]: unknown
@@ -4417,6 +5453,12 @@ export interface components {
     }
     MessagesOutputBody: {
       data: components['schemas']['MessageDTO'][] | null
+    } & {
+      [key: string]: unknown
+    }
+    MoveDTO: {
+      fleetId: string | null
+      unitId: string
     } & {
       [key: string]: unknown
     }
@@ -4630,6 +5672,8 @@ export interface components {
       fuelRatioTarget: {
         [key: string]: number
       }
+      /** @description Null on a site without haul groups. */
+      haul: components['schemas']['HaulReportDTO']
       hourly: components['schemas']['ReportHourlyDTO'][] | null
       period: components['schemas']['ReportPeriodDTO']
       production: components['schemas']['ReportOverviewMaterialDTO'][] | null
@@ -4687,6 +5731,11 @@ export interface components {
     } & {
       [key: string]: unknown
     }
+    PasswordOutputBody: {
+      data: components['schemas']['AuthPasswordDTO']
+    } & {
+      [key: string]: unknown
+    }
     PendingAssign: {
       dumpName: string | null
       fleetName: string | null
@@ -4741,6 +5790,8 @@ export interface components {
       daily: components['schemas']['ReportDailyDTO'][] | null
       fleets: components['schemas']['ReportFleetCycleDTO'][] | null
       fronts: components['schemas']['ReportFrontDTO'][] | null
+      /** @description Null on a site without haul groups. */
+      haul: components['schemas']['HaulViewDTO']
       period: components['schemas']['ReportPeriodDTO']
       suspects: components['schemas']['ReportSuspectDTO'][] | null
       units: components['schemas']['ReportUnitCycleDTO'][] | null
@@ -4757,6 +5808,24 @@ export interface components {
       employeeNo?: string | null
       /** @description Required. Full name, trimmed, 2 to 80 characters. */
       name?: string
+    } & {
+      [key: string]: unknown
+    }
+    QuickLoginBody: {
+      enabled: boolean
+    } & {
+      [key: string]: unknown
+    }
+    QuickLoginDTO: {
+      enabled: boolean
+      /** Format: date-time */
+      updatedAt: string
+      updatedBy: string | null
+    } & {
+      [key: string]: unknown
+    }
+    QuickLoginOutputBody: {
+      data: components['schemas']['QuickLoginDTO']
     } & {
       [key: string]: unknown
     }
@@ -4842,8 +5911,6 @@ export interface components {
       /** Format: double */
       EU: number
       /** Format: double */
-      MA: number
-      /** Format: double */
       PA: number
       /** Format: double */
       UA: number
@@ -4875,9 +5942,11 @@ export interface components {
       breakdownH: number
       cls: string
       /** Format: double */
-      ma: number
+      ewhH: number
       /** Format: double */
       pa: number
+      /** Format: double */
+      ua: number
       unitId: string
     } & {
       [key: string]: unknown
@@ -4990,6 +6059,11 @@ export interface components {
       ratio: number
       /** Format: double */
       target: number
+      /**
+       * Format: double
+       * @description Null on a site without haul groups; else ratio and target are liters per ton km.
+       */
+      tonKm: number
       /** Format: double */
       volume: number
     } & {
@@ -5248,8 +6322,6 @@ export interface components {
       /** Format: double */
       EWH: number
       /** Format: double */
-      MA: number
-      /** Format: double */
       PA: number
       /** Format: double */
       R: number
@@ -5326,8 +6398,6 @@ export interface components {
       EU: number
       /** Format: double */
       EWH: number
-      /** Format: double */
-      MA: number
       /** Format: double */
       PA: number
       /** Format: double */
@@ -5442,6 +6512,8 @@ export interface components {
     }
     RosterDTO: {
       crew: string
+      /** @description Id of the operator the control room picked for this unit: the first row of operators, select it on the login screen. Null when nobody was picked. */
+      expected: string | null
       operators: components['schemas']['RosterOperatorDTO'][] | null
       others: components['schemas']['RosterOtherDTO'][] | null
       shiftName: string
@@ -5621,11 +6693,11 @@ export interface components {
       [key: string]: unknown
     }
     SaveBody: {
-      /** @description Required. 1 to 6 roles; only the roles sent are changed. */
+      /** @description Required. 1 to 100 roles; only the roles sent are changed. */
       roles?: components['schemas']['SaveRoleBody'][] | null
       /**
        * Format: double
-       * @description Required. The version the user saw: a whole number from 0, the id of the last access_update audit row. A different one now means someone else saved: 409.
+       * @description Required. The version the user saw: a whole number from 0, the id of the last access or role audit row. A different one now means someone else saved: 409.
        */
       version?: number
     } & {
@@ -5634,9 +6706,9 @@ export interface components {
     SaveRoleBody: {
       /** @description Required. A key of the catalog, one of the checked keys. */
       homeKey?: string
-      /** @description Required. One of dispatcher, safety, manager, maintenance, admin, developer. */
+      /** @description Required. Id of a role. */
       id?: string
-      /** @description Required. Menu keys of the catalog, at most 22. */
+      /** @description Required. Menu keys of the catalog, at most 24. */
       keys?: string[] | null
     } & {
       [key: string]: unknown
@@ -6053,53 +7125,90 @@ export interface components {
     } & {
       [key: string]: unknown
     }
-    SiteProfileJob: {
-      actor: string
-      finishedAt: string | null
+    SitePreviewAreaDTO: {
+      /** @description SVG path with a zero-length line in the middle of each area. */
+      dots: string
+      /** @enum {string} */
+      kind: 'loading' | 'dumping'
+      /** @description SVG path of the outlines. */
+      shape: string
+    } & {
+      [key: string]: unknown
+    }
+    SitePreviewDTO: {
+      areas: components['schemas']['SitePreviewAreaDTO'][] | null
+      /** @description x, y, width, height of the built-in base map image; null with an uploaded map. */
+      image: number[] | null
+      /** @description west, north, kx, ky: x = (lon - west) * kx, y = (north - lat) * ky. */
+      project: number[] | null
+      /** @description SVG path. */
+      roads: string
+      /** @description x, y, width, height; null for a site without roads and areas. */
+      viewBox: number[] | null
+    } & {
+      [key: string]: unknown
+    }
+    SitePreviewOutputBody: {
+      data: components['schemas']['SitePreviewDTO']
+    } & {
+      [key: string]: unknown
+    }
+    SiteProductionDTO: {
+      /** Format: double */
+      actual: number
+      label: string
+      /** Format: double */
+      target: number
+      unit: string
+    } & {
+      [key: string]: unknown
+    }
+    SiteSummaryDTO: {
       /**
-       * @description The profile before the switch.
+       * Format: int64
+       * @description Age of the last telemetry in seconds.
+       */
+      ageS: number | null
+      /** @description Home page of the role on that site; null for a role without a menu. */
+      href: string | null
+      id: string
+      name: string
+      /** Format: int64 */
+      openAlerts: number | null
+      production: components['schemas']['SiteProductionDTO'][] | null
+      /**
+       * @description stale: telemetry stopped; empty: no data yet; unavailable: the site did not answer.
        * @enum {string}
        */
-      from: 'bka' | 'wbn' | 'mbma'
-      /** @description Raw error text of the seed. */
-      message: string | null
-      /** @enum {string} */
-      profile: 'bka' | 'wbn' | 'mbma'
-      requestedAt: string
-      /** @enum {string} */
-      state: 'queued' | 'running' | 'done' | 'error'
-      /** @enum {string} */
-      step: 'queued' | 'stopping' | 'master' | 'history' | 'summary'
+      state: 'live' | 'stale' | 'empty' | 'unavailable'
+      /** @description Only while live. */
+      units: components['schemas']['SiteUnitCountsDTO']
     } & {
       [key: string]: unknown
     }
-    SiteProfileOption: {
-      commodity: string
-      /** @enum {string} */
-      id: 'bka' | 'wbn' | 'mbma'
-      region: string
-      siteName: string
-      timezone: string
-      tzLabel: string
+    SiteUnitCountsDTO: {
+      /** Format: int64 */
+      breakdown: number
+      /** Format: int64 */
+      delay: number
+      /** Format: int64 */
+      maintenance: number
+      /** Format: int64 */
+      offline: number
+      /** Format: int64 */
+      operating: number
+      /** Format: int64 */
+      standby: number
     } & {
       [key: string]: unknown
     }
-    SiteProfileStatus: {
-      /** @enum {string} */
-      active: 'bka' | 'wbn' | 'mbma'
-      job: components['schemas']['SiteProfileJob']
-      profiles: components['schemas']['SiteProfileOption'][] | null
+    SitesDTO: {
+      sites: components['schemas']['SiteSummaryDTO'][] | null
     } & {
       [key: string]: unknown
     }
-    SiteProfileStatusOutputBody: {
-      data: components['schemas']['SiteProfileStatus']
-    } & {
-      [key: string]: unknown
-    }
-    SiteProfileSwitchBody: {
-      /** @description Required. The profile to switch to: bka, wbn or mbma. */
-      profile?: unknown
+    SitesOutputBody: {
+      data: components['schemas']['SitesDTO']
     } & {
       [key: string]: unknown
     }
@@ -6144,9 +7253,10 @@ export interface components {
       quickMessages: components['schemas']['QuickMessage'][] | null
       /**
        * Format: int32
-       * @description Valid trips of this operator in the shift of the session. live.rit stays the count of the unit.
+       * @description Trips of this operator in the shift of ritaseToday, on any unit. live.rit stays the count of the unit.
        */
       ritase: number
+      ritaseToday: components['schemas']['StateRitaseTodayDTO']
       rules: components['schemas']['StateRulesDTO']
       session: components['schemas']['StateSessionDTO']
       shift: components['schemas']['StateShiftDTO']
@@ -6239,6 +7349,24 @@ export interface components {
     } & {
       [key: string]: unknown
     }
+    StateRitaseTodayDTO: {
+      /** Format: int32 */
+      operatorDay: number
+      /** Format: int32 */
+      operatorShift: number
+      /**
+       * Format: date-time
+       * @description End of this shift: fetch the state again then, the counts move to the next shift.
+       */
+      resetAt: string
+      /** @enum {string} */
+      shiftCode: 'DS' | 'NS'
+      shiftDate: string
+      /** Format: int32 */
+      unitDay: number
+    } & {
+      [key: string]: unknown
+    }
     StateRulesDTO: {
       /** Format: double */
       chatBlockOverKmh: number
@@ -6248,6 +7376,8 @@ export interface components {
     StateSessionDTO: {
       /** Format: double */
       hmStart: number
+      /** Format: int64 */
+      id: number
       /** Format: date-time */
       loginAt: string
       unitKind: string
@@ -6281,6 +7411,8 @@ export interface components {
       [key: string]: unknown
     }
     StatusBody: {
+      /** @description Optional id made once per tap: a resend with the same id gets the first answer and changes nothing. */
+      clientId?: string
       /** @description Required, may be null. Delay code of the status (standby and delay need one). */
       reasonCode?: string | null
       /**
@@ -6367,6 +7499,99 @@ export interface components {
     } & {
       [key: string]: unknown
     }
+    SyncOutputBody: {
+      data: components['schemas']['TabletSyncDTO']
+    } & {
+      [key: string]: unknown
+    }
+    TVAlertDTO: {
+      /**
+       * Format: int64
+       * @description Age by the site clock, in seconds.
+       */
+      ageS: number
+      /** Format: int64 */
+      id: number
+      location: string | null
+      /** @enum {string} */
+      severity: 'critical' | 'warning'
+      title: string
+    } & {
+      [key: string]: unknown
+    }
+    TVHourDTO: {
+      hour: string
+      /** Format: double */
+      volume: number
+    } & {
+      [key: string]: unknown
+    }
+    TVHourlyDTO: {
+      hours: components['schemas']['TVHourDTO'][] | null
+      label: string
+      /** Format: double */
+      plan: number
+      unit: string
+    } & {
+      [key: string]: unknown
+    }
+    TVLiveDTO: {
+      /** @description The site clock as text in the zone of the site. */
+      clock: string
+      hourly: components['schemas']['TVHourlyDTO']
+      /**
+       * Format: date-time
+       * @description Site clock.
+       */
+      now: string
+      /**
+       * Format: double
+       * @description Part of the shift that has passed, 0 to 1.
+       */
+      progress: number
+      shiftName: string
+      tz: string
+      /** @description [unit id, lon, lat, status] per unit. */
+      units: (unknown[] | null)[] | null
+    } & {
+      [key: string]: unknown
+    }
+    TVOutputBody: {
+      data: components['schemas']['TVSitesDTO']
+    } & {
+      [key: string]: unknown
+    }
+    TVSiteDTO: {
+      /**
+       * Format: int64
+       * @description Age of the last telemetry in seconds.
+       */
+      ageS: number | null
+      /** @description null: could not be read. */
+      alerts: components['schemas']['TVAlertDTO'][] | null
+      /** @description Home page of the role on that site; null for a role without a menu. */
+      href: string | null
+      id: string
+      live: components['schemas']['TVLiveDTO']
+      name: string
+      /** Format: int64 */
+      openAlerts: number | null
+      production: components['schemas']['SiteProductionDTO'][] | null
+      /**
+       * @description stale: telemetry stopped; empty: no data yet; unavailable: the site did not answer.
+       * @enum {string}
+       */
+      state: 'live' | 'stale' | 'empty' | 'unavailable'
+      /** @description Only while live. */
+      units: components['schemas']['SiteUnitCountsDTO']
+    } & {
+      [key: string]: unknown
+    }
+    TVSitesDTO: {
+      sites: components['schemas']['TVSiteDTO'][] | null
+    } & {
+      [key: string]: unknown
+    }
     TabletAssignment: {
       /** Format: date-time */
       acknowledgedAt: string
@@ -6391,6 +7616,8 @@ export interface components {
     TabletBreakdownBody: {
       /** @description Required. Breakdown category, for example B01; B09 (Lainnya) needs a note of 3 characters. */
       categoryCode?: string
+      /** @description Optional id made once per tap: a resend with the same id gets the first answer and changes nothing. */
+      clientId?: string
       /** @description Optional description, trimmed, at most 500 characters. */
       note?: string
     } & {
@@ -6443,6 +7670,65 @@ export interface components {
     } & {
       [key: string]: unknown
     }
+    TabletSyncBody: {
+      /** @description Required. 1 to 100 items. */
+      items?: components['schemas']['TabletSyncItem'][] | null
+    } & {
+      [key: string]: unknown
+    }
+    TabletSyncDTO: {
+      results: components['schemas']['TabletSyncResultDTO'][] | null
+    } & {
+      [key: string]: unknown
+    }
+    TabletSyncItem: {
+      /** @description Required. When the operator tapped (site clock of the tablet), ISO datetime with offset. */
+      at?: string
+      /** @description Required. Id made at the tap, ^[\w-]{8,64}$; a resend with it is applied once. */
+      clientId?: string
+      /** @description Required. status, breakdown or message. */
+      kind?: string
+      /** @description Required. The body of the direct call without clientId. */
+      payload?: components['schemas']['TabletSyncPayload']
+      /**
+       * Format: double
+       * @description Required. session.id of the state when the operator tapped.
+       */
+      sessionId?: number
+      /** @description Required. Unit code. */
+      unitId?: string
+    } & {
+      [key: string]: unknown
+    }
+    TabletSyncPayload: {
+      /** @description kind message: required, the text of the quick message. */
+      body?: string
+      /** @description kind breakdown: required, for example B01. */
+      categoryCode?: string
+      /** @description kind breakdown: optional, at most 500 characters. */
+      note?: string
+      /** @description kind message: required, only quick messages can wait. */
+      quickCode?: string
+      /** @description kind status: required, may be null. */
+      reasonCode?: string | null
+      /** @description kind status: the new status, not offline or breakdown. */
+      status?: string
+    } & {
+      [key: string]: unknown
+    }
+    TabletSyncResultDTO: {
+      clientId: string
+      code: string | null
+      /** @description What to show the operator, or null. */
+      message: string | null
+      /**
+       * @description applied: in force; recorded: kept as a record only; rejected: not accepted. All three are final: drop the item.
+       * @enum {string}
+       */
+      outcome: 'applied' | 'recorded' | 'rejected'
+    } & {
+      [key: string]: unknown
+    }
     TabletUnitDTO: {
       cls: string
       fleetId: string | null
@@ -6477,22 +7763,63 @@ export interface components {
     } & {
       [key: string]: unknown
     }
+    UIAccountDTO: {
+      /** @enum {string|null} */
+      globalRole: 'developer' | 'central_admin' | null
+      id: string
+      /** @description Only the change password page may be shown. */
+      mustChangePassword: boolean
+      name: string
+      sites: components['schemas']['UIAccountSiteDTO'][] | null
+    } & {
+      [key: string]: unknown
+    }
+    UIAccountSiteDTO: {
+      id: string
+      name: string
+      roleId: string
+    } & {
+      [key: string]: unknown
+    }
     UIContextDTO: {
-      /** @description Active brand id (FMS_BRAND, else the brand of the site profile, else btp), the same as GET /api/brand/brand.json. */
+      /** @description The control room account of the request, null without a valid session. */
+      account: components['schemas']['UIAccountDTO']
+      /** @description Active brand id (FMS_BRAND, else btp), the same as GET /api/brand/brand.json. */
       brand: string
-      /** @description Active site profile id (bka, wbn, mbma). */
-      profile: string
-      /** @description The control room session of the request, null without a valid one. */
-      session: components['schemas']['UISessionDTO']
+      /** @description The site splits hauling into internal and external. */
+      hasHaulGroups?: boolean
+      /** @description Site of tablets that still open /tablet without a site; null: that address is 404. */
+      legacyTabletSite: string | null
+      /** @description Data profile of the site (bka, wbn, mbma). */
+      profile?: string
+      /** @description Null when the quick login is off. */
+      quickLogin: components['schemas']['UIQuickLoginDTO']
+      /** @description The session on this site; null without an account that may open it. */
+      session?: components['schemas']['UISessionDTO']
       /** @description Without a session only the version in force now; with one also the scheduled changes. */
-      shiftSchedule: components['schemas']['ShiftScheduleDTO']
+      shiftSchedule?: components['schemas']['ShiftScheduleDTO']
+      /** @description Only at a site address, like every field below. */
+      site?: components['schemas']['UISiteDTO']
       /** @description IANA zone of the site; every time is shown and shift hours are read in it. */
-      siteTimeZone: string
+      siteTimeZone?: string
     } & {
       [key: string]: unknown
     }
     UIContextOutputBody: {
       data: components['schemas']['UIContextDTO']
+    } & {
+      [key: string]: unknown
+    }
+    UIQuickLoginDTO: {
+      password: string
+      users: components['schemas']['UIQuickLoginUserDTO'][] | null
+    } & {
+      [key: string]: unknown
+    }
+    UIQuickLoginUserDTO: {
+      fullName: string
+      id: string
+      title: string | null
     } & {
       [key: string]: unknown
     }
@@ -6503,10 +7830,20 @@ export interface components {
     } & {
       [key: string]: unknown
     }
-    UIUserDTO: {
+    UISiteDTO: {
       id: string
       name: string
+    } & {
+      [key: string]: unknown
+    }
+    UIUserDTO: {
+      /** @description The built-in role behind Role. */
+      baseRole: string
+      id: string
+      name: string
+      /** @description Role id on this site; a custom role has its own id. */
       role: string
+      roleName: string
     } & {
       [key: string]: unknown
     }
@@ -6618,6 +7955,28 @@ export interface components {
     } & {
       [key: string]: unknown
     }
+    UnitHMOutputBody: {
+      data: components['schemas']['UnitHMSetDTO']
+    } & {
+      [key: string]: unknown
+    }
+    UnitHMSetBody: {
+      /**
+       * Format: double
+       * @description Required. 0 to 999999.9.
+       */
+      hm?: number
+      /** @description Optional, trimmed, at most 200 characters. */
+      reason?: string
+    } & {
+      [key: string]: unknown
+    }
+    UnitHMSetDTO: {
+      /** Format: double */
+      hm: number
+    } & {
+      [key: string]: unknown
+    }
     UnitHistoryDTO: {
       breakdowns: components['schemas']['UnitBreakdownDTO'][] | null
       days: components['schemas']['UnitHistoryDayDTO'][] | null
@@ -6677,6 +8036,13 @@ export interface components {
     } & {
       [key: string]: unknown
     }
+    UnitLiveNowDTO: {
+      /** Format: double */
+      fuelLph: number
+      ts: string
+    } & {
+      [key: string]: unknown
+    }
     UnitMaintenanceDTO: {
       breakdowns: components['schemas']['UnitBreakdownDTO'][] | null
       period: components['schemas']['UnitPeriodDTO']
@@ -6686,6 +8052,24 @@ export interface components {
     }
     UnitMaintenanceOutputBody: {
       data: components['schemas']['UnitMaintenanceDTO']
+    } & {
+      [key: string]: unknown
+    }
+    UnitOperatorOutputBody: {
+      data: components['schemas']['UnitOperatorSetDTO']
+    } & {
+      [key: string]: unknown
+    }
+    UnitOperatorSetBody: {
+      /** @description Required. 1 to 20 characters. */
+      operatorId?: string
+      /** @description Optional, trimmed, at most 200 characters. */
+      reason?: string
+    } & {
+      [key: string]: unknown
+    }
+    UnitOperatorSetDTO: {
+      waitingLogin: boolean
     } & {
       [key: string]: unknown
     }
@@ -6848,6 +8232,8 @@ export interface components {
       avgCycleS: number
       /** Format: double */
       avgQueueS: number
+      /** @description Operator the control room picked for the unit, not logged in on the tablet yet. */
+      expectedOperatorId: string | null
       /** Format: double */
       fuelUsedL: number
       /** Format: double */
@@ -6858,6 +8244,8 @@ export interface components {
       hmBreakdownEngineSeconds: number | null
       /** Format: double */
       hmLast: number
+      /** @description Null when the unit has no live data. */
+      live: components['schemas']['UnitLiveNowDTO']
       /** Format: date-time */
       loginAt: string
       /** Format: int32 */
@@ -6873,6 +8261,28 @@ export interface components {
     }
     UnitStatsOutputBody: {
       data: components['schemas']['UnitStatsDTO']
+    } & {
+      [key: string]: unknown
+    }
+    UnitStatusOutputBody: {
+      data: components['schemas']['UnitStatusSetDTO']
+    } & {
+      [key: string]: unknown
+    }
+    UnitStatusSetBody: {
+      /** @description Optional, trimmed, at most 200 characters. */
+      note?: string
+      /** @description Required for standby and delay: a delay code of that category, for example S06. */
+      reasonCode?: string
+      /** @description Required. operating, standby or delay. */
+      status?: string
+    } & {
+      [key: string]: unknown
+    }
+    UnitStatusSetDTO: {
+      reasonCode: string | null
+      /** @enum {string} */
+      status: 'operating' | 'standby' | 'delay'
     } & {
       [key: string]: unknown
     }
@@ -6913,8 +8323,6 @@ export interface components {
       EU: number
       /** Format: double */
       EWH: number
-      /** Format: double */
-      MA: number
       /** Format: double */
       PA: number
       /** Format: double */
@@ -7007,10 +8415,180 @@ export interface components {
     } & {
       [key: string]: unknown
     }
+    UserAdminRowDTO: {
+      denied: components['schemas']['UserDeniedDTO']
+      fullName: string
+      /** @enum {string|null} */
+      globalRole: 'developer' | 'central_admin' | null
+      /** @description Only the sites the caller manages. */
+      grants: components['schemas']['UserGrantDTO'][] | null
+      /** @description Username. */
+      id: string
+      isActive: boolean
+      isDemo: boolean
+      mustChangePassword: boolean
+      /** @description The account also has access rows on sites the caller does not manage. */
+      otherSites: boolean
+      title: string | null
+    } & {
+      [key: string]: unknown
+    }
+    UserChangedDTO: {
+      user: components['schemas']['UserAdminRowDTO']
+    } & {
+      [key: string]: unknown
+    }
+    UserChangedOutputBody: {
+      data: components['schemas']['UserChangedDTO']
+    } & {
+      [key: string]: unknown
+    }
+    UserCreateBody: {
+      /** @description Required. Trimmed, 1 to 80 characters. */
+      fullName?: string
+      /** @description Optional: developer or central_admin (opens every site, then grants must be empty). */
+      globalRole?: string
+      /** @description Required, may be empty only with a globalRole. At most 100, each site once. */
+      grants?: components['schemas']['UserNewGrantBody'][] | null
+      /** @description Optional, trimmed, at most 80 characters. */
+      title?: string
+      /** @description Required. Trimmed and lower-cased; 3 to 32 of a-z, 0-9, dot, underscore, dash. */
+      username?: string
+    } & {
+      [key: string]: unknown
+    }
     UserDTO: {
       id: string
       name: string
-      role: string
+    } & {
+      [key: string]: unknown
+    }
+    UserDeniedDTO: {
+      /** @enum {string} */
+      global_role?:
+        | 'demo_actor'
+        | 'not_admin'
+        | 'not_visible'
+        | 'self'
+        | 'target_global'
+        | 'target_demo'
+        | 'other_site'
+        | 'developer_only'
+        | 'password_pending'
+      /** @enum {string} */
+      grant?:
+        | 'demo_actor'
+        | 'not_admin'
+        | 'not_visible'
+        | 'self'
+        | 'target_global'
+        | 'target_demo'
+        | 'other_site'
+        | 'developer_only'
+        | 'password_pending'
+      /** @enum {string} */
+      reset?:
+        | 'demo_actor'
+        | 'not_admin'
+        | 'not_visible'
+        | 'self'
+        | 'target_global'
+        | 'target_demo'
+        | 'other_site'
+        | 'developer_only'
+        | 'password_pending'
+      /** @enum {string} */
+      status?:
+        | 'demo_actor'
+        | 'not_admin'
+        | 'not_visible'
+        | 'self'
+        | 'target_global'
+        | 'target_demo'
+        | 'other_site'
+        | 'developer_only'
+        | 'password_pending'
+    } & {
+      [key: string]: unknown
+    }
+    UserGlobalRoleBody: {
+      /** @description Required: developer, central_admin, or null to take the role away. */
+      globalRole?: string | null
+    } & {
+      [key: string]: unknown
+    }
+    UserGrantBody: {
+      /** @description At least one of roleId and isActive must be sent. */
+      isActive?: boolean
+      /** @description Role for the site; required when the account has no row there yet. */
+      roleId?: string
+    } & {
+      [key: string]: unknown
+    }
+    UserGrantDTO: {
+      isActive: boolean
+      roleId: string
+      siteId: string
+    } & {
+      [key: string]: unknown
+    }
+    UserMeDTO: {
+      /** @description False for a demo account: it may look only. */
+      canEdit: boolean
+      /** @enum {string|null} */
+      globalRole: 'developer' | 'central_admin' | null
+      id: string
+    } & {
+      [key: string]: unknown
+    }
+    UserNewGrantBody: {
+      /** @description Required. 1 to 64 characters. */
+      roleId?: string
+      /** @description Required. 1 to 64 characters. */
+      siteId?: string
+    } & {
+      [key: string]: unknown
+    }
+    UserPasswordDTO: {
+      /** @description Shown once, never stored in clear. */
+      temporaryPassword: string
+      user: components['schemas']['UserAdminRowDTO']
+    } & {
+      [key: string]: unknown
+    }
+    UserPasswordOutputBody: {
+      data: components['schemas']['UserPasswordDTO']
+    } & {
+      [key: string]: unknown
+    }
+    UserRoleDTO: {
+      id: string
+      name: string
+    } & {
+      [key: string]: unknown
+    }
+    UserSiteDTO: {
+      id: string
+      name: string
+    } & {
+      [key: string]: unknown
+    }
+    UserStatusBody: {
+      /** @description Required. */
+      isActive?: boolean
+    } & {
+      [key: string]: unknown
+    }
+    UsersDTO: {
+      me: components['schemas']['UserMeDTO']
+      roles: components['schemas']['UserRoleDTO'][] | null
+      sites: components['schemas']['UserSiteDTO'][] | null
+      users: components['schemas']['UserAdminRowDTO'][] | null
+    } & {
+      [key: string]: unknown
+    }
+    UsersOutputBody: {
+      data: components['schemas']['UsersDTO']
     } & {
       [key: string]: unknown
     }
@@ -7187,6 +8765,122 @@ export interface operations {
       }
     }
   }
+  'access-role-create': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['AccessRoleCreateBody']
+      }
+    }
+    responses: {
+      /** @description Created */
+      201: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['AccessOutputBody']
+        }
+      }
+      /** @description Error */
+      default: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': {
+            error: {
+              code: string
+              message: string
+            }
+          }
+        }
+      }
+    }
+  }
+  'access-role-delete': {
+    parameters: {
+      query?: never
+      header?: never
+      path: {
+        /** @description Id of a custom role. */
+        id: string
+      }
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['AccessOutputBody']
+        }
+      }
+      /** @description Error */
+      default: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': {
+            error: {
+              code: string
+              message: string
+            }
+          }
+        }
+      }
+    }
+  }
+  'access-role-update': {
+    parameters: {
+      query?: never
+      header?: never
+      path: {
+        /** @description Id of a custom role. */
+        id: string
+      }
+      cookie?: never
+    }
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['AccessRoleUpdateBody']
+      }
+    }
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['AccessOutputBody']
+        }
+      }
+      /** @description Error */
+      default: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': {
+            error: {
+              code: string
+              message: string
+            }
+          }
+        }
+      }
+    }
+  }
   'activity-list': {
     parameters: {
       query?: {
@@ -7262,7 +8956,7 @@ export interface operations {
         toAt?: string
         /** @description Comma list of open, acknowledged, in_progress, resolved, dismissed. */
         status?: string
-        /** @description Comma list of alert types (breakdown, overspeed, fuel_anomaly, geofence_violation, idle, offline, dispatch_suggestion, hm_missing, fatigue, fit_to_work, left_dump_loaded, system). */
+        /** @description Comma list of alert types (breakdown, overspeed, fuel_anomaly, geofence_violation, idle, offline, dispatch_suggestion, hm_missing, fatigue, fit_to_work, left_dump_loaded, standby_moving, system). */
         type?: string
         /** @description Comma list of info, warning, critical. */
         severity?: string
@@ -7622,6 +9316,45 @@ export interface operations {
               message: string
             }
           }
+        }
+      }
+      /** @description Error */
+      default: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': {
+            error: {
+              code: string
+              message: string
+            }
+          }
+        }
+      }
+    }
+  }
+  'auth-password': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['AuthPasswordBody']
+      }
+    }
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          'Set-Cookie'?: string
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['PasswordOutputBody']
         }
       }
       /** @description Error */
@@ -8174,6 +9907,275 @@ export interface operations {
       }
     }
   }
+  'cutover-overview': {
+    parameters: {
+      query?: {
+        /** @description Required. Date of the shift, YYYY-MM-DD. */
+        shiftDate?: string
+        /** @description Required. DS or NS. */
+        shiftCode?: string
+      }
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['CutoverOutputBody']
+        }
+      }
+      /** @description Error */
+      default: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': {
+            error: {
+              code: string
+              message: string
+            }
+          }
+        }
+      }
+    }
+  }
+  'cutover-close': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['CutoverShiftBody']
+      }
+    }
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['CutoverClosedOutputBody']
+        }
+      }
+      /** @description Error */
+      default: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': {
+            error: {
+              code: string
+              message: string
+            }
+          }
+        }
+      }
+    }
+  }
+  'cutover-correct': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['CutoverCorrectionBody']
+      }
+    }
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['CutoverCorrectedOutputBody']
+        }
+      }
+      /** @description Error */
+      default: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': {
+            error: {
+              code: string
+              message: string
+            }
+          }
+        }
+      }
+    }
+  }
+  'cutover-reopen': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['CutoverReopenBody']
+      }
+    }
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['CutoverClosedOutputBody']
+        }
+      }
+      /** @description Error */
+      default: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': {
+            error: {
+              code: string
+              message: string
+            }
+          }
+        }
+      }
+    }
+  }
+  'cutover-shifts': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['CutoverShiftsOutputBody']
+        }
+      }
+      /** @description Error */
+      default: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': {
+            error: {
+              code: string
+              message: string
+            }
+          }
+        }
+      }
+    }
+  }
+  'cutover-states': {
+    parameters: {
+      query?: {
+        /** @description Required. Date of the shift, YYYY-MM-DD. */
+        shiftDate?: string
+        /** @description Required. DS or NS. */
+        shiftCode?: string
+        /** @description Required. Unit code. */
+        unitId?: string
+      }
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['CutoverStatesOutputBody']
+        }
+      }
+      /** @description Error */
+      default: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': {
+            error: {
+              code: string
+              message: string
+            }
+          }
+        }
+      }
+    }
+  }
+  'cutover-trips': {
+    parameters: {
+      query?: {
+        /** @description Required. Date of the shift, YYYY-MM-DD. */
+        shiftDate?: string
+        /** @description Required. DS or NS. */
+        shiftCode?: string
+        /** @description Required. Unit code. */
+        unitId?: string
+      }
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['CutoverTripsOutputBody']
+        }
+      }
+      /** @description Error */
+      default: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': {
+            error: {
+              code: string
+              message: string
+            }
+          }
+        }
+      }
+    }
+  }
   'demo-reset': {
     parameters: {
       query?: never
@@ -8654,7 +10656,7 @@ export interface operations {
     parameters: {
       query?: {
         /** @description Unit code of the unit in breakdown, for example DT-204. */
-        unitId?: string
+        unit?: string
       }
       header?: never
       path?: never
@@ -9111,6 +11113,8 @@ export interface operations {
         fromAt?: string
         /** @description End of the free range, ISO datetime with offset, after fromAt and at most 92 days later; cut to now. Needs fromAt. */
         toAt?: string
+        /** @description internal, external or all (default; also for an unknown value). Ignored on a site without haul groups. */
+        haul?: string
       }
       header?: never
       path?: never
@@ -9173,6 +11177,119 @@ export interface operations {
         }
         content: {
           'application/json': components['schemas']['FuelHourlyOutputBody']
+        }
+      }
+      /** @description Error */
+      default: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': {
+            error: {
+              code: string
+              message: string
+            }
+          }
+        }
+      }
+    }
+  }
+  'haul-plans-list': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['HaulPlansOutputBody']
+        }
+      }
+      /** @description Error */
+      default: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': {
+            error: {
+              code: string
+              message: string
+            }
+          }
+        }
+      }
+    }
+  }
+  'haul-plans-save': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['HaulPlanSaveBody']
+      }
+    }
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['HaulPlanSavedOutputBody']
+        }
+      }
+      /** @description Error */
+      default: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': {
+            error: {
+              code: string
+              message: string
+            }
+          }
+        }
+      }
+    }
+  }
+  'haul-plans-preview': {
+    parameters: {
+      query?: never
+      header?: {
+        'Content-Type'?: string
+      }
+      path?: never
+      cookie?: never
+    }
+    requestBody?: {
+      content: {
+        'application/octet-stream': string
+        'multipart/form-data': unknown
+      }
+    }
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['HaulPlanPreviewOutputBody']
         }
       }
       /** @description Error */
@@ -10287,6 +12404,8 @@ export interface operations {
         fromAt?: string
         /** @description End of the free range, ISO datetime with offset, after fromAt and at most 92 days later; cut to now. Needs fromAt. */
         toAt?: string
+        /** @description internal, external or all (default; also for an unknown value). Ignored on a site without haul groups. */
+        haul?: string
       }
       header?: never
       path?: never
@@ -10332,6 +12451,8 @@ export interface operations {
         fromAt?: string
         /** @description End of the free range, ISO datetime with offset, after fromAt and at most 92 days later; cut to now. Needs fromAt. */
         toAt?: string
+        /** @description internal, external or all (default; also for an unknown value). Ignored on a site without haul groups. */
+        haul?: string
         /** @description Unit code (required), for example DT-101. */
         unit?: string
       }
@@ -10379,6 +12500,8 @@ export interface operations {
         fromAt?: string
         /** @description End of the free range, ISO datetime with offset, after fromAt and at most 92 days later; cut to now. Needs fromAt. */
         toAt?: string
+        /** @description internal, external or all (default; also for an unknown value). Ignored on a site without haul groups. */
+        haul?: string
       }
       header?: never
       path?: never
@@ -10424,6 +12547,8 @@ export interface operations {
         fromAt?: string
         /** @description End of the free range, ISO datetime with offset, after fromAt and at most 92 days later; cut to now. Needs fromAt. */
         toAt?: string
+        /** @description internal, external or all (default; also for an unknown value). Ignored on a site without haul groups. */
+        haul?: string
         /** @description xlsx gives the Excel file, csv the CSV file; any other value gives the JSON preview (the same sheets). */
         format?: string
       }
@@ -10656,7 +12781,7 @@ export interface operations {
       }
     }
   }
-  'site-profile-get': {
+  'settings-fleet-limit-get': {
     parameters: {
       query?: never
       header?: never
@@ -10671,7 +12796,7 @@ export interface operations {
           [name: string]: unknown
         }
         content: {
-          'application/json': components['schemas']['SiteProfileStatusOutputBody']
+          'application/json': components['schemas']['FleetLimitOutputBody']
         }
       }
       /** @description Error */
@@ -10690,7 +12815,7 @@ export interface operations {
       }
     }
   }
-  'site-profile-switch': {
+  'settings-fleet-limit-save': {
     parameters: {
       query?: never
       header?: never
@@ -10699,17 +12824,89 @@ export interface operations {
     }
     requestBody: {
       content: {
-        'application/json': components['schemas']['SiteProfileSwitchBody']
+        'application/json': components['schemas']['FleetLimitBody']
       }
     }
     responses: {
-      /** @description Accepted */
-      202: {
+      /** @description OK */
+      200: {
         headers: {
           [name: string]: unknown
         }
         content: {
-          'application/json': components['schemas']['SiteProfileStatusOutputBody']
+          'application/json': components['schemas']['FleetLimitOutputBody']
+        }
+      }
+      /** @description Error */
+      default: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': {
+            error: {
+              code: string
+              message: string
+            }
+          }
+        }
+      }
+    }
+  }
+  'settings-quick-login-get': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['QuickLoginOutputBody']
+        }
+      }
+      /** @description Error */
+      default: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': {
+            error: {
+              code: string
+              message: string
+            }
+          }
+        }
+      }
+    }
+  }
+  'settings-quick-login-save': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['QuickLoginBody']
+      }
+    }
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['QuickLoginOutputBody']
         }
       }
       /** @description Error */
@@ -11549,6 +13746,41 @@ export interface operations {
       }
     }
   }
+  'site-preview': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          'Cache-Control'?: string
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['SitePreviewOutputBody']
+        }
+      }
+      /** @description Error */
+      default: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': {
+            error: {
+              code: string
+              message: string
+            }
+          }
+        }
+      }
+    }
+  }
   'site-road-nodes-create': {
     parameters: {
       query?: never
@@ -12366,6 +14598,75 @@ export interface operations {
         }
         content: {
           'application/json': components['schemas']['TrailOutputBody']
+        }
+      }
+      /** @description Error */
+      default: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': {
+            error: {
+              code: string
+              message: string
+            }
+          }
+        }
+      }
+    }
+  }
+  'sites-list': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['SitesOutputBody']
+        }
+      }
+      /** @description Error */
+      default: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': {
+            error: {
+              code: string
+              message: string
+            }
+          }
+        }
+      }
+    }
+  }
+  'sites-tv': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          'Set-Cookie'?: string
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['TVOutputBody']
         }
       }
       /** @description Error */
@@ -14148,7 +16449,7 @@ export interface operations {
       /**
        * @description Conflict. `error.code`:
        *
-       *     - `CONFLICT`: the unit is in breakdown
+       *     - `CONFLICT`: the unit is in breakdown; or this `clientId` was only recorded because a newer status applies
        *     - `P2H_REQUIRED`: `operating` before the P2H
        *     - `NO_ASSIGNMENT`: `operating` without an assignment
        *     - `ALREADY_OPERATING`: `operating` while another request just started work (a race): treat it as success
@@ -14242,6 +16543,117 @@ export interface operations {
        *     - `INTERNAL`: unexpected server failure: retry later
        */
       500: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': {
+            error: {
+              code: string
+              message: string
+            }
+          }
+        }
+      }
+    }
+  }
+  'tablet-sync': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['TabletSyncBody']
+      }
+    }
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['SyncOutputBody']
+        }
+      }
+      /**
+       * @description Bad Request. `error.code`:
+       *
+       *     - `BAD_REQUEST`: the body is not valid JSON
+       *     - `VALIDATION`: `items` is empty or over 100, or an item has no valid `clientId`
+       */
+      400: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': {
+            error: {
+              code: string
+              message: string
+            }
+          }
+        }
+      }
+      /**
+       * @description Unauthorized. `error.code`:
+       *
+       *     - `TABLET_LOGIN_REQUIRED`: no tablet cookie of this site: go to the login screen
+       */
+      401: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': {
+            error: {
+              code: string
+              message: string
+            }
+          }
+        }
+      }
+      /**
+       * @description Internal Server Error. `error.code`:
+       *
+       *     - `INTERNAL`: unexpected server failure: retry later
+       */
+      500: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': {
+            error: {
+              code: string
+              message: string
+            }
+          }
+        }
+      }
+      /**
+       * @description Service Unavailable. `error.code`:
+       *
+       *     - `UNAVAILABLE`: Redis is down: keep the items and try again later
+       */
+      503: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': {
+            error: {
+              code: string
+              message: string
+            }
+          }
+        }
+      }
+      /** @description Error */
+      default: {
         headers: {
           [name: string]: unknown
         }
@@ -14582,6 +16994,47 @@ export interface operations {
       }
     }
   }
+  'units-set-hm': {
+    parameters: {
+      query?: never
+      header?: never
+      path: {
+        /** @description Unit code. */
+        id: string
+      }
+      cookie?: never
+    }
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['UnitHMSetBody']
+      }
+    }
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['UnitHMOutputBody']
+        }
+      }
+      /** @description Error */
+      default: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': {
+            error: {
+              code: string
+              message: string
+            }
+          }
+        }
+      }
+    }
+  }
   'unit-maintenance': {
     parameters: {
       query?: {
@@ -14612,6 +17065,47 @@ export interface operations {
         }
         content: {
           'application/json': components['schemas']['UnitMaintenanceOutputBody']
+        }
+      }
+      /** @description Error */
+      default: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': {
+            error: {
+              code: string
+              message: string
+            }
+          }
+        }
+      }
+    }
+  }
+  'units-set-operator': {
+    parameters: {
+      query?: never
+      header?: never
+      path: {
+        /** @description Unit code. */
+        id: string
+      }
+      cookie?: never
+    }
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['UnitOperatorSetBody']
+      }
+    }
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['UnitOperatorOutputBody']
         }
       }
       /** @description Error */
@@ -14726,6 +17220,47 @@ export interface operations {
       }
     }
   }
+  'units-set-status': {
+    parameters: {
+      query?: never
+      header?: never
+      path: {
+        /** @description Unit code. */
+        id: string
+      }
+      cookie?: never
+    }
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['UnitStatusSetBody']
+      }
+    }
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['UnitStatusOutputBody']
+        }
+      }
+      /** @description Error */
+      default: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': {
+            error: {
+              code: string
+              message: string
+            }
+          }
+        }
+      }
+    }
+  }
   'unit-track': {
     parameters: {
       query?: {
@@ -14754,6 +17289,237 @@ export interface operations {
         }
         content: {
           'application/json': components['schemas']['UnitTrackOutputBody']
+        }
+      }
+      /** @description Error */
+      default: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': {
+            error: {
+              code: string
+              message: string
+            }
+          }
+        }
+      }
+    }
+  }
+  'users-list': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['UsersOutputBody']
+        }
+      }
+      /** @description Error */
+      default: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': {
+            error: {
+              code: string
+              message: string
+            }
+          }
+        }
+      }
+    }
+  }
+  'users-create': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['UserCreateBody']
+      }
+    }
+    responses: {
+      /** @description Created */
+      201: {
+        headers: {
+          'Cache-Control'?: string
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['UserPasswordOutputBody']
+        }
+      }
+      /** @description Error */
+      default: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': {
+            error: {
+              code: string
+              message: string
+            }
+          }
+        }
+      }
+    }
+  }
+  'users-global-role': {
+    parameters: {
+      query?: never
+      header?: never
+      path: {
+        id: string
+      }
+      cookie?: never
+    }
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['UserGlobalRoleBody']
+      }
+    }
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['UserChangedOutputBody']
+        }
+      }
+      /** @description Error */
+      default: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': {
+            error: {
+              code: string
+              message: string
+            }
+          }
+        }
+      }
+    }
+  }
+  'users-password': {
+    parameters: {
+      query?: never
+      header?: never
+      path: {
+        id: string
+      }
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          'Cache-Control'?: string
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['UserPasswordOutputBody']
+        }
+      }
+      /** @description Error */
+      default: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': {
+            error: {
+              code: string
+              message: string
+            }
+          }
+        }
+      }
+    }
+  }
+  'users-grant': {
+    parameters: {
+      query?: never
+      header?: never
+      path: {
+        id: string
+        siteId: string
+      }
+      cookie?: never
+    }
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['UserGrantBody']
+      }
+    }
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['UserChangedOutputBody']
+        }
+      }
+      /** @description Error */
+      default: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': {
+            error: {
+              code: string
+              message: string
+            }
+          }
+        }
+      }
+    }
+  }
+  'users-status': {
+    parameters: {
+      query?: never
+      header?: never
+      path: {
+        id: string
+      }
+      cookie?: never
+    }
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['UserStatusBody']
+      }
+    }
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['UserChangedOutputBody']
         }
       }
       /** @description Error */

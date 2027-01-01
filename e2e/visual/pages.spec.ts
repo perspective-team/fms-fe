@@ -1,7 +1,7 @@
 import { mkdirSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { expect, type Page, test } from '@playwright/test'
-import { BASE_URL, DEVELOPER_PASSWORD, login, PASSWORD } from '../helpers'
+import { BASE_URL, DEVELOPER_PASSWORD, login, PASSWORD, s } from '../helpers'
 
 // Tangkapan layar tiap halaman untuk dibandingkan dengan app lama (`compare.mjs`). Cuma membaca, tidak mengubah data.
 // Dua sisi harus memakai salinan data yang sama dengan `sim:clock` dikunci, lihat docs/e2e-baseline.md.
@@ -23,6 +23,8 @@ const PAGES = [
   'site',
   'site/editor',
   'maintenance',
+  'cutover',
+  'performance',
   'production',
   'fuel',
   'safety',
@@ -110,20 +112,28 @@ test.describe('tangkapan layar', () => {
   for (const p of PAGES) {
     test(p, async ({ page }) => {
       await page.context().addCookies(cookies.admin ?? [])
-      await shoot(page, `/${p}`, p)
+      await shoot(page, s(`/${p}`), p)
     })
   }
 
   test('activity', async ({ page }) => {
     test.skip(!DEVELOPER_PASSWORD, 'Log aktivitas cuma untuk developer: isi DEVELOPER_PASSWORD')
     await page.context().addCookies(cookies.developer ?? [])
-    await shoot(page, '/activity', 'activity')
+    await shoot(page, s('/activity'), 'activity')
   })
+
+  // halaman lintas site: menu Semua site cuma untuk akun dengan beberapa site atau role global
+  for (const p of ['sites', 'users', 'tv'])
+    test(p, async ({ page }) => {
+      test.skip(!DEVELOPER_PASSWORD, 'Halaman lintas site dibuka sebagai developer: isi DEVELOPER_PASSWORD')
+      await page.context().addCookies(cookies.developer ?? [])
+      await shoot(page, `/${p}`, p)
+    })
 
   test('login', async ({ page }) => shoot(page, '/login', 'login'))
 
   test('tablet', async ({ page }) => {
     await page.setViewportSize({ width: 1280, height: 800 })
-    await shoot(page, '/tablet', 'tablet')
+    await shoot(page, s('/tablet'), 'tablet')
   })
 })
