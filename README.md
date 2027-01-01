@@ -31,9 +31,8 @@ flowchart LR
   end
   subgraph server["Di server"]
     b2["Browser"] --> caddy["Reverse proxy"]
-    caddy -->|"/api/* dan /site/api/*"| be2["fms-be"]
-    caddy -->|"sisanya"| fe2["fms-fe :3200"]
-    fe2 -->|"data halaman"| be2
+    caddy -->|"semua alamat"| fe2["fms-fe :3200"]
+    fe2 -->|"/api/* dan /site/api/* lewat proxy.ts"| be2["fms-be :4000"]
   end
 ```
 
@@ -134,9 +133,9 @@ docker run -p 3200:3200 -e FMS_API_URL=<alamat fms-be> fms-fe
 
 - Image jalan di port 3200. Biarkan `HOSTNAME=0.0.0.0`: dengan `127.0.0.1`, halaman site dialihkan ke dirinya sendiri terus-menerus. `FMS_API_URL` wajib diisi saat container start.
 - `APP_VERSION` dan `BUILD_TIME` tampil di menu profil. Tanpa itu tertulis "dev".
-- Di server, reverse proxy (Caddy) mengirim `/api/*` dan `/<site>/api/*` langsung ke `fms-be` dan sisanya ke `fms-fe`, di satu alamat. Jalur `proxy.ts` jadi cadangan.
+- Di server, reverse proxy mengirim semua alamat ke `fms-fe`, lalu `proxy.ts` meneruskan `/api/*` dan `/<site>/api/*` ke `fms-be`. `fms-be` tidak membuka port sendiri.
 - Naikkan bersama `fms-be` kalau bentuk jawaban API berubah.
-- CI menguji build image di setiap PR, tetapi belum mengirimnya ke registry dan belum ada deploy otomatis.
+- CI menguji build image di setiap PR. Push ke `main` mengirimnya ke `ghcr.io/perspective-team/fms-fe:<sha commit>`. Susunan server ada di `deploy/compose.yml` repo fms-be. Belum ada deploy otomatis.
 
 ## Troubleshooting
 
