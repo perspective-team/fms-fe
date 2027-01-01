@@ -136,7 +136,7 @@ docker run -p 3200:3200 -e FMS_API_URL=<alamat fms-be> fms-fe
 - `APP_VERSION` dan `BUILD_TIME` tampil di menu profil. Tanpa itu tertulis "dev".
 - Di server, reverse proxy (Caddy) mengirim `/api/*` dan `/<site>/api/*` langsung ke `fms-be` dan sisanya ke `fms-fe`, di satu alamat. Jalur `proxy.ts` jadi cadangan.
 - Naikkan bersama `fms-be` kalau bentuk jawaban API berubah.
-- CI menguji build image di setiap PR, tetapi belum mengirimnya ke registry dan belum ada deploy otomatis.
+- CI menguji build image di setiap PR. Push ke `main` mengirimnya ke `ghcr.io/perspective-team/fms-fe:<sha commit>`. Susunan server ada di `deploy/compose.yml` repo fms-be. Belum ada deploy otomatis.
 
 ## Troubleshooting
 
