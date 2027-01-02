@@ -1,6 +1,6 @@
 # Profil tes GPS (Jabodetabek)
 
-Dipakai site mana pun yang ada di env `GPS_ONLY_SITES`, menggantikan data bawaan site itu. File yang tidak ada di sini diambil dari folder profil site itu, lalu `bka`. Site yang sama tanpa env itu tetap memakai datanya sendiri, jadi demo Bukit Arang tidak berubah.
+Dipakai site mana pun yang ada di env `GPS_ONLY_SITES`, menggantikan data bawaan site itu. File yang tidak ada di sini diambil dari folder profil site itu, lalu `bka`. Site yang sama tanpa env itu tetap memakai datanya sendiri, jadi demo Bukit Arang tidak berubah. Di fms-fe folder ini salinan: peta dikirim `fms-be` (`/api/map/site/`), di sini cuma halaman Kamera yang membacanya.
 
 - `master/site.json`: salinan `data/master/site.json` dengan nama, zona waktu WIB, dan batas offline 180 detik (McEasy mengirim sekitar tiap 1 menit).
 - `master/fleets.json`, `site/*.geojson`, `site/routes.json`: kosong. Area dan jalan dibuat sendiri di Site Editor.

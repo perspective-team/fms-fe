@@ -34,7 +34,7 @@ export const coreDb = (): Db => connect('core')
 
 /** Isi QR P2H terakhir yang disetujui di unit ini. */
 export async function p2hToken(unitId: string): Promise<string> {
-  const sql = cleanupDb()
+  const sql = siteDb()
   try {
     const [r] = await sql<{ token: string }[]>`
       SELECT a.token FROM p2h_submission a JOIN operator_session s ON s.id = a.session_id
