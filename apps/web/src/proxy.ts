@@ -11,6 +11,9 @@ import { isGlobalPath, splitSite, withSite } from '@/lib/site-path'
 const MANIFEST = '/manifest.webmanifest'
 const TABLET_PAGE = /^\/tablet(?:\/|$)/
 
+/** Softcopy P2H dari QR, sengaja tanpa login: yang membuka harus tahu token acaknya. */
+const P2H_DOC = /^\/p2h-doc\/[A-Za-z0-9_-]{22}$/
+
 /** Next mencocokkan route sesudah decode (`/%61ccess` = `/access`), jadi keputusan di sini juga. */
 function decode(path: string): string {
   try {
@@ -64,7 +67,8 @@ async function decide(request: NextRequest): Promise<NextResponse> {
 
   if (id) {
     if (isGlobalPath(route)) return notFound()
-    if (TABLET_PAGE.test(route) || route === MANIFEST) return (await context(id)) ? toSite(id) : notFound()
+    if (TABLET_PAGE.test(route) || P2H_DOC.test(route) || route === MANIFEST)
+      return (await context(id)) ? toSite(id) : notFound()
   } else {
     if (isGlobalPath(route) || route === MANIFEST) return next()
     if (TABLET_PAGE.test(route)) {
