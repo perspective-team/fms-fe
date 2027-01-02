@@ -98,7 +98,7 @@ export interface paths {
       path?: never
       cookie?: never
     }
-    /** Alerts of a period for the role, and how many are open */
+    /** Alerts of a period for the role, and how many are open, as JSON or (format=xlsx) Excel */
     get: operations['alerts-list']
     put?: never
     post?: never
@@ -467,7 +467,7 @@ export interface paths {
       path?: never
       cookie?: never
     }
-    /** Units, trips, sessions and corrections of one shift */
+    /** Units, trips, sessions and corrections of one shift, as JSON or (format=xlsx) Excel */
     get: operations['cutover-overview']
     put?: never
     post?: never
@@ -688,7 +688,7 @@ export interface paths {
       path?: never
       cookie?: never
     }
-    /** The Dispatch board: fleets, trucks, recent orders and open suggestions */
+    /** The Dispatch board: fleets, trucks, recent orders and open suggestions, as JSON or (format=xlsx) Excel */
     get: operations['dispatch-board']
     put?: never
     post?: never
@@ -923,7 +923,7 @@ export interface paths {
       path?: never
       cookie?: never
     }
-    /** Everything the Setting fleet screen shows */
+    /** Everything the Setting fleet screen shows, as JSON or (format=xlsx) Excel */
     get: operations['fleets-setting']
     put?: never
     post?: never
@@ -1211,7 +1211,7 @@ export interface paths {
       path?: never
       cookie?: never
     }
-    /** Everything the Master Data editor shows */
+    /** Everything the Master Data editor shows, as JSON or (format=xlsx) Excel */
     get: operations['master-overview']
     put?: never
     post?: never
@@ -1359,7 +1359,7 @@ export interface paths {
       path?: never
       cookie?: never
     }
-    /** Operator menu list */
+    /** Operator menu list, as JSON or (format=xlsx) Excel */
     get: operations['operators-list']
     put?: never
     post?: never
@@ -1400,6 +1400,108 @@ export interface paths {
     post?: never
     /** Remove the operator photo (back to the initials) */
     delete: operations['operators-photo-delete']
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/api/p2h': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    /** P2H that wait for approval, or every P2H of a day */
+    get: operations['p2h-list']
+    put?: never
+    post?: never
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/api/p2h-doc/{token}': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    /** The P2H behind a QR, without login */
+    get: operations['p2h-doc']
+    put?: never
+    post?: never
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/api/p2h/approve': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    get?: never
+    put?: never
+    /** Approve one P2H, or all clean ones of a list */
+    post: operations['p2h-approve']
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/api/p2h/{id}': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    /** One P2H with its answers */
+    get: operations['p2h-detail']
+    put?: never
+    post?: never
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/api/p2h/{id}/qr': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    /** QR of an approved P2H (404 until approved) */
+    get: operations['p2h-qr']
+    put?: never
+    post?: never
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/api/p2h/{id}/reject': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    get?: never
+    put?: never
+    /** Reject a P2H; the operator fills it in again */
+    post: operations['p2h-reject']
+    delete?: never
     options?: never
     head?: never
     patch?: never
@@ -1446,7 +1548,7 @@ export interface paths {
       path?: never
       cookie?: never
     }
-    /** Overview of a period: production, ratios, time model, constraints and fuel */
+    /** Overview of a period: production, ratios, time model, constraints and fuel, as JSON or the Excel file of the Performance page (format=xlsx) */
     get: operations['report-overview']
     put?: never
     post?: never
@@ -1497,7 +1599,7 @@ export interface paths {
       path?: never
       cookie?: never
     }
-    /** Overspeed events, operator safety scores, zone violations and fatigue of a period */
+    /** Overspeed events, operator safety scores, zone violations and fatigue of a period, as JSON or Excel (format=xlsx) */
     get: operations['report-safety']
     put?: never
     post?: never
@@ -2473,9 +2575,29 @@ export interface paths {
     put?: never
     /**
      * Send the P2H of the session (once; a resend gets the same answer)
-     * @description Send the P2H (pre-start check) once per session. Every item of the unit's form must be answered; an X item needs a reason. Passed: the unit goes Standby S06. An X item with a stop code opens a breakdown (B09) and `ok` is false. Without `hm` the HM start is the system HM (`p2h.lastHm` of the state). A resend (lost response, double tap) gets the stored answer and changes nothing.
+     * @description Send the P2H (pre-start check) once per session. Every item of the unit's form must be answered; an X item needs a reason. Passed: it waits for the approval of the control room (`p2h.approval` of the state, event `p2h_updated`); a unit without a P2H form goes Standby S06 at once. An X item with a stop code opens a breakdown (B09) and `ok` is false. Without `hm` the HM start is the system HM (`p2h.lastHm` of the state). A resend (lost response, double tap) gets the stored answer and changes nothing.
      */
     post: operations['tablet-p2h']
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/api/tablet/p2h/qr': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    /**
+     * QR of the approved P2H of this session
+     * @description QR (PNG, 640 px, cached for a day) of the approved P2H of this session: the link to its open copy. Fetch it when `p2h.approval.status` of the state is `approved`.
+     */
+    get: operations['tablet-p2h-qr']
+    put?: never
+    post?: never
     delete?: never
     options?: never
     head?: never
@@ -2756,7 +2878,7 @@ export interface paths {
       path?: never
       cookie?: never
     }
-    /** Excel of the unit table for the running shift */
+    /** Excel of the unit table for the running shift, with the search, filters and order of the list */
     get: operations['unit-export']
     put?: never
     post?: never
@@ -2792,6 +2914,23 @@ export interface paths {
     }
     /** Stats of the running shift of one unit */
     get: operations['unit-stats']
+    put?: never
+    post?: never
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/api/units/{id}/export': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    /** Excel of one unit for a period, with the tabs the role may open */
+    get: operations['unit-detail-export']
     put?: never
     post?: never
     delete?: never
@@ -3361,11 +3500,6 @@ export interface components {
     } & {
       [key: string]: unknown
     }
-    AlertListOutputBody: {
-      data: components['schemas']['AlertListDTO']
-    } & {
-      [key: string]: unknown
-    }
     AssignDumpDTO: {
       id: string
       name: string
@@ -3636,11 +3770,6 @@ export interface components {
       materialUnit: string
       name: string
       pitName: string | null
-    } & {
-      [key: string]: unknown
-    }
-    BoardOutputBody: {
-      data: components['schemas']['BoardDTO']
     } & {
       [key: string]: unknown
     }
@@ -4045,11 +4174,6 @@ export interface components {
       data: unknown
       /** Format: int64 */
       id: number
-    } & {
-      [key: string]: unknown
-    }
-    CutoverOutputBody: {
-      data: components['schemas']['CutoverDTO']
     } & {
       [key: string]: unknown
     }
@@ -4747,11 +4871,6 @@ export interface components {
     } & {
       [key: string]: unknown
     }
-    FleetSettingOutputBody: {
-      data: components['schemas']['FleetSettingDTO']
-    } & {
-      [key: string]: unknown
-    }
     FleetSkippedDTO: {
       reason: string
       unitId: string
@@ -5310,11 +5429,6 @@ export interface components {
     } & {
       [key: string]: unknown
     }
-    MasterOverviewOutputBody: {
-      data: components['schemas']['MasterOverviewDTO']
-    } & {
-      [key: string]: unknown
-    }
     MasterQuickMessageDTO: {
       code: string
       isActive: boolean
@@ -5487,11 +5601,6 @@ export interface components {
     } & {
       [key: string]: unknown
     }
-    OperatorListOutputBody: {
-      data: components['schemas']['OperatorCardDTO'][] | null
-    } & {
-      [key: string]: unknown
-    }
     OperatorRow: {
       crew: string
       id: string
@@ -5530,6 +5639,31 @@ export interface components {
       [key: string]: unknown
     }
     OrderTarget: {
+      [key: string]: unknown
+    }
+    OutListP2HRowDTOBody: {
+      data: components['schemas']['P2HRowDTO'][] | null
+    } & {
+      [key: string]: unknown
+    }
+    OutP2HApprovedDTOBody: {
+      data: components['schemas']['P2HApprovedDTO']
+    } & {
+      [key: string]: unknown
+    }
+    OutP2HDetailDTOBody: {
+      data: components['schemas']['P2HDetailDTO']
+    } & {
+      [key: string]: unknown
+    }
+    OutP2HDocDTOBody: {
+      data: components['schemas']['P2HDocDTO']
+    } & {
+      [key: string]: unknown
+    }
+    OutP2HRejectedDTOBody: {
+      data: components['schemas']['P2HRejectedDTO']
+    } & {
       [key: string]: unknown
     }
     OutputBody: {
@@ -5689,8 +5823,30 @@ export interface components {
     } & {
       [key: string]: unknown
     }
-    OverviewOutputBody: {
-      data: components['schemas']['OverviewDTO']
+    P2HApproval: {
+      /** Format: date-time */
+      decidedAt: string | null
+      decidedByName: string | null
+      /** Format: int64 */
+      id: number
+      rejectReason: string | null
+      /** @enum {string} */
+      status: 'pending' | 'approved' | 'rejected' | 'failed'
+      /** Format: date-time */
+      submittedAt: string
+    } & {
+      [key: string]: unknown
+    }
+    P2HApproveBody: {
+      /** @description More than one id approves only the ones without a finding and without a risky fit answer. */
+      ids: number[] | null
+    } & {
+      [key: string]: unknown
+    }
+    P2HApprovedDTO: {
+      approved: number[] | null
+      /** Format: int64 */
+      skipped: number
     } & {
       [key: string]: unknown
     }
@@ -5717,6 +5873,59 @@ export interface components {
     } & {
       [key: string]: unknown
     }
+    P2HDetailDTO: {
+      /** Format: date-time */
+      decidedAt: string
+      decidedByName: string | null
+      /**
+       * Format: int32
+       * @description Number of crossed items.
+       */
+      findings: number
+      /**
+       * Format: int64
+       * @description Number of risky fit answers, null while the fit form is not sent (no decision possible yet).
+       */
+      fitRisks: number | null
+      form: components['schemas']['P2HForm']
+      /** Format: int64 */
+      id: number
+      operatorName: string
+      rejectReason: string | null
+      /** @description Keys of the fit questions with a risky answer, null while the fit form is not sent. */
+      risks: string[] | null
+      /** @enum {string} */
+      shiftCode: 'DS' | 'NS'
+      shiftDate: string
+      /**
+       * @description cancelled: the operator left before a decision.
+       * @enum {string}
+       */
+      status: 'pending' | 'approved' | 'rejected' | 'failed' | 'cancelled'
+      /** Format: date-time */
+      submittedAt: string
+      unitId: string
+    } & {
+      [key: string]: unknown
+    }
+    P2HDocDTO: {
+      /** Format: date-time */
+      approvedAt: string
+      approvedByName: string
+      form: components['schemas']['P2HForm']
+      operatorName: string
+      sessionOpen: boolean
+      /** @enum {string} */
+      shiftCode: 'DS' | 'NS'
+      shiftDate: string
+      /** Format: date-time */
+      submittedAt: string
+      unitId: string
+      /** @description The operator is still on the unit and the shift is not over. */
+      valid: boolean
+    } & {
+      [key: string]: unknown
+    }
     P2HFindingView: {
       action: string | null
       code: string | null
@@ -5726,8 +5935,77 @@ export interface components {
     } & {
       [key: string]: unknown
     }
+    P2HForm: {
+      docNo: string | null
+      /** Format: double */
+      hm: number
+      items: components['schemas']['P2HFormItem'][] | null
+      note: string | null
+      revision: string | null
+      title: string
+    } & {
+      [key: string]: unknown
+    }
+    P2HFormItem: {
+      /** @description stop, fix_24h, fix_shift or fix_weekly. */
+      action: string | null
+      /** @description Danger code of the form, for example AA. */
+      code: string | null
+      key: string
+      label: string
+      /** @description true: good, false: crossed (X), null: no answer. */
+      ok: boolean | null
+      reason: string | null
+      section: string | null
+    } & {
+      [key: string]: unknown
+    }
     P2HOutputBody: {
       data: components['schemas']['P2HDTO']
+    } & {
+      [key: string]: unknown
+    }
+    P2HRejectBody: {
+      /** @description The operator sees it on the tablet. */
+      reason: string
+    } & {
+      [key: string]: unknown
+    }
+    P2HRejectedDTO: {
+      /** Format: int64 */
+      id: number
+    } & {
+      [key: string]: unknown
+    }
+    P2HRowDTO: {
+      /** Format: date-time */
+      decidedAt: string
+      decidedByName: string | null
+      /**
+       * Format: int32
+       * @description Number of crossed items.
+       */
+      findings: number
+      /**
+       * Format: int64
+       * @description Number of risky fit answers, null while the fit form is not sent (no decision possible yet).
+       */
+      fitRisks: number | null
+      /** Format: int64 */
+      id: number
+      operatorName: string
+      rejectReason: string | null
+      /** @enum {string} */
+      shiftCode: 'DS' | 'NS'
+      shiftDate: string
+      /**
+       * @description cancelled: the operator left before a decision.
+       * @enum {string}
+       */
+      status: 'pending' | 'approved' | 'rejected' | 'failed' | 'cancelled'
+      /** Format: date-time */
+      submittedAt: string
+      unitId: string
     } & {
       [key: string]: unknown
     }
@@ -6687,11 +6965,6 @@ export interface components {
     } & {
       [key: string]: unknown
     }
-    SafetyOutputBody: {
-      data: components['schemas']['SafetyDTO']
-    } & {
-      [key: string]: unknown
-    }
     SaveBody: {
       /** @description Required. 1 to 100 roles; only the roles sent are changed. */
       roles?: components['schemas']['SaveRoleBody'][] | null
@@ -7322,6 +7595,8 @@ export interface components {
       [key: string]: unknown
     }
     StateP2hDTO: {
+      /** @description Last P2H this session sent: waiting (pending), approved (QR at /api/tablet/p2h/qr), rejected with its reason, or failed. Null when nothing was sent or the unit has no P2H form. */
+      approval: components['schemas']['P2HApproval']
       done: boolean
       /**
        * Format: double
@@ -8966,6 +9241,10 @@ export interface operations {
         hours?: string
         /** @description Rows, 1 to 500. Default 200. */
         limit?: string
+        /** @description xlsx for the Excel file: every alert of the filter, at most 5000, limit does not count. */
+        format?: string
+        /** @description Words of the search box, at most 100 characters. Only used with format=xlsx. */
+        q?: string
       }
       header?: never
       path?: never
@@ -8973,13 +9252,18 @@ export interface operations {
     }
     requestBody?: never
     responses: {
-      /** @description OK */
+      /** @description The JSON answer, or the Excel file when `format=xlsx`. */
       200: {
         headers: {
           [name: string]: unknown
         }
         content: {
-          'application/json': components['schemas']['AlertListOutputBody']
+          'application/json': {
+            data: components['schemas']['AlertListDTO']
+          } & {
+            [key: string]: unknown
+          }
+          'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet': string
         }
       }
       /** @description Error */
@@ -9914,6 +10198,8 @@ export interface operations {
         shiftDate?: string
         /** @description Required. DS or NS. */
         shiftCode?: string
+        /** @description xlsx for the Excel file with every tab of the shift. */
+        format?: string
       }
       header?: never
       path?: never
@@ -9921,13 +10207,18 @@ export interface operations {
     }
     requestBody?: never
     responses: {
-      /** @description OK */
+      /** @description The JSON answer, or the Excel file when `format=xlsx`. */
       200: {
         headers: {
           [name: string]: unknown
         }
         content: {
-          'application/json': components['schemas']['CutoverOutputBody']
+          'application/json': {
+            data: components['schemas']['CutoverDTO']
+          } & {
+            [key: string]: unknown
+          }
+          'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet': string
         }
       }
       /** @description Error */
@@ -10396,20 +10687,30 @@ export interface operations {
   }
   'dispatch-board': {
     parameters: {
-      query?: never
+      query?: {
+        /** @description xlsx for the Excel file. */
+        format?: string
+        /** @description Text of the search box, at most 100 characters. Only used with format=xlsx. */
+        q?: string
+      }
       header?: never
       path?: never
       cookie?: never
     }
     requestBody?: never
     responses: {
-      /** @description OK */
+      /** @description The JSON answer, or the Excel file when `format=xlsx`. */
       200: {
         headers: {
           [name: string]: unknown
         }
         content: {
-          'application/json': components['schemas']['BoardOutputBody']
+          'application/json': {
+            data: components['schemas']['BoardDTO']
+          } & {
+            [key: string]: unknown
+          }
+          'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet': string
         }
       }
       /** @description Error */
@@ -10430,20 +10731,30 @@ export interface operations {
   }
   'dispatch-orders-list': {
     parameters: {
-      query?: never
+      query?: {
+        /** @description xlsx for the Excel file. */
+        format?: string
+        /** @description Text of the search box, at most 100 characters. Only used with format=xlsx. */
+        q?: string
+      }
       header?: never
       path?: never
       cookie?: never
     }
     requestBody?: never
     responses: {
-      /** @description OK */
+      /** @description The JSON answer, or the Excel file when `format=xlsx`. */
       200: {
         headers: {
           [name: string]: unknown
         }
         content: {
-          'application/json': components['schemas']['BoardOutputBody']
+          'application/json': {
+            data: components['schemas']['BoardDTO']
+          } & {
+            [key: string]: unknown
+          }
+          'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet': string
         }
       }
       /** @description Error */
@@ -10950,21 +11261,30 @@ export interface operations {
   }
   'fleets-setting': {
     parameters: {
-      query?: never
+      query?: {
+        /** @description xlsx for the Excel file. */
+        format?: string
+        /** @description Text of the search box, at most 100 characters. Only used with format=xlsx. */
+        q?: string
+      }
       header?: never
       path?: never
       cookie?: never
     }
     requestBody?: never
     responses: {
-      /** @description OK */
+      /** @description The JSON answer, or the Excel file when `format=xlsx`. */
       200: {
         headers: {
-          'Cache-Control'?: string
           [name: string]: unknown
         }
         content: {
-          'application/json': components['schemas']['FleetSettingOutputBody']
+          'application/json': {
+            data: components['schemas']['FleetSettingDTO']
+          } & {
+            [key: string]: unknown
+          }
+          'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet': string
         }
       }
       /** @description Error */
@@ -11752,20 +12072,28 @@ export interface operations {
   }
   'master-overview': {
     parameters: {
-      query?: never
+      query?: {
+        /** @description xlsx for the Excel file with every tab. */
+        format?: string
+      }
       header?: never
       path?: never
       cookie?: never
     }
     requestBody?: never
     responses: {
-      /** @description OK */
+      /** @description The JSON answer, or the Excel file when `format=xlsx`. */
       200: {
         headers: {
           [name: string]: unknown
         }
         content: {
-          'application/json': components['schemas']['MasterOverviewOutputBody']
+          'application/json': {
+            data: components['schemas']['MasterOverviewDTO']
+          } & {
+            [key: string]: unknown
+          }
+          'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet': string
         }
       }
       /** @description Error */
@@ -12202,20 +12530,38 @@ export interface operations {
   }
   'operators-list': {
     parameters: {
-      query?: never
+      query?: {
+        /** @description xlsx for the Excel file of the rows that match the other parameters. */
+        format?: string
+        /** @description Words of the search box, at most 100 characters. Only used with format=xlsx. */
+        q?: string
+        /** @description Crew, or all (default). Only used with format=xlsx. */
+        crew?: string
+        /** @description Operator role, or all (default). Only used with format=xlsx. */
+        role?: string
+        /** @description One of all (default), with, without. Only used with format=xlsx. */
+        photo?: string
+        /** @description One of name_asc (default), name_desc, updated_desc. Only used with format=xlsx. */
+        sort?: string
+      }
       header?: never
       path?: never
       cookie?: never
     }
     requestBody?: never
     responses: {
-      /** @description OK */
+      /** @description The JSON answer, or the Excel file when `format=xlsx`. */
       200: {
         headers: {
           [name: string]: unknown
         }
         content: {
-          'application/json': components['schemas']['OperatorListOutputBody']
+          'application/json': {
+            data: components['schemas']['OperatorCardDTO'][] | null
+          } & {
+            [key: string]: unknown
+          }
+          'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet': string
         }
       }
       /** @description Error */
@@ -12391,6 +12737,287 @@ export interface operations {
       }
     }
   }
+  'p2h-list': {
+    parameters: {
+      query?: {
+        /** @description Production day YYYY-MM-DD: every P2H of that day. Leave it out for the ones that wait for a decision. */
+        date?: string
+      }
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['OutListP2HRowDTOBody']
+        }
+      }
+      /** @description Error */
+      default: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': {
+            error: {
+              code: string
+              message: string
+            }
+          }
+        }
+      }
+    }
+  }
+  'p2h-doc': {
+    parameters: {
+      query?: never
+      header?: never
+      path: {
+        /** @description The token in the QR link. */
+        token: string
+      }
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['OutP2HDocDTOBody']
+        }
+      }
+      /** @description Error */
+      default: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': {
+            error: {
+              code: string
+              message: string
+            }
+          }
+        }
+      }
+    }
+  }
+  'p2h-approve': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['P2HApproveBody']
+      }
+    }
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['OutP2HApprovedDTOBody']
+        }
+      }
+      /** @description Error */
+      default: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': {
+            error: {
+              code: string
+              message: string
+            }
+          }
+        }
+      }
+    }
+  }
+  'p2h-detail': {
+    parameters: {
+      query?: never
+      header?: never
+      path: {
+        /** @description Id of the P2H submission. */
+        id: string
+      }
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['OutP2HDetailDTOBody']
+        }
+      }
+      /** @description Error */
+      default: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': {
+            error: {
+              code: string
+              message: string
+            }
+          }
+        }
+      }
+    }
+  }
+  'p2h-qr': {
+    parameters: {
+      query?: never
+      header?: never
+      path: {
+        /** @description Id of the P2H submission. */
+        id: string
+      }
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description The QR image. */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'image/png': string
+        }
+      }
+      /**
+       * @description Unauthorized. `error.code`:
+       *
+       *     - `TABLET_LOGIN_REQUIRED`: no open tablet session (missing, expired or revoked token; the session was closed by Shift end, another login or a timeout): go to the login screen
+       */
+      401: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': {
+            error: {
+              code: string
+              message: string
+            }
+          }
+        }
+      }
+      /**
+       * @description Not Found. `error.code`:
+       *
+       *     - `NOT_FOUND`: the P2H is not approved (yet)
+       */
+      404: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': {
+            error: {
+              code: string
+              message: string
+            }
+          }
+        }
+      }
+      /**
+       * @description Internal Server Error. `error.code`:
+       *
+       *     - `INTERNAL`: unexpected server failure: retry later
+       */
+      500: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': {
+            error: {
+              code: string
+              message: string
+            }
+          }
+        }
+      }
+      /** @description Error */
+      default: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': {
+            error: {
+              code: string
+              message: string
+            }
+          }
+        }
+      }
+    }
+  }
+  'p2h-reject': {
+    parameters: {
+      query?: never
+      header?: never
+      path: {
+        /** @description Id of the P2H submission. */
+        id: string
+      }
+      cookie?: never
+    }
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['P2HRejectBody']
+      }
+    }
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['OutP2HRejectedDTOBody']
+        }
+      }
+      /** @description Error */
+      default: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': {
+            error: {
+              code: string
+              message: string
+            }
+          }
+        }
+      }
+    }
+  }
   'report-production': {
     parameters: {
       query?: {
@@ -12502,6 +13129,10 @@ export interface operations {
         toAt?: string
         /** @description internal, external or all (default; also for an unknown value). Ignored on a site without haul groups. */
         haul?: string
+        /** @description xlsx gives the Excel file of the Performance page (access performance only); any other value gives the JSON. */
+        format?: string
+        /** @description With format=xlsx: the year (20YY) of the 12 month plan table on a site with haul groups. Default the running year. */
+        year?: string
       }
       header?: never
       path?: never
@@ -12509,13 +13140,18 @@ export interface operations {
     }
     requestBody?: never
     responses: {
-      /** @description OK */
+      /** @description The JSON answer, or the Excel file when `format=xlsx`. */
       200: {
         headers: {
           [name: string]: unknown
         }
         content: {
-          'application/json': components['schemas']['OverviewOutputBody']
+          'application/json': {
+            data: components['schemas']['OverviewDTO']
+          } & {
+            [key: string]: unknown
+          }
+          'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet': string
         }
       }
       /** @description Error */
@@ -12636,6 +13272,16 @@ export interface operations {
         fromAt?: string
         /** @description End of the free range, ISO datetime with offset, after fromAt and at most 92 days later; cut to now. Needs fromAt. */
         toAt?: string
+        /** @description xlsx gives the Excel file of the filtered page; any other value gives the JSON, which ignores the filter. */
+        format?: string
+        /** @description With format=xlsx: all (default), minor, major or critical. */
+        sev?: string
+        /** @description With format=xlsx: all (default), open (new or acknowledged), coached or closed. */
+        follow?: string
+        /** @description With format=xlsx: a unit code, or all (default). */
+        unit?: string
+        /** @description With format=xlsx: search text over operator, unit and location, at most 100 characters. */
+        q?: string
       }
       header?: never
       path?: never
@@ -12643,13 +13289,18 @@ export interface operations {
     }
     requestBody?: never
     responses: {
-      /** @description OK */
+      /** @description The JSON answer, or the Excel file when `format=xlsx`. */
       200: {
         headers: {
           [name: string]: unknown
         }
         content: {
-          'application/json': components['schemas']['SafetyOutputBody']
+          'application/json': {
+            data: components['schemas']['SafetyDTO']
+          } & {
+            [key: string]: unknown
+          }
+          'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet': string
         }
       }
       /** @description Error */
@@ -15669,6 +16320,9 @@ export interface operations {
        * @description Conflict. `error.code`:
        *
        *     - `CONFLICT`: the order was already accepted or cancelled: drop it and refetch the state
+       *     - `P2H_REQUIRED`: the order sets the unit Operating and the P2H is not sent yet
+       *     - `P2H_WAITING`: the same, and the control room did not approve the P2H yet
+       *     - `P2H_FAILED`: the same, and the P2H failed
        */
       409: {
         headers: {
@@ -15764,6 +16418,94 @@ export interface operations {
        *     - `TABLET_LOGIN_REQUIRED`: no open tablet session (missing, expired or revoked token; the session was closed by Shift end, another login or a timeout): go to the login screen
        */
       401: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': {
+            error: {
+              code: string
+              message: string
+            }
+          }
+        }
+      }
+      /**
+       * @description Internal Server Error. `error.code`:
+       *
+       *     - `INTERNAL`: unexpected server failure: retry later
+       */
+      500: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': {
+            error: {
+              code: string
+              message: string
+            }
+          }
+        }
+      }
+      /** @description Error */
+      default: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': {
+            error: {
+              code: string
+              message: string
+            }
+          }
+        }
+      }
+    }
+  }
+  'tablet-p2h-qr': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description The QR image. */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'image/png': string
+        }
+      }
+      /**
+       * @description Unauthorized. `error.code`:
+       *
+       *     - `TABLET_LOGIN_REQUIRED`: no open tablet session (missing, expired or revoked token; the session was closed by Shift end, another login or a timeout): go to the login screen
+       */
+      401: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': {
+            error: {
+              code: string
+              message: string
+            }
+          }
+        }
+      }
+      /**
+       * @description Not Found. `error.code`:
+       *
+       *     - `NOT_FOUND`: the P2H is not approved (yet)
+       */
+      404: {
         headers: {
           [name: string]: unknown
         }
@@ -16265,7 +17007,9 @@ export interface operations {
       /**
        * @description Conflict. `error.code`:
        *
-       *     - `P2H_REQUIRED`: the P2H is not sent yet
+       *     - `P2H_REQUIRED`: the P2H is not sent yet, or it was rejected (send it again)
+       *     - `P2H_WAITING`: the control room did not approve the P2H yet
+       *     - `P2H_FAILED`: the P2H failed: report the breakdown
        *     - `UNIT_BREAKDOWN`: the unit is in breakdown
        *     - `ALREADY_OPERATING`: the unit already operates (a double tap): treat it as success
        *     - `NO_ASSIGNMENT`: no assignment yet: wait for the dispatcher
@@ -16451,6 +17195,8 @@ export interface operations {
        *
        *     - `CONFLICT`: the unit is in breakdown; or this `clientId` was only recorded because a newer status applies
        *     - `P2H_REQUIRED`: `operating` before the P2H
+       *     - `P2H_WAITING`: `operating` before the control room approved the P2H
+       *     - `P2H_FAILED`: `operating` after a failed P2H
        *     - `NO_ASSIGNMENT`: `operating` without an assignment
        *     - `ALREADY_OPERATING`: `operating` while another request just started work (a race): treat it as success
        */
@@ -16795,8 +17541,20 @@ export interface operations {
   'unit-export': {
     parameters: {
       query?: {
-        /** @description Unit codes separated by commas (1 to 100), in the order of the table. */
-        ids?: string
+        /** @description Search text over the unit code and the operator, at most 100 characters. */
+        q?: string
+        /** @description all (default), hauler, excavator or support. */
+        cls?: string
+        /** @description Only the units of this fleet, at most 40 characters. */
+        fleet?: string
+        /** @description operating, delay, standby or breakdown (also maintenance). */
+        box?: string
+        /** @description 1: only the units that stand still while operating or in delay. */
+        stopped?: string
+        /** @description id (default), status, operator, fleet, rit, volume, hm or fuel. A unit without a value is always last. */
+        sort?: string
+        /** @description asc (default) or desc. */
+        dir?: string
       }
       header?: never
       path?: never
@@ -16804,12 +17562,14 @@ export interface operations {
     }
     requestBody?: never
     responses: {
-      /** @description OK */
+      /** @description The Excel file. */
       200: {
         headers: {
           [name: string]: unknown
         }
-        content?: never
+        content: {
+          'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet': string
+        }
       }
       /** @description Error */
       default: {
@@ -16880,6 +17640,54 @@ export interface operations {
         }
         content: {
           'application/json': components['schemas']['UnitStatsOutputBody']
+        }
+      }
+      /** @description Error */
+      default: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': {
+            error: {
+              code: string
+              message: string
+            }
+          }
+        }
+      }
+    }
+  }
+  'unit-detail-export': {
+    parameters: {
+      query?: {
+        /** @description One of shift, today, 7d, 30d, mtd, custom, or yesterday (old links). Default shift. */
+        period?: string
+        /** @description Start date YYYY-MM-DD (production day), used by period=custom. */
+        from?: string
+        /** @description End date YYYY-MM-DD, used by period=custom, needs from, at most 91 days after it. */
+        to?: string
+        /** @description Start of a free range, ISO datetime with offset, used by period=custom instead of from and to. Needs toAt. */
+        fromAt?: string
+        /** @description End of the free range, ISO datetime with offset, after fromAt and at most 92 days later; cut to now. */
+        toAt?: string
+      }
+      header?: never
+      path: {
+        /** @description Unit code, for example DT-101. */
+        id: string
+      }
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description The Excel file. */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet': string
         }
       }
       /** @description Error */

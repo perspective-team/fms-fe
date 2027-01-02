@@ -120,10 +120,16 @@ Hasil 27 Des 2026, app lama `2258cc9e` dan fms-fe `fc534e8` dengan api fms-be `2
 kurang dari satu piksel. Yang tidak tercakup: isi peta, dialog, tab selain tab pertama, tema terang, bahasa Inggris, layar
 kecil, dan layar tablet sesudah unit dipilih.
 
-## Isi 6b171c2, 2 Jan 2027 (belum terhadap fms-be)
+## Isi 6b171c2 terhadap fms-be, 3 Jan 2027
+
+fms-fe `feat/catchup-dev-0102` lewat `pnpm dev`, fms-be `5ef3f0a` (`feat/catchup-6b171c2`), database baru `fms_e2e_6b17` (bka, mbma,
+wbn), simulator dan mapconv `sha-6c092b5`: **174 lulus, 0 gagal, 30 dilewati** (`e2e/visual`), 26,4 menit, tidak ada jawaban 5xx.
+Sebelumnya `export.spec.ts` gagal 7 dari 7: `exceljs` menolak file dari fms-be, diperbaiki di fms-be `5ef3f0a`.
+
+## Isi 6b171c2, 2 Jan 2027 (terhadap app lama)
 
 fms-fe `feat/catchup-dev-0102` (`pnpm build`) ke app lama `6b171c2` yang diberi dua alamat jembatan (`/api/ui/context` dan
-`/api/p2h-doc/{token}`), karena fms-be belum punya alamatnya. Database baru bka, mbma, wbn. Ini membuktikan layar dan bentuk
+`/api/p2h-doc/{token}`), karena waktu itu fms-be belum punya alamatnya. Database baru bka, mbma, wbn. Ini membuktikan layar dan bentuk
 API, bukan fms-be.
 
 | Run | Spec                                      | Lulus | Gagal | Tidak jalan | Catatan                                                                |

@@ -6,7 +6,7 @@ Tes Playwright di `e2e/` membuka aplikasi sungguhan, jadi `fms-be`, simulator, d
 
 > Multi-site (`6c092b59`) lulus e2e penuh pada 31 Des 2026, hasilnya di [e2e-baseline.md](e2e-baseline.md#multi-site-31-des-2026). Langkah dengan database dan Redis sendiri, supaya data `make dev` tidak tersentuh, ada di [rencana catch-up](superpowers/plans/2026-12-30-catchup-6c092b5.md#e2e-dengan-database-sendiri). Hampir semua spec memakai unit site `bka` (`DT-103`, `DT-204`), jadi `bka` harus aktif di fms-be dan ikut di `SIM_SITES` (bawaan `mbma:1 wbn:2` tidak memuatnya).
 
-> Isi `6b171c2` (Approval P2H, export Excel) belum bisa dites terhadap `fms-be`: `export.spec.ts`, `p2h-approval.spec.ts`, dan semua spec yang memakai `submitP2h` atau `startTabletShift` gagal sampai `fms-be` punya alamat di [rencana catch-up 6b171c2](superpowers/plans/2027-01-02-catchup-6b171c2.md#yang-harus-dibuat-di-fms-be).
+> Isi `6b171c2` (Approval P2H, export Excel) butuh fms-be dari branch `feat/catchup-6b171c2`. Dengan fms-be `main` yang sekarang, `export.spec.ts`, `p2h-approval.spec.ts`, dan semua spec yang memakai `submitP2h` atau `startTabletShift` gagal.
 
 ## Cara jalan
 
