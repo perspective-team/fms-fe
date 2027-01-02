@@ -6,7 +6,7 @@ Web Perspective FMS (sistem manajemen armada tambang) dalam Next.js: Control Roo
 
 ## Status
 
-Tampilan dan perilakunya disalin dari `perspective-fms` (sampai commit `6c092b59`), lalu semua akses database dilepas dan diganti `fms-be`.
+Tampilan dan perilakunya disalin dari `perspective-fms` (sampai commit `6b171c2`), lalu semua akses database dilepas dan diganti `fms-be`.
 
 | Fase | Isi                                             | Status      |
 | ---- | ----------------------------------------------- | ----------- |
@@ -17,7 +17,7 @@ Tampilan dan perilakunya disalin dari `perspective-fms` (sampai commit `6c092b59
 | 6E   | Tes e2e dan banding tampilan terhadap `fms-be`  | selesai     |
 | 6F   | Pisahkan tampilan dan logika per domain         | belum mulai |
 
-Fase 6E di atas untuk isi sampai `2258cc9e`. Isi baru dari `6c092b59` (multi-site, pengguna, cutover) belum dites e2e, lihat [docs/superpowers/plans/2026-12-30-catchup-6c092b5.md](docs/superpowers/plans/2026-12-30-catchup-6c092b5.md).
+Fase 6E di atas untuk isi sampai `6c092b59`. Isi baru dari `6b171c2` (Approval P2H, export Excel) menunggu alamat baru di `fms-be`, lihat [docs/superpowers/plans/2027-01-02-catchup-6b171c2.md](docs/superpowers/plans/2027-01-02-catchup-6b171c2.md).
 
 Hasil e2e dan banding tampilan: [docs/e2e-baseline.md](docs/e2e-baseline.md). Rencana tiap fase: [docs/superpowers/plans/2026-12-11-phase-6-fms-fe.md](docs/superpowers/plans/2026-12-11-phase-6-fms-fe.md).
 
@@ -37,6 +37,7 @@ flowchart LR
 ```
 
 - Tiap site punya awalan alamat: `/mbma/live`, `/mbma/tablet`, `/mbma/api/units`. Halaman `/login`, `/sites`, `/users`, `/tv`, dan `/password` milik semua site. Alamat tanpa awalan (`/live`) dialihkan ke site yang terakhir dibuka.
+- `/<site>/p2h-doc/<token>` (softcopy P2H dari QR) sengaja terbuka tanpa login: kuncinya token acak di alamat (`apps/web/src/proxy.ts`).
 - Browser selalu memanggil `/api/*` dan `/<site>/api/*` di alamat web yang sama, supaya cookie login ikut terkirim. `apps/web/src/proxy.ts` meneruskannya ke `fms-be`.
 - Data live (`/api/stream`, `/api/tablet/stream`) memakai SSE di jalur yang sama. Kompresi Next.js dimatikan supaya event tidak tertahan.
 - Sesi habis: control room pindah ke `/login` begitu panggilan `/api` berikutnya dijawab 401 (`loginRedirect` di `apps/web/src/lib/api.ts`). Tablet punya layar login sendiri.
@@ -75,11 +76,12 @@ Supaya unit bergerak, jalankan `make e2e-stack` sebagai ganti `pnpm dev`: simula
 
 Setelan ada di `.env` di root repo (salinan [.env.example](.env.example), tidak ikut di-commit). Dibaca saat server jalan, jadi satu image bisa diarahkan ke server mana pun.
 
-| Variabel             | Bawaan                              | Fungsi                                                                       |
-| -------------------- | ----------------------------------- | ---------------------------------------------------------------------------- |
-| `FMS_API_URL`        | wajib diisi                         | Alamat `fms-be`, contoh `http://127.0.0.1:4000`                              |
-| `DEMO_PANEL_ENABLED` | `true`                              | Tampilkan Demo Panel. Isi `true` atau `false`, samakan dengan `fms-be`       |
-| `E2E_DATABASE_URL`   | Postgres fms-be di `127.0.0.1:5442` | Khusus tes e2e: akun uji dan pembersihan data, hanya boleh ke laptop sendiri |
+| Variabel             | Bawaan                              | Fungsi                                                                                                                 |
+| -------------------- | ----------------------------------- | ---------------------------------------------------------------------------------------------------------------------- |
+| `FMS_API_URL`        | wajib diisi                         | Alamat `fms-be`, contoh `http://127.0.0.1:4000`                                                                        |
+| `DEMO_PANEL_ENABLED` | `true`                              | Tampilkan Demo Panel. Isi `true` atau `false`, samakan dengan `fms-be`                                                 |
+| `GPS_ONLY_SITES`     | kosong                              | Id site khusus GPS, dipisah koma. Di fms-fe cuma dipakai halaman Kamera (`data/profiles/gps`), samakan dengan `fms-be` |
+| `E2E_DATABASE_URL`   | Postgres fms-be di `127.0.0.1:5442` | Khusus tes e2e: akun uji dan pembersihan data, hanya boleh ke laptop sendiri                                           |
 
 Port dev tidak bisa diisi di `.env`, tulis di depan perintahnya: `WEB_PORT=3301 pnpm dev`.
 
