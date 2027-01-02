@@ -119,3 +119,17 @@ Hasil 27 Des 2026, app lama `2258cc9e` dan fms-fe `fc534e8` dengan api fms-be `2
 23 halaman 0,000%. `activity` 0,019% karena jam login tesnya memang beda, `units` 0,003% karena teks judul dua kolom bergeser
 kurang dari satu piksel. Yang tidak tercakup: isi peta, dialog, tab selain tab pertama, tema terang, bahasa Inggris, layar
 kecil, dan layar tablet sesudah unit dipilih.
+
+## Isi 6b171c2, 2 Jan 2027 (belum terhadap fms-be)
+
+fms-fe `feat/catchup-dev-0102` (`pnpm build`) ke app lama `6b171c2` yang diberi dua alamat jembatan (`/api/ui/context` dan
+`/api/p2h-doc/{token}`), karena fms-be belum punya alamatnya. Database baru bka, mbma, wbn. Ini membuktikan layar dan bentuk
+API, bukan fms-be.
+
+| Run | Spec                                      | Lulus | Gagal | Tidak jalan | Catatan                                                                |
+| --- | ----------------------------------------- | ----- | ----- | ----------- | ---------------------------------------------------------------------- |
+| 1   | `export`, `p2h-approval`                  | 8     | 0     | 0           | `p2h-approval` lulus sesudah `e2e/db.ts` dibetulkan                    |
+| 2   | sisanya, dua kelompok bersamaan           | 149   | 7     | 8           | satu database dipakai dua kelompok, load laptop sampai 42              |
+| 3   | 6 file yang gagal di run 2, satu kelompok | 35    | 1     | 0           | gagal: `smoke.spec.ts:62`, app lama tidak bisa mencabut cookie (wajar) |
+
+Tidak dijalankan: `site-map-import.spec.ts` (butuh mapconv) dan `e2e/visual`.
