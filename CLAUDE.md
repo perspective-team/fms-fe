@@ -2,7 +2,8 @@
 
 Front end Perspective FMS (Control Room + Tablet Operator), Next.js. Semua data dari backend Go `fms-be`
 (repo `perspective-team/fms-be`, biasanya di `../fms-be`). Asalnya salinan `perspective-fms/apps/web`
-(commit `1b7ae31`, bagian front end sudah disusulkan sampai `6c092b59`, cara menyusulkan: `docs/superpowers/plans/2026-12-30-catchup-6c092b5.md`).
+(commit `1b7ae31`, bagian front end sudah disusulkan sampai `6b171c2`, cara menyusulkan: `docs/superpowers/plans/2026-12-30-catchup-6c092b5.md`,
+alamat fms-be yang masih ditunggu: `docs/superpowers/plans/2027-01-02-catchup-6b171c2.md`).
 
 Rencana kerja: `docs/superpowers/plans/2026-12-11-phase-6-fms-fe.md` (Fase 6A sampai 6F, tiap fase punya gerbang).
 Aturan UI (token warna, `tr()`, format angka, state memuat/kosong/error, peta 20 fps) sama dengan
